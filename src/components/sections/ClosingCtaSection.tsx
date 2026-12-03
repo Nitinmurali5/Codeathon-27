@@ -1,0 +1,93 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReducedMotion } from "@/components/MotionPrimitives";
+import { TransitionLink } from "@/components/PageTransition";
+import { EVENT_META } from "@/lib/eventData";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function ClosingCtaSection({
+  title = "Pass the baton",
+}: {
+  title?: string;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || prefersReducedMotion()) return;
+    const words = el.querySelectorAll(".fc-word");
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: el,
+        start: "top 75%",
+        end: "bottom bottom",
+        scrub: 0.6,
+      },
+    });
+    tl.fromTo(
+      words,
+      { yPercent: 90, rotate: (i: number) => (i % 2 ? 8 : -8) },
+      { yPercent: 0, rotate: 0, stagger: 0.1, ease: "none" }
+    );
+
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative flex flex-col justify-end overflow-hidden py-28 sm:py-40"
+    >
+      <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
+        <span className="label rounded-full border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-[var(--ink)]">
+          {EVENT_META.name} · {EVENT_META.hashtag}
+        </span>
+
+        <h2 className="mt-8 font-display text-[clamp(42px,10vw,170px)] leading-[0.88] tracking-[-0.04em]">
+          {title.split(" ").map((word, idx) => (
+            <span
+              key={`${word}-${idx}`}
+              className="mr-[0.2em] inline-block overflow-hidden align-bottom"
+            >
+              <span
+                className={`fc-word inline-block ${
+                  idx === 2 ? "text-[var(--crimson)]" : ""
+                }`}
+              >
+                {word}
+              </span>
+            </span>
+          ))}
+        </h2>
+
+        <p className="mt-8 max-w-xl text-base leading-relaxed text-[var(--ink)]/75 sm:text-lg">
+          Round 01 opens on {EVENT_META.date}. Teams of {EVENT_META.teamSize}{" "}
+          meet at {EVENT_META.venue} for {EVENT_META.hours} hours of building.
+        </p>
+
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <a
+            href="#register-placeholder"
+            onClick={(e) => e.preventDefault()}
+            className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+          >
+            {EVENT_META.registerLabel} ↗
+          </a>
+          <TransitionLink
+            href="/event"
+            className="btn-ghost text-[var(--ink)]"
+          >
+            Read the rules →
+          </TransitionLink>
+        </div>
+      </div>
+    </section>
+  );
+}

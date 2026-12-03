@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+build/
+
+# TypeScript / Next generated files
+*.tsbuildinfo
+next-env.d.ts
+
+# REA reference capture (local reading only)
+reference/
+
+# Environment & logs
+.env*
+*.log
+.DS_Store
+Thumbs.db
