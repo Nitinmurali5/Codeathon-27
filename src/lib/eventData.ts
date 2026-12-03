@@ -678,8 +678,8 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
 
 export const FACULTY_COORDINATOR = {
   role: "Faculty Coordinator",
-  name: "Megala R",
-  designation: "Department of Computer and Communication Engineering",
+  name: "Ms. R. Megala",
+  designation: "Assistant Professor · Department of Computer and Communication Engineering",
   phone: "+91 99526 15687",
   email: "megala.r@sece.ac.in",
   accent: "var(--crimson)",
