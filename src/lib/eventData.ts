@@ -1,49 +1,32 @@
 export const EVENT_META = {
-  name: "Codeathon 2.7",
-  hashtag: "#Codeathon27",
+  name: "CODEATHON 2.7",
+  hashtag: "#CODEATHON27",
   edition: "2.7",
   organizer: "[ORGANIZER NAME]",
-  venue: "[VENUE]",
-  date: "[DATE]",
-  teamSize: "[TEAM SIZE]",
-  hours: "[HOURS]",
-  shortlist: "[SHORTLIST COUNT]",
+  venue: "Sri Eshwar College Of Engineering",
+  date: "Jan 2 – Jan 6",
+  shortlistDate: "Jan 19",
+  finaleDate: "Jan 28",
+  teamSize: "up to 5",
+  hours: 8,
   registerLabel: "[REGISTER LINK]",
 } as const;
 
 export const ABOUT_COPY = {
   headline:
-    "Codeathon 2.7 is [ORGANIZER NAME]'s flagship build relay, open to student builders ready to ideate, team up and ship real working software.",
+    "CODEATHON 2.7 is a collegiate build relay at Sri Eshwar College Of Engineering, open to student builders ready to ideate, team up and launch real working software.",
   organizerTitle: "[ORGANIZER NAME]",
   organizerBio:
-    "[ORGANIZER BIO] Replace this paragraph with a short description of your club, department, or organizing team behind Codeathon 2.7.",
+    "[ORGANIZER BIO] Replace this paragraph with a short description of your club, department, or organizing team behind CODEATHON 2.7.",
   highlightWords: new Set([
-    "Codeathon",
+    "CODEATHON",
     "2.7",
     "builders",
-    "ship",
+    "launch",
     "working",
     "software.",
   ]),
 };
-
-export interface StatMetric {
-  value: number;
-  suffix: string;
-  label: string;
-}
-
-export const PREVIOUS_STATS: StatMetric[] = [
-  { value: 1200, suffix: "+", label: "[METRIC 1 · REGISTRATIONS]" },
-  { value: 300, suffix: "+", label: "[METRIC 2 · TEAMS]" },
-  { value: 150, suffix: "+", label: "[METRIC 3 · PROTOTYPES]" },
-  { value: 50, suffix: "K+", label: "[METRIC 4 · REACH]" },
-];
-
-export interface SubTrack {
-  title: string;
-  body: string;
-}
 
 export interface TrackItem {
   id: string;
@@ -53,149 +36,97 @@ export interface TrackItem {
   partner?: string;
   tagline: string;
   color: string;
-  itemsLabel: string;
-  items: SubTrack[];
 }
 
 export interface DomainGroup {
   id: string;
   label: string;
+  shortLabel: string;
   color: string;
   blurb: string;
 }
 
 export const TRACK_DOMAINS: DomainGroup[] = [
   {
-    id: "domain-a",
-    label: "[DOMAIN 01]",
+    id: "ai-automation",
+    label: "AI & Intelligent Automation",
+    shortLabel: "AI & Automation",
     color: "var(--crimson)",
-    blurb: "[DOMAIN 01 SUMMARY — e.g. Applied AI, Developer Tools & Automation]",
+    blurb:
+      "Autonomous agents, intelligent workflows, copilots, and applied machine learning systems.",
   },
   {
-    id: "domain-b",
-    label: "[DOMAIN 02]",
+    id: "blockchain-cyber-fintech",
+    label: "Blockchain, Cybersecurity & FinTech",
+    shortLabel: "Blockchain & FinTech",
     color: "var(--navy)",
-    blurb: "[DOMAIN 02 SUMMARY — e.g. Systems, Civic Tech & Open Protocols]",
+    blurb:
+      "Decentralized protocols, digital trust, threat defense, and next-generation financial systems.",
+  },
+  {
+    id: "smart-sustainable",
+    label: "Smart Solutions & Sustainable Technology",
+    shortLabel: "Smart & Sustainable",
+    color: "var(--teal)",
+    blurb:
+      "Climate-aware engineering, smart campus/city tooling, energy efficiency, and civic impact.",
+  },
+  {
+    id: "open-innovation",
+    label: "Open Innovation",
+    shortLabel: "Open Innovation",
+    color: "var(--sun)",
+    blurb:
+      "Wildcard builds with zero boundaries—if it is bold, original, and works, it belongs here.",
   },
 ];
 
 export const TRACKS: TrackItem[] = [
   {
-    id: "track-a1",
-    domainId: "domain-a",
+    id: "track-ai",
+    domainId: "ai-automation",
     order: 1,
-    name: "[TRACK 01 NAME]",
-    partner: "[TRACK SPONSOR 01]",
+    name: "AI & Intelligent Automation",
     tagline:
-      "[TRACK 01 TAGLINE — Describe the core challenge and what teams should build.]",
+      "Build intelligent systems, agentic workflows, and applied ML tools that solve real operational or everyday bottlenecks.",
     color: "var(--crimson)",
-    itemsLabel: "Focus areas",
-    items: [
-      {
-        title: "[SUB-TRACK 01]",
-        body: "[Placeholder description for the first problem theme inside Track 01.]",
-      },
-      {
-        title: "[SUB-TRACK 02]",
-        body: "[Placeholder description for the second problem theme inside Track 01.]",
-      },
-      {
-        title: "[SUB-TRACK 03]",
-        body: "[Placeholder description for the third problem theme inside Track 01.]",
-      },
-    ],
   },
   {
-    id: "track-a2",
-    domainId: "domain-a",
+    id: "track-bcf",
+    domainId: "blockchain-cyber-fintech",
     order: 2,
-    name: "[TRACK 02 NAME]",
-    partner: "[TRACK SPONSOR 02]",
+    name: "Blockchain, Cybersecurity & FinTech",
     tagline:
-      "[TRACK 02 TAGLINE — Describe the impact and user problem for Track 02.]",
-    color: "var(--crimson-hot)",
-    itemsLabel: "Focus areas",
-    items: [
-      {
-        title: "[SUB-TRACK 01]",
-        body: "[Placeholder description for the first problem theme inside Track 02.]",
-      },
-      {
-        title: "[SUB-TRACK 02]",
-        body: "[Placeholder description for the second problem theme inside Track 02.]",
-      },
-      {
-        title: "[SUB-TRACK 03]",
-        body: "[Placeholder description for the third problem theme inside Track 02.]",
-      },
-    ],
-  },
-  {
-    id: "track-b1",
-    domainId: "domain-b",
-    order: 1,
-    name: "[TRACK 03 NAME]",
-    partner: "[TRACK SPONSOR 03]",
-    tagline:
-      "[TRACK 03 TAGLINE — Describe the architecture or protocol challenge.]",
+      "Design resilient, transparent, and secure applications across digital trust, threat defense, and financial systems.",
     color: "var(--navy)",
-    itemsLabel: "Focus areas",
-    items: [
-      {
-        title: "[SUB-TRACK 01]",
-        body: "[Placeholder description for the first problem theme inside Track 03.]",
-      },
-      {
-        title: "[SUB-TRACK 02]",
-        body: "[Placeholder description for the second problem theme inside Track 03.]",
-      },
-      {
-        title: "[SUB-TRACK 03]",
-        body: "[Placeholder description for the third problem theme inside Track 03.]",
-      },
-    ],
   },
   {
-    id: "track-b2",
-    domainId: "domain-b",
-    order: 2,
-    name: "[TRACK 04 NAME]",
-    partner: "[TRACK SPONSOR 04]",
+    id: "track-smart",
+    domainId: "smart-sustainable",
+    order: 3,
+    name: "Smart Solutions & Sustainable Technology",
     tagline:
-      "[TRACK 04 TAGLINE — Describe the hardware, web, or security challenge.]",
-    color: "var(--navy-soft)",
-    itemsLabel: "Focus areas",
-    items: [
-      {
-        title: "[SUB-TRACK 01]",
-        body: "[Placeholder description for the first problem theme inside Track 04.]",
-      },
-      {
-        title: "[SUB-TRACK 02]",
-        body: "[Placeholder description for the second problem theme inside Track 04.]",
-      },
-      {
-        title: "[SUB-TRACK 03]",
-        body: "[Placeholder description for the third problem theme inside Track 04.]",
-      },
-    ],
+      "Create practical, resource-conscious software and connected solutions for campuses, communities, and sustainability.",
+    color: "var(--teal)",
+  },
+  {
+    id: "track-open",
+    domainId: "open-innovation",
+    order: 4,
+    name: "Open Innovation",
+    tagline:
+      "Build anything ambitious across developer tools, hardware, healthcare, education, or consumer apps—your problem, your stack.",
+    color: "var(--sun)",
   },
 ];
 
 export const BONUS_TRACKS = [
   {
-    badge: "+ Bonus track",
-    symbol: "✦",
-    bg: "var(--sun)",
-    title: "Open Innovation",
-    body: "[OPEN INNOVATION PLACEHOLDER — Build anything bold that works, even outside the main tracks.]",
-  },
-  {
-    badge: "+ For every track",
+    badge: "+ For every domain",
     symbol: "✸",
     bg: "var(--teal)",
     title: "Partner Bounties",
-    body: "[PARTNER BOUNTIES PLACEHOLDER — Special side challenges from [SPONSOR] open to all teams.]",
+    body: "[PARTNER BOUNTIES PLACEHOLDER — Special side challenges from [SPONSOR] open to teams across all four domains.]",
   },
 ];
 
@@ -210,39 +141,51 @@ export interface PrizeCoin {
 
 export const PRIZE_COINS: PrizeCoin[] = [
   {
-    id: "domain-a",
-    tag: "[DOMAIN 01]",
-    title: "[DOMAIN 01]\nTrack",
+    id: "ai-automation",
+    tag: "Domain 01",
+    title: "AI &\nAutomation",
     amount: "[PRIZE 01]",
-    note: "[PRIZE DETAILS — Winner, Runner-Up & Track Perks]",
+    note: "[PRIZE DETAILS — Winner & Runner-Up]",
     breakdown: [
       { place: "1st Place", value: "[AMOUNT]" },
       { place: "2nd Place", value: "[AMOUNT]" },
-      { place: "Best Prototype", value: "[AMOUNT]" },
+      { place: "Perks", value: "[PERKS]" },
     ],
   },
   {
-    id: "domain-b",
-    tag: "[DOMAIN 02]",
-    title: "[DOMAIN 02]\nTrack",
+    id: "blockchain-cyber-fintech",
+    tag: "Domain 02",
+    title: "Cyber &\nFinTech",
     amount: "[PRIZE 02]",
-    note: "[PRIZE DETAILS — Winner, Runner-Up & Track Perks]",
+    note: "[PRIZE DETAILS — Winner & Runner-Up]",
     breakdown: [
       { place: "1st Place", value: "[AMOUNT]" },
       { place: "2nd Place", value: "[AMOUNT]" },
-      { place: "Best Architecture", value: "[AMOUNT]" },
+      { place: "Perks", value: "[PERKS]" },
     ],
   },
   {
-    id: "pool",
-    tag: "Total pool",
-    title: "Prize\npool",
-    amount: "[TOTAL PRIZE POOL]",
-    note: "[SPONSOR BOUNTIES + CREDITS + SWAG]",
+    id: "smart-sustainable",
+    tag: "Domain 03",
+    title: "Smart &\nSustainable",
+    amount: "[PRIZE 03]",
+    note: "[PRIZE DETAILS — Winner & Runner-Up]",
     breakdown: [
-      { place: "Cash Pool", value: "[AMOUNT]" },
-      { place: "Partner Bounties", value: "[AMOUNT]" },
-      { place: "Credits & Perks", value: "[VALUE]" },
+      { place: "1st Place", value: "[AMOUNT]" },
+      { place: "2nd Place", value: "[AMOUNT]" },
+      { place: "Perks", value: "[PERKS]" },
+    ],
+  },
+  {
+    id: "open-innovation",
+    tag: "Domain 04",
+    title: "Open\nInnovation",
+    amount: "[PRIZE 04]",
+    note: "[PRIZE DETAILS — Winner & Runner-Up]",
+    breakdown: [
+      { place: "1st Place", value: "[AMOUNT]" },
+      { place: "2nd Place", value: "[AMOUNT]" },
+      { place: "Perks", value: "[PERKS]" },
     ],
   },
 ];
@@ -267,7 +210,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "g2",
-    caption: "[PHOTO 02 — Midnight Sprint Table]",
+    caption: "[PHOTO 02 — Sprint Build Tables]",
     tag: "Sprint",
     gradient: "linear-gradient(135deg, #24398A 0%, #0B1B4D 100%)",
     accent: "#5AA7A7",
@@ -299,8 +242,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "g6",
-    caption: "[PHOTO 06 — Dawn Pitch Rehearsal]",
-    tag: "Dawn",
+    caption: "[PHOTO 06 — Pitch Rehearsal]",
+    tag: "Pitch",
     gradient: "linear-gradient(135deg, #C2264F 0%, #F5B000 100%)",
     accent: "#15060B",
     aspect: "3 / 4",
@@ -350,21 +293,21 @@ export const TESTIMONIALS: TestimonialItem[] = [
   {
     id: "t1",
     quote:
-      "[TESTIMONIAL 01 — Replace with a real quote about the mentorship, problem statements, and overnight energy at Codeathon 2.7.]",
+      "[TESTIMONIAL 01 — Replace with a real quote about the mentorship, problem statements, and sprint energy at CODEATHON 2.7.]",
     author: "[PARTICIPANT 01]",
     role: "Finalist · Previous Edition",
   },
   {
     id: "t2",
     quote:
-      "[TESTIMONIAL 02 — Replace with a quote from a winning squad about shipping a working demo before dawn.]",
+      "[TESTIMONIAL 02 — Replace with a quote from a winning squad about launching a working demo on stage.]",
     author: "[PARTICIPANT 02]",
     role: "Track Winner · Previous Edition",
   },
   {
     id: "t3",
     quote:
-      "[TESTIMONIAL 03 — Replace with feedback from a first-time builder or campus team who leveled up here.]",
+      "[TESTIMONIAL 03 — Replace with feedback from a first-time builder or inter-college team who leveled up here.]",
     author: "[PARTICIPANT 03]",
     role: "Participant · Previous Edition",
   },
@@ -389,7 +332,7 @@ export interface PartnerCard {
 }
 
 export const TITLE_PARTNER = {
-  role: "Title partner · [DOMAIN 01]",
+  role: "Title partner · AI & Intelligent Automation",
   name: "[TITLE SPONSOR]",
   monogram: "TS",
   about:
@@ -399,7 +342,7 @@ export const TITLE_PARTNER = {
   highlightTitle: "[FEATURED CHALLENGE / TOOL]",
   highlightTag: "[BOUNTY / SDK]",
   highlightBody:
-    "[Describe the featured SDK, API, or open-source harness teams can use during Codeathon 2.7.]",
+    "[Describe the featured SDK, API, or open-source harness teams can use during CODEATHON 2.7.]",
 };
 
 export const FEATURED_PARTNERS: PartnerCard[] = [
@@ -407,23 +350,23 @@ export const FEATURED_PARTNERS: PartnerCard[] = [
     id: "p2",
     name: "[PARTNER 02]",
     monogram: "P2",
-    role: "Track Partner · [DOMAIN 01]",
-    note: "Co-presents [TRACK 02 NAME].",
+    role: "Track Partner · Blockchain, Cybersecurity & FinTech",
+    note: "Co-presents Blockchain, Cybersecurity & FinTech.",
     about:
       "[PARTNER 02 BIO — Replace with details on this partner's focus areas and mentorship support.]",
     tags: ["[FOCUS 01]", "[FOCUS 02]", "[FOCUS 03]"],
-    accent: "var(--crimson)",
+    accent: "var(--navy)",
   },
   {
     id: "p3",
     name: "[PARTNER 03]",
     monogram: "P3",
-    role: "Track Partner · [DOMAIN 02]",
-    note: "Presents [TRACK 04 NAME].",
+    role: "Track Partner · Smart Solutions & Sustainable Tech",
+    note: "Co-presents Smart Solutions & Sustainable Technology.",
     about:
       "[PARTNER 03 BIO — Replace with details on this partner's infrastructure, platform, or bounty track.]",
     tags: ["[FOCUS 01]", "[FOCUS 02]", "[FOCUS 03]"],
-    accent: "var(--navy)",
+    accent: "var(--teal)",
   },
 ];
 
@@ -445,31 +388,31 @@ export interface FaqItem {
 export const FAQ_ITEMS: FaqItem[] = [
   {
     q: "Where will we get official updates and announcements?",
-    a: "Join the participants community at [DISCORD / COMMUNITY LINK]. Announcements, shortlist updates, schedule changes, and Q&A from the organizers are posted there first.",
+    a: "Join the participants community at [COMMUNITY LINK] or check the event portal for announcements, shortlist updates on Jan 19, and schedule notifications.",
   },
   {
-    q: "Who is eligible to participate in Codeathon 2.7?",
-    a: "[ELIGIBILITY PLACEHOLDER — e.g. Open to students from any college or university, competing in teams of [TEAM SIZE].]",
+    q: "Who is eligible to participate in CODEATHON 2.7?",
+    a: "All college students irrespective of year of study are eligible. Inter-college teams of up to 5 members are accepted.",
   },
   {
     q: "Is there any registration or entry fee?",
-    a: "[FEE PLACEHOLDER — e.g. Registration is free for Round 01. Clarify any venue/logistics details for shortlisted finalists.]",
+    a: "A one-day pass of Thiran is required to participate.",
   },
   {
     q: "What is the event format, schedule, and venue?",
-    a: "Round 01 runs online on [DATE]. Shortlisted teams advance to the [HOURS]-hour final sprint at [VENUE] on [FINALE DATE].",
+    a: "Round 01 (Online Idea Round) runs from Jan 2 to Jan 6. The shortlist is announced on Jan 19, and the 8-hour Final Sprint takes place on Jan 28 at Sri Eshwar College Of Engineering.",
   },
   {
-    q: "How are the tracks organized, and can we pick more than one?",
-    a: "Codeathon 2.7 features two domains and four main tracks plus Open Innovation. Choose one primary track at submission; partner bounties are open across tracks.",
+    q: "How are the domains organized, and can we pick more than one?",
+    a: "CODEATHON 2.7 features four domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation (plus Partner Bounties). Pick one primary domain when submitting.",
   },
   {
-    q: "What are the rules regarding pre-existing code?",
-    a: "[CODE RULES PLACEHOLDER — Standard open-source libraries and starter templates are allowed, while core project code and commits must be written during the hackathon window.]",
+    q: "What are the rules regarding pre-existing code and submissions?",
+    a: "No pre-existing code is allowed. For submission, a PDF pitch deck is compulsory and a code repository is optional.",
   },
   {
-    q: "Where can we find problem statements and judging criteria?",
-    a: "Track themes are previewed above and detailed problem statements will be published at [PROBLEM STATEMENTS LINK] prior to kickoff.",
+    q: "Where can we explore the event domains?",
+    a: "Browse the four domains above — AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation — or check The Event page for full rules.",
   },
 ];
 
@@ -508,211 +451,132 @@ export const RELAY_STAGES = [
   {
     id: "r1",
     num: "01",
-    badge: "Round 01 · Online · [DATE]",
+    badge: "Round 01 · Online · Jan 2 – Jan 6",
     title: "Idea Round",
-    body: "Submit your concept, architecture, and track choice online. Open to student teams of [TEAM SIZE].",
-    stat: "ALL",
-    statLabel: "eligible builders can enter",
+    body: "Submit your PDF pitch deck (code repository optional) and select your domain. Open to all college students in teams of up to 5.",
+    stat: "JAN 2 – 6",
+    statLabel: "online idea submission",
   },
   {
     id: "shortlist",
     num: "02",
-    badge: "Baton Pass · [SHORTLIST DATE]",
+    badge: "Shortlist Reveal · Jan 19",
     title: "The Shortlist",
-    body: "The strongest proposals earn the baton. [SHORTLIST COUNT] teams advance to the on-site sprint.",
-    stat: "[SHORTLIST COUNT]",
-    statLabel: "teams shortlisted",
+    body: "Evaluated Round 01 entries are announced on Jan 19, clearing selected teams to compete in the 8-hour on-site finale at Sri Eshwar College Of Engineering.",
+    stat: "JAN 19",
+    statLabel: "shortlist announcement",
   },
   {
     id: "r2",
     num: "03",
-    badge: "Round 02 · On Site · [FINALE DATE]",
+    badge: "Round 02 · On Site · Jan 28",
     title: "The Final Sprint",
-    body: "Shortlisted squads build, test, and demo a working prototype over [HOURS] hours at [VENUE].",
-    stat: "[HOURS] HRS",
-    statLabel: "non-stop build sprint",
+    body: "Shortlisted squads build from scratch (no pre-existing code) and demo a working prototype over an 8-hour sprint at Sri Eshwar College Of Engineering.",
+    stat: "8 HRS",
+    statLabel: "on-site build sprint · Jan 28",
   },
 ];
 
 export const GUIDELINES_DATA = {
   tabs: [
-    { id: "track-a1", label: "[TRACK 01 NAME]" },
-    { id: "track-a2", label: "[TRACK 02 NAME]" },
-    { id: "domain-b", label: "[DOMAIN 02 TRACKS]" },
+    { id: "ai-automation", label: "AI & Intelligent Automation" },
+    { id: "blockchain-cyber-fintech", label: "Blockchain, Cybersecurity & FinTech" },
+    { id: "smart-sustainable", label: "Smart Solutions & Sustainable Tech" },
+    { id: "open-innovation", label: "Open Innovation" },
   ],
   patterns: [
     {
       num: "01",
-      title: "[REQUIREMENT 01 — e.g. End-to-End Flow]",
-      body: "[Describe the core technical workflow expected in submissions.]",
+      title: "PDF Pitch Deck",
+      body: "A clear PDF pitch deck explaining the problem statement, proposed solution, architecture, and track alignment is compulsory for submission.",
       tag: "COMPULSORY",
     },
     {
       num: "02",
-      title: "[REQUIREMENT 02 — e.g. Architecture & Modularity]",
-      body: "[Describe how components, APIs, or modules should connect cleanly.]",
-      tag: null,
+      title: "Code Repository (Optional)",
+      body: "You may optionally link a GitHub or code repository alongside your Round 01 pitch deck or Round 02 live demonstration.",
+      tag: "OPTIONAL",
     },
     {
       num: "03",
-      title: "[REQUIREMENT 03 — e.g. State & Persistence]",
-      body: "[Describe data storage, state management, or observability expectations.]",
-      tag: null,
+      title: "No Pre-Existing Code",
+      body: "All project implementation for the final sprint must be built fresh during the 8-hour sprint window—pre-built project code is not permitted.",
+      tag: "COMPULSORY",
     },
     {
       num: "04",
-      title: "[REQUIREMENT 04 — e.g. Safety & Guardrails]",
-      body: "[Describe error handling, fallbacks, or human-in-the-loop checkpoints.]",
-      tag: null,
+      title: "Thiran One-Day Pass & Eligibility",
+      body: "Open to all college students across any year (inter-college teams up to 5 allowed). A one-day pass of Thiran is required.",
+      tag: "COMPULSORY",
     },
-  ],
-  rubricSplit: [
-    { pts: "30", label: "[CRITERION 01]" },
-    { pts: "20", label: "[CRITERION 02]" },
-    { pts: "20", label: "[CRITERION 03]" },
-    { pts: "15", label: "[CRITERION 04]" },
-    { pts: "10", label: "[CRITERION 05]" },
-    { pts: "05", label: "[CRITERION 06]" },
   ],
   submissions: [
     {
-      tier: "Round 01 · Idea Blueprint",
-      body: "[Deliverables placeholder — e.g. Pitch deck (PDF, max 10 slides), system architecture diagram, and problem framing.]",
+      tier: "Round 01 · Online Idea Submission (Jan 2 – Jan 6)",
+      body: "Submit a PDF pitch deck detailing your problem framing, system design, and chosen track. Linking a code repository is optional.",
     },
     {
-      tier: "Round 02 · Working Prototype",
-      body: "[Deliverables placeholder — e.g. Live working demo, demo video (max 3 min), and public repository with README.]",
+      tier: "Round 02 · Final Sprint (Jan 28 · 8 Hours)",
+      body: "Build your prototype fresh on site at Sri Eshwar College Of Engineering with zero pre-existing code. Present your updated PDF pitch deck and live demo (repository optional).",
     },
   ],
 };
 
 export const RUN_SHEET_DAYS = [
   {
-    day: "Day 01: Kickoff & Briefing",
-    tab: "KICKOFF",
-    date: "[DAY 01 DATE]",
+    day: "Final Sprint: 8-Hour Build Day",
+    tab: "JAN 28 · 8 HOURS",
+    date: "JAN 28 · SRI ESHWAR COLLEGE OF ENGINEERING",
     events: [
       {
-        time: "16:00 - 17:30",
+        step: "STEP 01",
         title: "Registration & Check-In",
-        desc: "[Check-in, team badging, mentor room setup, and environment checks.]",
+        desc: "Thiran one-day pass & college ID verification for teams of up to 5 (inter-college squads welcome), badging, and seating.",
       },
       {
-        time: "17:30 - 19:00",
-        title: "Opening Ceremony & Keynote",
-        desc: "[Welcome note from [ORGANIZER NAME] and track partner briefing.]",
+        step: "STEP 02",
+        title: "Opening Briefing & Kickoff",
+        desc: "Welcome at Sri Eshwar College Of Engineering, recap of the 4 domains, zero pre-existing code rule, and start of the 8-hour build clock.",
       },
       {
-        time: "19:00 - 19:45",
-        title: "Problem Statement Briefing",
-        desc: "[Walkthrough of starter tracks, evaluation criteria, and resources.]",
+        step: "STEP 03",
+        title: "Mid-Sprint Mentor Checkpoint",
+        desc: "Architecture review, problem-alignment check across your chosen domain, and mentor feedback midway through the build.",
       },
       {
-        time: "20:00",
-        title: "Build Marathon Begins (T=0)",
-        desc: "[Sprint 1 kicks off. Teams finalize architecture and begin building.]",
+        step: "STEP 04",
+        title: "Code Freeze & Pitch Deck Lock",
+        desc: "8-hour build ends. Submit your compulsory PDF pitch deck and optional code repository before live evaluations begin.",
+      },
+      {
+        step: "STEP 05",
+        title: "Live Demos, Judging & Awards",
+        desc: "Finalists present live working prototypes to the jury, followed by track & partner bounty winner announcements.",
       },
     ],
-  },
-  {
-    day: "Day 02: Relay Sprints & Reviews",
-    tab: "RELAY",
-    date: "[DAY 02 DATE]",
-    events: [
-      {
-        time: "02:00 - 04:00",
-        title: "Midnight Architecture Checkpoint",
-        desc: "[Technical checkpoint with mentors to unblock schemas and integrations.]",
-      },
-      {
-        time: "09:00 - 12:00",
-        title: "Relay Handoff & Sprint 2",
-        desc: "[Core feature integration, testing, and end-to-end demo wiring.]",
-      },
-      {
-        time: "15:00 - 18:00",
-        title: "Mentor Office Hours",
-        desc: "[1-on-1 feedback sessions with track leads and domain mentors.]",
-      },
-      {
-        time: "22:00",
-        title: "Pre-Submission Health Check",
-        desc: "[Verify deployment, repo README, and demo recording readiness.]",
-      },
-    ],
-  },
-  {
-    day: "Day 03: Demos & Finale",
-    tab: "CODE",
-    date: "[DAY 03 DATE]",
-    events: [
-      {
-        time: "02:00",
-        title: "Code Freeze",
-        desc: "[Final repository commit and submission portal lock.]",
-      },
-      {
-        time: "08:30 - 11:30",
-        title: "Preliminary Jury Evaluations",
-        desc: "[Live table demos and technical Q&A with judging panels.]",
-      },
-      {
-        time: "13:00 - 15:30",
-        title: "Grand Finalist Pitches",
-        desc: "[Top teams pitch live on stage before the final jury.]",
-      },
-      {
-        time: "16:30",
-        title: "Closing Ceremony & Awards",
-        desc: "[Winner announcements, prize distribution, and wrap-up.]",
-      },
-    ],
-  },
-];
-
-export const JUDGING_WEIGHTS = [
-  {
-    pct: 35,
-    title: "Technical Depth & Architecture",
-    body: "[Code structure, error handling, scalability, and soundness of the engineering design.]",
-  },
-  {
-    pct: 25,
-    title: "Innovation & Problem Fit",
-    body: "[Originality of the approach and how directly it solves the chosen problem statement.]",
-  },
-  {
-    pct: 25,
-    title: "Execution & Working Demo",
-    body: "[Completeness of the live build, reliability during the demo, and real functionality.]",
-  },
-  {
-    pct: 15,
-    title: "UX & Presentation",
-    body: "[Clarity of the interface, pitch storytelling, and documentation quality.]",
   },
 ];
 
 export const ELIGIBILITY_RULES = [
   {
     tag: "Team Dynamics",
-    title: "[TEAM SIZE] Builders Per Team",
-    body: "[Placeholder — Cross-year, inter-department, or inter-college team rules.]",
+    title: "Up to 5 Members Per Team",
+    body: "Collaborate in squads of up to 5 builders. Inter-college teams and mixed-year teams are welcome.",
   },
   {
     tag: "Eligibility",
-    title: "[STUDENT / BUILDER ELIGIBILITY]",
-    body: "[Placeholder — Open to undergraduate/postgraduate students with valid student ID.]",
+    title: "All College Students",
+    body: "Open to all college students irrespective of year of study, with valid college ID.",
   },
   {
-    tag: "Sprint Format",
-    title: "[HOURS]-Hour Continuous Relay",
-    body: "[Placeholder — Continuous building, mentor checkpoints, and live demo evaluation.]",
+    tag: "Entry Pass",
+    title: "Thiran One-Day Pass Required",
+    body: "A one-day pass of Thiran is required for participating in CODEATHON 2.7.",
   },
   {
-    tag: "Hybrid Flow",
-    title: "Online First, Then [VENUE]",
-    body: "[Placeholder — Round 01 online ideation followed by Round 02 on-site finale.]",
+    tag: "Build Rules",
+    title: "No Pre-Existing Code · 8-Hour Sprint",
+    body: "Round 01 runs online Jan 2 – Jan 6 (PDF pitch deck, repo optional). Finalists build fresh on Jan 28 at Sri Eshwar College Of Engineering.",
   },
 ];
 
@@ -746,23 +610,23 @@ export const PAST_EDITIONS = [
 export const HALL_OF_FAME = [
   {
     name: "[WINNING PROJECT 01]",
-    edition: "Edition 2.6 · [DOMAIN 01] Winner",
+    edition: "Edition 2.6 · AI & Intelligent Automation Winner",
     team: "[TEAM NAME 01]",
     summary:
-      "[Short placeholder summary describing the problem solved and technical stack built in 30 hours.]",
+      "[Short placeholder summary describing the problem solved and technical stack built.]",
     accent: "var(--crimson)",
   },
   {
     name: "[WINNING PROJECT 02]",
-    edition: "Edition 2.6 · [DOMAIN 02] Winner",
+    edition: "Edition 2.6 · Blockchain, Cybersecurity & FinTech Winner",
     team: "[TEAM NAME 02]",
     summary:
-      "[Short placeholder summary describing the architecture, protocol, or automation workflow.]",
+      "[Short placeholder summary describing the architecture, security model, or fintech workflow.]",
     accent: "var(--navy)",
   },
   {
     name: "[WINNING PROJECT 03]",
-    edition: "Edition 2.5 · Grand Prize",
+    edition: "Edition 2.5 · Smart Solutions & Sustainable Tech",
     team: "[TEAM NAME 03]",
     summary:
       "[Short placeholder summary highlighting why the jury awarded this build.]",
@@ -793,7 +657,7 @@ export const SPONSOR_TIERS = [
     amount: "[TIER 01 AMOUNT]",
     accent: "var(--sun)",
     perks: [
-      "Co-branding across Codeathon 2.7 hero, stage & merch",
+      "Co-branding across CODEATHON 2.7 hero, stage & merch",
       "Dedicated flagship track & keynote slot",
       "Direct access to top finalist resumes & demos",
     ],
@@ -831,97 +695,12 @@ export const SPONSOR_TIERS = [
 ];
 
 export const WHY_SPONSOR_REASONS = [
-  "Put your SDK, API, or platform directly into the hands of [SHORTLIST COUNT] finalist teams.",
+  "Put your SDK, API, or platform directly into the hands of shortlisted student teams.",
   "Host a real-world track or side bounty evaluated by your own engineering mentors.",
-  "Meet high-agency student builders across [CAMPUS REACH] before campus hiring season.",
-  "Gather rapid developer feedback and friction logs across [HOURS] hours of hands-on building.",
-  "Launch open-source challenges with working GitHub prototypes at the end of the weekend.",
-  "Build authentic brand affinity through developer workshops and late-night mentor hours.",
-];
-
-/* ---------------- /problem-statements subpage data ---------------- */
-
-export interface ProblemStatementItem {
-  id: string;
-  edition: "2.7" | "2.6";
-  domain: "[DOMAIN 01]" | "[DOMAIN 02]";
-  track: string;
-  title: string;
-  summary: string;
-  deliverable: string;
-}
-
-export const PROBLEM_STATEMENTS: ProblemStatementItem[] = [
-  {
-    id: "ps-1",
-    edition: "2.7",
-    domain: "[DOMAIN 01]",
-    track: "[TRACK 01 NAME]",
-    title: "[PS 01 — Autonomous Workflow Resolution]",
-    summary:
-      "[Problem statement placeholder: design an automated workflow with clear human-approval checkpoints and audit logs.]",
-    deliverable: "[Working prototype + architecture brief]",
-  },
-  {
-    id: "ps-2",
-    edition: "2.7",
-    domain: "[DOMAIN 01]",
-    track: "[TRACK 01 NAME]",
-    title: "[PS 02 — Incident Triage & Observability]",
-    summary:
-      "[Problem statement placeholder: correlate logs, metrics, and traces to propose root-cause fixes safely.]",
-    deliverable: "[Interactive dashboard + replay demo]",
-  },
-  {
-    id: "ps-3",
-    edition: "2.7",
-    domain: "[DOMAIN 01]",
-    track: "[TRACK 02 NAME]",
-    title: "[PS 03 — Accessible Public Service Copilot]",
-    summary:
-      "[Problem statement placeholder: multilingual, low-bandwidth workflow for everyday citizens.]",
-    deliverable: "[Accessible web/mobile prototype]",
-  },
-  {
-    id: "ps-4",
-    edition: "2.7",
-    domain: "[DOMAIN 02]",
-    track: "[TRACK 03 NAME]",
-    title: "[PS 04 — Verifiable Credential & Policy Gate]",
-    summary:
-      "[Problem statement placeholder: design a lightweight verification flow that checks policy rules before execution.]",
-    deliverable: "[Verifiable demo + test suite]",
-  },
-  {
-    id: "ps-5",
-    edition: "2.7",
-    domain: "[DOMAIN 02]",
-    track: "[TRACK 04 NAME]",
-    title: "[PS 05 — High-Throughput Real-Time Collaboration]",
-    summary:
-      "[Problem statement placeholder: build resilient sync or decentralized state across unreliable connections.]",
-    deliverable: "[Live multi-client demo]",
-  },
-  {
-    id: "ps-6",
-    edition: "2.6",
-    domain: "[DOMAIN 01]",
-    track: "Archive · 2.6",
-    title: "[ARCHIVE PS — Smart Campus Mobility]",
-    summary:
-      "[Archive problem statement from previous edition for reference and practice.]",
-    deliverable: "[Reference archive]",
-  },
-  {
-    id: "ps-7",
-    edition: "2.6",
-    domain: "[DOMAIN 02]",
-    track: "Archive · 2.6",
-    title: "[ARCHIVE PS — Open Supply Chain Attestation]",
-    summary:
-      "[Archive problem statement from previous edition for reference and practice.]",
-    deliverable: "[Reference archive]",
-  },
+  "Meet high-agency student builders across campuses before campus hiring season.",
+  "Gather rapid developer feedback and friction logs across the 8-hour on-site sprint.",
+  "Launch open-source challenges with working prototypes at the end of the event.",
+  "Build authentic brand affinity through developer workshops and mentor sessions.",
 ];
 
 /* ---------------- /timeline subpage data ---------------- */
@@ -938,50 +717,26 @@ export interface TimelineMilestone {
 export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   {
     phase: "Phase 01",
-    date: "[REG OPEN DATE]",
-    mode: "Online",
-    title: "Registrations Open",
-    desc: "[Placeholder — Team formation opens for squads of [TEAM SIZE]. Pick your domain and register at [REGISTER LINK].]",
-    accent: "var(--sun)",
-  },
-  {
-    phase: "Phase 02",
-    date: "[ROUND 01 DATE]",
+    date: "Jan 2 – Jan 6",
     mode: "Online",
     title: "Round 01 · Idea Submission",
-    desc: "[Placeholder — Submit your concept deck, architecture diagram, and track choice before [SUBMISSION DEADLINE].]",
+    desc: "Form teams of up to 5 (inter-college teams accepted; Thiran one-day pass required) and submit your PDF pitch deck (repo optional) between Jan 2 and Jan 6.",
     accent: "var(--crimson)",
   },
   {
-    phase: "Phase 03",
-    date: "[SHORTLIST DATE]",
+    phase: "Phase 02",
+    date: "Jan 19",
     mode: "Announcement",
-    title: "Baton Pass · Shortlist Reveal",
-    desc: "[Placeholder — [SHORTLIST COUNT] finalist teams are invited to advance to the on-site relay sprint.]",
+    title: "Shortlist Reveal",
+    desc: "Evaluations wrap up and selected squads are announced to advance into the 8-hour on-site Final Sprint at Sri Eshwar College Of Engineering.",
     accent: "var(--teal)",
   },
   {
-    phase: "Phase 04",
-    date: "[FINALE START DATE]",
-    mode: "On Site · [VENUE]",
-    title: "Check-In & Kickoff",
-    desc: "[Placeholder — Team badging, opening keynote, and the start of the [HOURS]-hour build clock.]",
-    accent: "var(--navy)",
-  },
-  {
-    phase: "Phase 05",
-    date: "[FINALE MIDPOINT DATE]",
-    mode: "On Site · [VENUE]",
-    title: "Mentor Checkpoints & Code Freeze",
-    desc: "[Placeholder — Architecture reviews, mentor office hours, and final repository commit at code freeze.]",
-    accent: "var(--crimson-hot)",
-  },
-  {
-    phase: "Phase 06",
-    date: "[FINALE END DATE]",
-    mode: "On Site · [VENUE]",
-    title: "Live Demos & Awards",
-    desc: "[Placeholder — Jury evaluations, finalist stage pitches, and prize distribution.]",
+    phase: "Phase 03",
+    date: "Jan 28",
+    mode: "On Site · Sri Eshwar College Of Engineering",
+    title: "Round 02 · 8-Hour Final Sprint",
+    desc: "Check in on Jan 28, build fresh with zero pre-existing code over 8 hours, and present your live prototype and PDF pitch deck to the jury.",
     accent: "var(--sun)",
   },
 ];

@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { prefersReducedMotion } from "@/components/MotionPrimitives";
+import { prefersReducedMotion, RevealBlock } from "@/components/MotionPrimitives";
 import { TransitionLink } from "@/components/PageTransition";
 import { EVENT_META } from "@/lib/eventData";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ClosingCtaSection({
-  title = "Pass the baton",
+  title = "Build the future",
 }: {
   title?: string;
 }) {
@@ -43,7 +43,7 @@ export default function ClosingCtaSection({
   return (
     <section
       ref={sectionRef}
-      className="relative flex flex-col justify-end overflow-hidden py-28 sm:py-40"
+      className="relative flex flex-col justify-end overflow-hidden py-24 sm:py-32"
     >
       <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
         <span className="label rounded-full border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-[var(--ink)]">
@@ -68,8 +68,9 @@ export default function ClosingCtaSection({
         </h2>
 
         <p className="mt-8 max-w-xl text-base leading-relaxed text-[var(--ink)]/75 sm:text-lg">
-          Round 01 opens on {EVENT_META.date}. Teams of {EVENT_META.teamSize}{" "}
-          meet at {EVENT_META.venue} for {EVENT_META.hours} hours of building.
+          Round 01 runs online {EVENT_META.date} (shortlist {EVENT_META.shortlistDate}).
+          Teams of {EVENT_META.teamSize} meet at {EVENT_META.venue} on{" "}
+          {EVENT_META.finaleDate} for an {EVENT_META.hours}-hour sprint.
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-3">
@@ -87,6 +88,16 @@ export default function ClosingCtaSection({
             Read the rules →
           </TransitionLink>
         </div>
+
+        <RevealBlock variant="pop" delay={0.1} className="mt-12 w-full max-w-4xl">
+          <div className="overflow-hidden rounded-[28px] border-[3px] border-[var(--ink)] bg-[var(--paper)] p-2 shadow-[0_12px_0_0_var(--ink)] sm:p-3">
+            <img
+              src="/images/poster.jpg"
+              alt={`${EVENT_META.name} official event poster`}
+              className="block h-auto w-full rounded-[20px]"
+            />
+          </div>
+        </RevealBlock>
       </div>
     </section>
   );

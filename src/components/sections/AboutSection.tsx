@@ -4,12 +4,11 @@ import { useEffect, useId, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  CountUp,
   ParallaxWrap,
   RevealBlock,
   prefersReducedMotion,
 } from "@/components/MotionPrimitives";
-import { ABOUT_COPY, EVENT_META, PREVIOUS_STATS } from "@/lib/eventData";
+import { ABOUT_COPY, EVENT_META } from "@/lib/eventData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -177,7 +176,7 @@ function ScrubWords({ text }: { text: string }) {
 export default function AboutSection() {
   return (
     <section id="about" className="relative overflow-hidden">
-      <CurvedMarquee text={`${EVENT_META.hashtag} ✦ Pass the baton ✦ `} />
+      <CurvedMarquee text={`${EVENT_META.hashtag} ✦ Code bold, launch fast ✦ `} />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-24 sm:px-10 sm:pb-32 lg:px-16">
         <div className="grid items-start gap-16 lg:grid-cols-12">
@@ -185,7 +184,7 @@ export default function AboutSection() {
             <RevealBlock variant="pop">
               <span className="label inline-flex items-center gap-2 rounded-full bg-[var(--sun)] px-3.5 py-1.5 text-[var(--ink)]">
                 <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />
-                What is Codeathon 2.7?
+                What is CODEATHON 2.7?
               </span>
             </RevealBlock>
             <div className="mt-8">
@@ -222,45 +221,10 @@ export default function AboutSection() {
                 {ABOUT_COPY.organizerBio}
               </p>
               <p className="label mt-4 text-[var(--crimson)]">
-                [DATE] · [VENUE]
+                {EVENT_META.date} · {EVENT_META.finaleDate} · {EVENT_META.venue}
               </p>
             </RevealBlock>
           </div>
-        </div>
-
-        <div className="mt-24 sm:mt-32">
-          <RevealBlock className="mb-8 flex items-end justify-between gap-4">
-            <h3 className="font-display text-[clamp(22px,2.6vw,36px)]">
-              Last lap · Previous Edition
-            </h3>
-            <span className="label hidden text-[var(--ink)]/60 sm:block">
-              Numbers that set the pace
-            </span>
-          </RevealBlock>
-
-          <RevealBlock
-            group
-            stagger={0.1}
-            className="grid grid-cols-2 [container-type:inline-size] lg:grid-cols-4"
-          >
-            {PREVIOUS_STATS.map((stat, idx) => (
-              <div
-                key={stat.label}
-                className={`group relative border-t-2 border-[var(--ink)] py-6 pr-4 lg:border-l-2 lg:border-t-0 lg:py-2 lg:pl-6 ${
-                  idx === 0 ? "lg:border-l-0 lg:pl-0" : ""
-                }`}
-              >
-                <CountUp
-                  value={stat.value}
-                  suffix={stat.suffix}
-                  className="block whitespace-nowrap font-display text-[min(10cqw,80px)] tabular-nums transition-colors duration-300 group-hover:text-[var(--crimson)] lg:text-[min(4.6cqw,80px)]"
-                />
-                <span className="label mt-3 block text-[var(--ink)]/65">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
-          </RevealBlock>
         </div>
       </div>
     </section>

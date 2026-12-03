@@ -15,7 +15,7 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
           <SectionHeading
             label="FAQ"
             title={"Got\nquestions?"}
-            sub={`Everything you need before grabbing the baton at ${EVENT_META.name}.`}
+            sub={`Everything you need before you start building at ${EVENT_META.name}.`}
           />
 
           <div className="mt-10 hidden items-center gap-4 lg:flex">

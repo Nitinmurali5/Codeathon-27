@@ -207,7 +207,7 @@ export default function SplashIntro() {
 
   if (done) return null;
 
-  const tagline = "PASS THE BATON · SHIP IN 30 HOURS";
+  const tagline = "CODE BOLD · BUILD IN 8 HOURS";
 
   return (
     <div

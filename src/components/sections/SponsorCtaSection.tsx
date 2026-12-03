@@ -16,7 +16,7 @@ export default function SponsorCtaSection() {
             </h3>
             <p className="mt-4 max-w-lg text-[var(--ink)]/75">
               [SPONSORSHIP TIERS — Title, Platinum, Gold, Silver, Track, and
-              In-Kind partnerships for Codeathon 2.7.]
+              In-Kind partnerships for CODEATHON 2.7.]
             </p>
           </div>
 

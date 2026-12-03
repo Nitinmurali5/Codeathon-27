@@ -28,9 +28,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Codeathon 2.7 | Collegiate Build Relay",
+  title: "CODEATHON 2.7 | Collegiate Build Relay",
   description:
-    "Codeathon 2.7 — a multi-track hackathon relay where teams take ideas from concept to working prototype.",
+    "CODEATHON 2.7 — a multi-track hackathon relay where teams take ideas from concept to working prototype.",
+  icons: {
+    icon: "/images/logo.png",
+  },
 };
 
 export default function RootLayout({

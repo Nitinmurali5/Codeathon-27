@@ -20,16 +20,16 @@ export default function PastEditionsPage() {
         actions={
           <>
             <TransitionLink
-              href="/problem-statements"
+              href="/event"
               className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
             >
-              Browse PS Vault →
+              See 2.7 rules →
             </TransitionLink>
             <TransitionLink
-              href="/event"
+              href="/timeline"
               className="btn-ghost text-[var(--ink)]"
             >
-              See 2.7 rules
+              View timeline
             </TransitionLink>
           </>
         }

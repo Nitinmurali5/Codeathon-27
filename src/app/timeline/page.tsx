@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SubpageHero from "@/components/SubpageHero";
@@ -19,7 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function TimelinePage() {
   const milestonesRef = useRef<HTMLDivElement>(null);
   const railFillRef = useRef<HTMLDivElement>(null);
-  const [dayIdx, setDayIdx] = useState(0);
+  const sprintDay = RUN_SHEET_DAYS[0];
 
   useEffect(() => {
     const container = milestonesRef.current;
@@ -53,7 +53,7 @@ export default function TimelinePage() {
         label={`Timeline · ${EVENT_META.name}`}
         title={"Every stage\nof the run"}
         badgeText="2.7"
-        sub={`Key dates from Round 01 registration through the ${EVENT_META.hours}-hour final sprint at ${EVENT_META.venue}.`}
+        sub={`Key dates from Round 01 (${EVENT_META.date}) and Shortlist (${EVENT_META.shortlistDate}) through the ${EVENT_META.hours}-hour final sprint on ${EVENT_META.finaleDate} at ${EVENT_META.venue}.`}
         actions={
           <>
             <a
@@ -64,7 +64,7 @@ export default function TimelinePage() {
               {EVENT_META.registerLabel} ↗
             </a>
             <a href="#run-sheet" className="btn-ghost text-[var(--ink)]">
-              30-hour run sheet
+              8-hour run sheet
             </a>
             <TransitionLink
               href="/event"
@@ -143,40 +143,27 @@ export default function TimelinePage() {
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label={`Round 02 · ${EVENT_META.venue}`}
-            title={"The 30-hour\nrun sheet"}
+            title={"The 8-hour\nrun sheet"}
           />
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            {RUN_SHEET_DAYS.map((day, idx) => (
-              <button
-                key={day.day}
-                type="button"
-                onClick={() => setDayIdx(idx)}
-                className={`rounded-2xl border-2 border-[var(--ink)] px-5 py-3 text-left transition-colors ${
-                  dayIdx === idx
-                    ? "bg-[var(--ink)] text-[var(--cream)]"
-                    : "bg-[var(--paper)] text-[var(--ink)]"
-                }`}
-              >
-                <span className="label block text-[9px] text-[var(--sun)]">
-                  {day.date}
-                </span>
-                <span className="mt-1 block font-display text-lg">
-                  {day.tab}
-                </span>
-              </button>
-            ))}
+          <div className="mt-8 inline-block rounded-2xl border-2 border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-[var(--cream)]">
+            <span className="label block text-[9px] text-[var(--sun)]">
+              {sprintDay.date}
+            </span>
+            <span className="mt-1 block font-display text-lg">
+              {sprintDay.tab}
+            </span>
           </div>
 
           <div className="mt-8 border-b-2 border-[var(--ink)]/15">
-            {RUN_SHEET_DAYS[dayIdx].events.map((ev) => (
+            {sprintDay.events.map((ev) => (
               <div
                 key={ev.title}
-                className="row-flood group grid gap-3 px-3 py-5 sm:grid-cols-[180px_0.85fr_1.4fr] sm:items-baseline"
+                className="row-flood group grid gap-3 px-3 py-5 sm:grid-cols-[110px_0.85fr_1.4fr] sm:items-baseline"
                 style={{ "--flood": "var(--navy)" } as CSSProperties}
               >
                 <span className="font-mono text-xs font-bold text-[var(--crimson)] group-hover:text-[var(--sun)]">
-                  {ev.time}
+                  {ev.step}
                 </span>
                 <h4 className="font-display text-lg !normal-case tracking-tight">
                   {ev.title}

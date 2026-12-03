@@ -5,11 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SubpageHero from "@/components/SubpageHero";
 import SectionHeading from "@/components/SectionHeading";
-import {
-  CountUp,
-  RevealBlock,
-  prefersReducedMotion,
-} from "@/components/MotionPrimitives";
+import { RevealBlock, prefersReducedMotion } from "@/components/MotionPrimitives";
 import TracksSection from "@/components/sections/TracksSection";
 import PrizesSection from "@/components/sections/PrizesSection";
 import FaqSection from "@/components/sections/FaqSection";
@@ -18,7 +14,6 @@ import {
   ELIGIBILITY_RULES,
   EVENT_META,
   GUIDELINES_DATA,
-  JUDGING_WEIGHTS,
   RELAY_STAGES,
   RUN_SHEET_DAYS,
 } from "@/lib/eventData";
@@ -29,10 +24,8 @@ export default function EventPage() {
   const formatRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const runnerPinRef = useRef<HTMLDivElement>(null);
-  const judgeBarsRef = useRef<HTMLDivElement>(null);
 
   const [guideTab, setGuideTab] = useState(0);
-  const [dayIdx, setDayIdx] = useState(0);
 
   useEffect(() => {
     const section = formatRef.current;
@@ -61,33 +54,14 @@ export default function EventPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const el = judgeBarsRef.current;
-    if (!el || prefersReducedMotion()) return;
-    const fills = el.querySelectorAll<HTMLElement>("[data-bar-fill]");
-    gsap.set(fills, { scaleX: 0 });
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start: "top 82%",
-      once: true,
-      onEnter: () => {
-        gsap.to(fills, {
-          scaleX: 1,
-          duration: 1.1,
-          stagger: 0.1,
-          ease: "expo.out",
-        });
-      },
-    });
-    return () => trigger.kill();
-  }, []);
+  const sprintDay = RUN_SHEET_DAYS[0];
 
   return (
     <>
       <SubpageHero
         label={`The Event · ${EVENT_META.name}`}
         title={"The rules\nof the run"}
-        sub={`Two rounds, one baton. Start online in teams of ${EVENT_META.teamSize} on ${EVENT_META.date}, then finish with a ${EVENT_META.hours}-hour sprint at ${EVENT_META.venue}.`}
+        sub={`One spark online. Eight hours live. Build to win. Start in teams of ${EVENT_META.teamSize} from ${EVENT_META.date}, shortlist on ${EVENT_META.shortlistDate}, and sprint on ${EVENT_META.finaleDate} at ${EVENT_META.venue}.`}
         actions={
           <>
             <a
@@ -118,7 +92,7 @@ export default function EventPage() {
             <SectionHeading
               label="The format"
               title={"How the\nrelay runs"}
-              sub={`Round 01 filters the boldest ideas online; Round 02 brings ${EVENT_META.shortlist} squads on site for ${EVENT_META.hours} hours.`}
+              sub={`Round 01 filters the strongest ideas online (${EVENT_META.date}); shortlisted squads advance on ${EVENT_META.finaleDate} for an ${EVENT_META.hours}-hour sprint at ${EVENT_META.venue}.`}
             />
           </div>
 
@@ -185,7 +159,7 @@ export default function EventPage() {
           <SectionHeading
             label="Round 01 · Guidelines"
             title={"Read before\nyou build"}
-            sub="[GUIDELINES INTRO — Round 01 submission rules, required design patterns, and starter expectations.]"
+            sub="Round 01 runs online from Jan 2 to Jan 6: submit a PDF pitch deck (code repository optional). No pre-existing code is permitted for the 8-hour final sprint."
           />
 
           <div className="mt-10 flex flex-wrap gap-3">
@@ -206,7 +180,7 @@ export default function EventPage() {
           </div>
 
           <h3 className="mt-14 font-display text-2xl sm:text-3xl">
-            Core Design Patterns
+            Submission &amp; Build Rules
           </h3>
           <div className="mt-4 border-b-2 border-[var(--ink)]/15">
             {GUIDELINES_DATA.patterns.map((p) => (
@@ -234,33 +208,11 @@ export default function EventPage() {
           </div>
 
           <h3 className="mt-16 font-display text-2xl sm:text-3xl">
-            How You Are Judged
-          </h3>
-          <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
-            {GUIDELINES_DATA.rubricSplit.map((r) => (
-              <div
-                key={r.label}
-                className="border-t-2 border-[var(--ink)] pt-4"
-              >
-                <div className="font-display text-4xl text-[var(--crimson)]">
-                  {r.pts}
-                </div>
-                <div className="label mt-2 text-[10px] text-[var(--ink)]/70">
-                  {r.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <h3 className="mt-16 font-display text-2xl sm:text-3xl">
             Submission Deliverables
           </h3>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {GUIDELINES_DATA.submissions.map((sub) => (
-              <div
-                key={sub.tier}
-                className="stk bg-[var(--paper)] p-7"
-              >
+              <div key={sub.tier} className="stk bg-[var(--paper)] p-7">
                 <span className="label text-[var(--crimson)]">{sub.tier}</span>
                 <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]/75">
                   {sub.body}
@@ -271,90 +223,37 @@ export default function EventPage() {
         </div>
       </section>
 
-      {/* 30-Hour Schedule Run Sheet */}
+      {/* 8-Hour Schedule Run Sheet */}
       <section id="schedule" className="relative py-24 sm:py-32">
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label={`Round 02 · ${EVENT_META.venue}`}
-            title={"The 30-hour\nrun sheet"}
+            title={"The 8-hour\nrun sheet"}
           />
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            {RUN_SHEET_DAYS.map((day, idx) => (
-              <button
-                key={day.day}
-                type="button"
-                onClick={() => setDayIdx(idx)}
-                className={`rounded-2xl border-2 border-[var(--ink)] px-5 py-3 text-left transition-colors ${
-                  dayIdx === idx
-                    ? "bg-[var(--ink)] text-[var(--cream)]"
-                    : "bg-[var(--paper)] text-[var(--ink)]"
-                }`}
-              >
-                <span className="label block text-[9px] text-[var(--sun)]">
-                  {day.date}
-                </span>
-                <span className="mt-1 block font-display text-lg">
-                  {day.tab}
-                </span>
-              </button>
-            ))}
+          <div className="mt-8 inline-block rounded-2xl border-2 border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-[var(--cream)]">
+            <span className="label block text-[9px] text-[var(--sun)]">
+              {sprintDay.date}
+            </span>
+            <span className="mt-1 block font-display text-lg">
+              {sprintDay.tab}
+            </span>
           </div>
 
           <div className="mt-8 border-b-2 border-[var(--ink)]/15">
-            {RUN_SHEET_DAYS[dayIdx].events.map((ev) => (
+            {sprintDay.events.map((ev) => (
               <div
                 key={ev.title}
-                className="row-flood group grid gap-3 px-3 py-5 sm:grid-cols-[180px_0.85fr_1.4fr] sm:items-baseline"
+                className="row-flood group grid gap-3 px-3 py-5 sm:grid-cols-[110px_0.85fr_1.4fr] sm:items-baseline"
                 style={{ "--flood": "var(--navy)" } as CSSProperties}
               >
                 <span className="font-mono text-xs font-bold text-[var(--crimson)] group-hover:text-[var(--sun)]">
-                  {ev.time}
+                  {ev.step}
                 </span>
                 <h4 className="font-display text-lg !normal-case tracking-tight">
                   {ev.title}
                 </h4>
                 <p className="text-sm opacity-75">{ev.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Judging Weight Bars */}
-      <section className="relative py-20 sm:py-28">
-        <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
-          <SectionHeading
-            label="How we judge"
-            title={"What gets\nyou points"}
-          />
-
-          <div ref={judgeBarsRef} className="mt-12 space-y-8">
-            {JUDGING_WEIGHTS.map((item) => (
-              <div
-                key={item.title}
-                className="grid gap-4 border-b border-[var(--ink)]/15 pb-6 sm:grid-cols-[150px_1fr] sm:items-center"
-              >
-                <CountUp
-                  value={item.pct}
-                  suffix="%"
-                  className="font-display text-5xl tabular-nums text-[var(--ink)]"
-                />
-                <div>
-                  <h3 className="font-display text-xl !normal-case tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-[var(--ink)]/70">
-                    {item.body}
-                  </p>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--ink)]/10">
-                    <div
-                      data-bar-fill
-                      className="h-full origin-left rounded-full bg-[var(--crimson)]"
-                      style={{ width: `${item.pct}%` }}
-                    />
-                  </div>
-                </div>
               </div>
             ))}
           </div>

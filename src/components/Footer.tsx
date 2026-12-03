@@ -6,9 +6,9 @@ import { VelocityMarquee } from "./MotionPrimitives";
 import { EVENT_META } from "@/lib/eventData";
 
 const FOOTER_STATS = [
-  { value: "[ROUND 01 DATE]", label: "Round 01 · online", color: "var(--sun)" },
+  { value: EVENT_META.date, label: "Round 01 · online", color: "var(--sun)" },
   {
-    value: "[FINALE DATE]",
+    value: EVENT_META.finaleDate,
     label: `Finale · ${EVENT_META.venue}`,
     color: "var(--teal)",
   },
@@ -29,7 +29,6 @@ const FOOTER_LINKS = [
   { href: "/event", label: "The Event" },
   { href: "/timeline", label: "Timeline" },
   { href: "/sponsors", label: "Sponsors" },
-  { href: "/problem-statements", label: "PS Vault" },
 ];
 
 export default function Footer() {
@@ -72,14 +71,14 @@ export default function Footer() {
           }}
         >
           <div>
-            <span className="label text-[var(--sun)]">Ready to run?</span>
-            <h2 className="mt-3 font-display text-[clamp(30px,4.5vw,60px)] leading-[0.92] tracking-tight">
-              Grab the baton.
+            <span className="label text-[var(--sun)]">Ready to build?</span>
+            <h2 className="mt-3 font-display text-[clamp(26px,3.6vw,48px)] leading-[0.95] tracking-tight">
+              Think bold.
               <br />
-              Ship the future.
+              <span className="text-[var(--sun)]">Build live.</span>
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--cream)]/80">
-              {EVENT_META.name} by {EVENT_META.organizer}. Round 01 opens{" "}
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-[var(--cream)]/85 sm:text-[17px]">
+              {EVENT_META.name} at {EVENT_META.venue}. Round 01 opens{" "}
               {EVENT_META.date} for teams of {EVENT_META.teamSize}.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -100,14 +99,14 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center justify-center lg:justify-end">
-            <div className="relative grid h-40 w-40 place-items-center rounded-full border-2 border-dashed border-[var(--sun)]/60 bg-[#0b0618]/50">
-              <div className="text-center">
-                <div className="font-display text-3xl text-[var(--sun)]">
-                  2.7
-                </div>
-                <div className="label mt-1 text-[9px] text-[var(--cream)]/75">
-                  See you at finish
-                </div>
+            <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 border-dashed border-[var(--sun)]/60 bg-[#0b0618]/50 p-4">
+              <img
+                src="/images/logo.png"
+                alt={EVENT_META.name}
+                className="h-auto w-32 object-contain"
+              />
+              <div className="label mt-1.5 text-[9px] text-[var(--cream)]/75">
+                See you at finish
               </div>
             </div>
           </div>

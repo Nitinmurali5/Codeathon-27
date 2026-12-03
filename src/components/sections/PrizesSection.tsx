@@ -5,9 +5,9 @@ import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, PRIZE_COINS } from "@/lib/eventData";
 
-const COIN_BG = ["var(--crimson)", "var(--navy)", "var(--sun)"];
-const COIN_TEXT = ["var(--cream)", "var(--cream)", "var(--ink)"];
-const COIN_RIM = ["#620821", "#06102e", "#b88400"];
+const COIN_BG = ["var(--crimson)", "var(--navy)", "var(--teal)", "var(--sun)"];
+const COIN_TEXT = ["var(--cream)", "var(--cream)", "var(--ink)", "var(--ink)"];
+const COIN_RIM = ["#620821", "#06102e", "#2d6d6d", "#b88400"];
 
 export default function PrizesSection({ id = "prizes" }: { id?: string }) {
   const [flipped, setFlipped] = useState<number | null>(null);
@@ -26,7 +26,7 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
           group
           variant="pop"
           stagger={0.14}
-          className="mt-12 grid justify-items-center gap-8 sm:mt-16 sm:gap-12 md:grid-cols-3"
+          className="mt-12 grid justify-items-center gap-8 sm:mt-16 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4"
         >
           {PRIZE_COINS.map((coin, idx) => {
             const isFlipped = flipped === idx;
@@ -34,7 +34,7 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
               <div
                 key={coin.id}
                 className={`@container relative flex w-full items-start justify-center ${
-                  idx === 1 ? "" : "md:mt-12"
+                  idx % 2 === 1 ? "" : "lg:mt-10"
                 }`}
               >
                 <div className="relative mt-[20cqw] aspect-square w-full max-w-[260px] sm:max-w-[320px]">
@@ -129,6 +129,15 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
             );
           })}
         </RevealBlock>
+
+        <div className="mx-auto mt-14 max-w-xl">
+          <div className="stk flex flex-wrap items-center justify-between gap-4 bg-[var(--paper)] px-6 py-4">
+            <span className="label text-[var(--crimson)]">Total Prize Pool</span>
+            <span className="font-display text-2xl text-[var(--ink)] sm:text-3xl">
+              [TOTAL PRIZE POOL]
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -38,7 +38,7 @@ class WebGLErrorBoundary extends Component<
 const SQUAD_CARDS = [
   { name: "Spark", role: "The opener", note: "Lights the idea", color: "#5AA7A7" },
   { name: "Relay", role: "The anchor", note: "Carries it home", color: "#F5B000" },
-  { name: "Byte", role: "The builder", note: "Ships through the night", color: "#C2264F" },
+  { name: "Byte", role: "The builder", note: "Builds through the sprint", color: "#C2264F" },
   { name: "Aura", role: "The designer", note: "Crafts the finish", color: "#F2B8C6" },
 ];
 
@@ -239,7 +239,7 @@ export default function StoryIntro() {
       if (timerRef.current) {
         const sprint = CHAPTERS[4];
         const hrs = String(
-          Math.round(30 * rangeProgress(p, sprint.from + 0.01, sprint.to - 0.01))
+          Math.round(8 * rangeProgress(p, sprint.from + 0.01, sprint.to - 0.01))
         ).padStart(2, "0");
         if (hrs !== prevClock) {
           prevClock = hrs;
@@ -286,7 +286,7 @@ export default function StoryIntro() {
     <section
       id="story"
       ref={sectionRef}
-      aria-label="The Codeathon 2.7 story"
+      aria-label="The CODEATHON 2.7 story"
       className="relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -357,7 +357,7 @@ export default function StoryIntro() {
             style={{ opacity: 0 }}
           >
             <h1 className="font-display text-[clamp(48px,8.2vw,140px)] leading-[0.86] tracking-[-0.04em]">
-              Codeathon
+              CODEATHON
               <br />
               <span className="text-[var(--sun)]">2.7</span>
             </h1>
@@ -383,52 +383,64 @@ export default function StoryIntro() {
             </div>
           </div>
 
-          <StoryChapter n={1} label="Round 01 · Online · [DATE]">
+          <StoryChapter n={1} label="Round 01 · Online · Jan 2 – Jan 6">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
               Ideas rise from <span className="text-[var(--sun)]">every campus</span>.
             </h2>
             <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
-              Submit your concept in Round 01 in teams of [TEAM SIZE]. Every idea fuels
-              the baton a little brighter.
+              Submit your PDF pitch deck (repo optional) in teams of up to 5. Every
+              idea pushes the sprint forward.
             </p>
           </StoryChapter>
 
-          <StoryChapter n={2} label="Two domains · Four tracks">
+          <StoryChapter n={2} label="Four domains · CODEATHON 2.7">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
               Pick your lane.
             </h2>
-            <div className="mt-6 grid max-w-xl grid-cols-2 gap-4">
+            <div className="mt-6 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#C2264F]" />
-                  <span className="font-display text-lg">Track A</span>
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#C2264F]" />
+                  <span className="font-display text-sm leading-tight">
+                    AI &amp; Intelligent Automation
+                  </span>
                 </div>
-                <ul className="mt-2 space-y-1 text-sm text-[var(--cream)]/75">
-                  <li>01 [TRACK A1]</li>
-                  <li>02 [TRACK A2]</li>
-                </ul>
               </div>
               <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#5AA7A7]" />
-                  <span className="font-display text-lg">Track B</span>
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4d7cff]" />
+                  <span className="font-display text-sm leading-tight">
+                    Blockchain, Cybersecurity &amp; FinTech
+                  </span>
                 </div>
-                <ul className="mt-2 space-y-1 text-sm text-[var(--cream)]/75">
-                  <li>01 [TRACK B1]</li>
-                  <li>02 [TRACK B2]</li>
-                </ul>
+              </div>
+              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5AA7A7]" />
+                  <span className="font-display text-sm leading-tight">
+                    Smart Solutions &amp; Sustainable Tech
+                  </span>
+                </div>
+              </div>
+              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F5B000]" />
+                  <span className="font-display text-sm leading-tight">
+                    Open Innovation
+                  </span>
+                </div>
               </div>
             </div>
           </StoryChapter>
 
-          <StoryChapter n={3} label="Baton Pass · [SHORTLIST DATE]" align="right">
+          <StoryChapter n={3} label="Shortlist Reveal · Jan 19" align="right">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
-              <span className="text-[var(--sun)]">[SHORTLIST COUNT]</span> teams keep
-              their spark.
+              Shortlisted teams keep their{" "}
+              <span className="text-[var(--sun)]">spark</span>.
             </h2>
             <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
-              Shortlisted builders take the baton to the finale. Nobody ships this alone:
-              squads of [TEAM SIZE].
+              Evaluated Round 01 squads advance to the live finale. Nobody builds this alone:
+              squads of up to 5.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {SQUAD_CARDS.map((card) => (
@@ -452,7 +464,7 @@ export default function StoryIntro() {
             </div>
           </StoryChapter>
 
-          <StoryChapter n={4} label="Round 02 · Offline · [DATE]">
+          <StoryChapter n={4} label="Round 02 · On Site · Jan 28">
             <div className="mt-4 flex items-end gap-4">
               <span
                 ref={timerRef}
@@ -461,27 +473,28 @@ export default function StoryIntro() {
                 00
               </span>
               <span className="label mb-3 text-[var(--cream)]/70">
-                / [HOURS]
+                / 8
                 <br />
                 hours
               </span>
             </div>
             <h2 className="mt-4 font-display text-[clamp(28px,3.6vw,54px)] leading-[0.95] tracking-[-0.03em]">
-              The final sprint at [VENUE].
+              The final sprint at Sri Eshwar College Of Engineering.
             </h2>
-            <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:text-base">
-              Build, test, and demo a working prototype across the overnight relay.
+            <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
+              Build fresh with zero pre-existing code and demo a working prototype across the 8-hour sprint.
             </p>
           </StoryChapter>
 
-          <StoryChapter n={5} label="Finish line · #Codeathon27">
+          <StoryChapter n={5} label="Finish line · #CODEATHON27">
             <h2 className="mt-5 font-display text-[clamp(44px,7vw,120px)] leading-[0.88] tracking-[-0.04em]">
               Your turn to
               <br />
-              <span className="text-[var(--sun)]">take the baton.</span>
+              <span className="text-[var(--sun)]">build &amp; launch.</span>
             </h2>
             <p className="mt-5 max-w-md text-[var(--cream)]/80">
-              Codeathon 2.7 opens [DATE] at [VENUE]. Assemble your squad and claim your lane.
+              Round 01 runs Jan 2 – Jan 6, followed by the Jan 28 sprint at Sri Eshwar
+              College Of Engineering.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a

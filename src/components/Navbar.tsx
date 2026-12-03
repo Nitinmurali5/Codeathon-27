@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TransitionLink } from "./PageTransition";
+import { EVENT_META } from "@/lib/eventData";
 
 const NAV_ITEMS = [
   { href: "/", num: "01", label: "Home" },
   { href: "/event", num: "02", label: "The Event" },
   { href: "/timeline", num: "03", label: "Timeline" },
   { href: "/sponsors", num: "04", label: "Sponsors" },
-  { href: "/problem-statements", num: "05", label: "PS Vault" },
 ];
 
 export default function Navbar() {
@@ -37,14 +37,14 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-10 lg:px-16">
         <TransitionLink
           href="/"
-          className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0b0618]/85 px-3.5 py-1.5 text-[var(--cream)] shadow-md backdrop-blur-md"
+          aria-label={`${EVENT_META.name} home`}
+          className="flex items-center transition-transform hover:scale-[1.03]"
         >
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--crimson)] font-display text-[10px] text-[var(--cream)]">
-            C27
-          </span>
-          <span className="font-mono text-[11px] font-semibold tracking-widest uppercase">
-            / 2.7
-          </span>
+          <img
+            src="/images/logo.png"
+            alt={EVENT_META.name}
+            className="h-10 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] sm:h-12"
+          />
         </TransitionLink>
 
         <nav
