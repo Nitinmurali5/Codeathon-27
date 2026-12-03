@@ -286,7 +286,7 @@ export default function StoryIntro() {
     <section
       id="story"
       ref={sectionRef}
-      aria-label="The CODEATHON 2.7 story"
+      aria-label="The CODEATHON'27 story"
       className="relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -359,7 +359,7 @@ export default function StoryIntro() {
             <h1 className="font-display text-[clamp(48px,8.2vw,140px)] leading-[0.86] tracking-[-0.04em]">
               CODEATHON
               <br />
-              <span className="text-[var(--sun)]">2.7</span>
+              <span className="text-[var(--sun)]">&apos;27</span>
             </h1>
             <p className="mt-6 max-w-md text-base text-[var(--cream)]/75 sm:text-lg">
               Meet <span className="font-bold text-[#7fd6d6]">Spark</span>. Every relay
@@ -393,7 +393,7 @@ export default function StoryIntro() {
             </p>
           </StoryChapter>
 
-          <StoryChapter n={2} label="Four domains · CODEATHON 2.7">
+          <StoryChapter n={2} label="Four domains · CODEATHON'27">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
               Pick your lane.
             </h2>

@@ -14,23 +14,23 @@ export default function ClosingCtaSection({
 }: {
   title?: string;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const el = sectionRef.current;
+    const el = headingRef.current;
     if (!el || prefersReducedMotion()) return;
     const words = el.querySelectorAll(".fc-word");
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: el,
-        start: "top 75%",
-        end: "bottom bottom",
+        start: "top 95%",
+        end: "top 60%",
         scrub: 0.6,
       },
     });
     tl.fromTo(
       words,
-      { yPercent: 90, rotate: (i: number) => (i % 2 ? 8 : -8) },
+      { yPercent: 95, rotate: (i: number) => (i % 2 ? 8 : -8) },
       { yPercent: 0, rotate: 0, stagger: 0.1, ease: "none" }
     );
 
@@ -38,23 +38,23 @@ export default function ClosingCtaSection({
       tl.scrollTrigger?.kill();
       tl.kill();
     };
-  }, []);
+  }, [title]);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative flex flex-col justify-end overflow-hidden py-24 sm:py-32"
-    >
+    <section className="relative flex flex-col justify-end overflow-hidden py-24 sm:py-32">
       <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
         <span className="label rounded-full border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-[var(--ink)]">
           {EVENT_META.name} · {EVENT_META.hashtag}
         </span>
 
-        <h2 className="mt-8 font-display text-[clamp(42px,10vw,170px)] leading-[0.88] tracking-[-0.04em]">
+        <h2
+          ref={headingRef}
+          className="mt-8 font-display text-[clamp(36px,7vw,108px)] leading-[0.96] tracking-[-0.04em]"
+        >
           {title.split(" ").map((word, idx) => (
             <span
               key={`${word}-${idx}`}
-              className="mr-[0.2em] inline-block overflow-hidden align-bottom"
+              className="mr-[0.2em] inline-block overflow-x-visible overflow-y-clip pb-[0.08em] pt-[0.04em] align-bottom last:mr-0"
             >
               <span
                 className={`fc-word inline-block ${
@@ -67,7 +67,7 @@ export default function ClosingCtaSection({
           ))}
         </h2>
 
-        <p className="mt-8 max-w-xl text-base leading-relaxed text-[var(--ink)]/75 sm:text-lg">
+        <p className="mt-8 max-w-xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-xl">
           Round 01 runs online {EVENT_META.date} (shortlist {EVENT_META.shortlistDate}).
           Teams of {EVENT_META.teamSize} meet at {EVENT_META.venue} on{" "}
           {EVENT_META.finaleDate} for an {EVENT_META.hours}-hour sprint.

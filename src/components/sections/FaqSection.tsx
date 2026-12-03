@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RevealBlock } from "@/components/MotionPrimitives";
+import { TransitionLink } from "@/components/PageTransition";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, FAQ_ITEMS } from "@/lib/eventData";
 
@@ -24,9 +25,15 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
             </div>
             <div>
               <p className="label text-[var(--crimson)]">Need more help?</p>
-              <p className="mt-1 text-sm text-[var(--ink)]/70">
+              <p className="mt-1 text-base font-medium text-[var(--ink)]/85">
                 Reach us at [EMAIL]
               </p>
+              <TransitionLink
+                href="/contact"
+                className="label mt-2 inline-block text-xs text-[var(--crimson)] hover:underline"
+              >
+                Contact coordinators →
+              </TransitionLink>
             </div>
           </div>
         </div>
@@ -85,7 +92,7 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
                   }}
                 >
                   <div className="overflow-hidden">
-                    <p className="pb-6 pl-10 pr-4 text-[15px] leading-relaxed text-[var(--ink)]/75 sm:pl-12">
+                    <p className="pb-6 pl-10 pr-4 text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:pl-12">
                       {item.a}
                     </p>
                   </div>

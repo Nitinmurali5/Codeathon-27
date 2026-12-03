@@ -3,7 +3,6 @@ import AboutSection from "@/components/sections/AboutSection";
 import TracksSection from "@/components/sections/TracksSection";
 import PrizesSection from "@/components/sections/PrizesSection";
 import GalleryDomeSection from "@/components/sections/GalleryDomeSection";
-import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import PartnersSection from "@/components/sections/PartnersSection";
 import SponsorCtaSection from "@/components/sections/SponsorCtaSection";
 import FaqSection from "@/components/sections/FaqSection";
@@ -18,7 +17,6 @@ export default function HomePage() {
       <TracksSection />
       <PrizesSection />
       <GalleryDomeSection />
-      <TestimonialsSection />
       <PartnersSection />
       <SponsorCtaSection />
       <FaqSection />

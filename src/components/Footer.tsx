@@ -99,15 +99,12 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center justify-center lg:justify-end">
-            <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 border-dashed border-[var(--sun)]/60 bg-[#0b0618]/50 p-4">
+            <div className="relative grid h-44 w-44 place-items-center rounded-full border-2 border-dashed border-[var(--sun)]/60 bg-[#0b0618]/50 p-4">
               <img
                 src="/images/logo.png"
                 alt={EVENT_META.name}
-                className="h-auto w-32 object-contain"
+                className="block h-auto w-full max-w-[144px] object-contain"
               />
-              <div className="label mt-1.5 text-[9px] text-[var(--cream)]/75">
-                See you at finish
-              </div>
             </div>
           </div>
         </div>
@@ -134,7 +131,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="grid gap-12 py-12 lg:grid-cols-[1fr_1fr_1.2fr]">
+        <div className="grid gap-12 py-12 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <p className="label mb-5 text-[10px] text-[var(--cream)]/45">
               Explore
@@ -150,18 +147,6 @@ export default function Footer() {
                   </TransitionLink>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="label mb-5 text-[10px] text-[var(--cream)]/45">
-              Contact
-            </p>
-            <ul className="space-y-2.5 text-sm text-[var(--cream)]/75">
-              <li>[ORGANIZER CONTACT NAME]</li>
-              <li>[EMAIL]</li>
-              <li>[PHONE]</li>
-              <li>{EVENT_META.venue}</li>
             </ul>
           </div>
 
@@ -194,12 +179,12 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Giant display wordmark at bottom matching video */}
-        <div className="select-none overflow-hidden border-t border-white/10 pt-6">
-          <div className="font-display text-[clamp(44px,11.5vw,180px)] leading-[0.85] tracking-[-0.04em] text-[var(--cream)]">
-            CODEATHON <span className="text-[var(--sun)]">2.7</span>
+        {/* Giant display wordmark at bottom */}
+        <div className="select-none border-t border-white/10 pt-6 [container-type:inline-size]">
+          <div className="whitespace-nowrap font-display text-[8.8cqw] leading-[0.95] tracking-[-0.04em] text-[var(--cream)]">
+            CODEATHON<span className="text-[var(--sun)]">&apos;27</span>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pb-4 text-xs text-[var(--cream)]/50">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pb-4 text-xs text-[var(--cream)]/60">
             <span>
               © {new Date().getFullYear()} {EVENT_META.name} ·{" "}
               {EVENT_META.organizer}

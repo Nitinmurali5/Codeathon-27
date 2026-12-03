@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk, Unbounded } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Unbounded } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import Navbar from "@/components/Navbar";
@@ -15,9 +15,9 @@ const unbounded = Unbounded({
   variable: "--font-unbounded",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   variable: "--font-space-grotesk",
 });
 
@@ -28,9 +28,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CODEATHON 2.7 | Collegiate Build Relay",
+  title: "CODEATHON'27 | Collegiate Build Relay",
   description:
-    "CODEATHON 2.7 — a multi-track hackathon relay where teams take ideas from concept to working prototype.",
+    "CODEATHON'27 — a multi-track hackathon relay where teams take ideas from concept to working prototype.",
   icons: {
     icon: "/images/logo.png",
   },
@@ -44,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${unbounded.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${unbounded.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[var(--cream)] text-[var(--ink)] antialiased">
         <a

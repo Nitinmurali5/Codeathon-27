@@ -14,9 +14,9 @@ export default function SponsorCtaSection() {
               Fuel the{" "}
               <span className="text-[var(--crimson)]">next relay.</span>
             </h3>
-            <p className="mt-4 max-w-lg text-[var(--ink)]/75">
+            <p className="mt-4 max-w-lg text-base font-medium leading-relaxed text-[var(--ink)]/85">
               [SPONSORSHIP TIERS — Title, Platinum, Gold, Silver, Track, and
-              In-Kind partnerships for CODEATHON 2.7.]
+              In-Kind partnerships for CODEATHON&apos;27.]
             </p>
           </div>
 

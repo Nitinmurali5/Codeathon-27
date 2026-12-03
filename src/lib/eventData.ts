@@ -1,8 +1,8 @@
 export const EVENT_META = {
-  name: "CODEATHON 2.7",
+  name: "CODEATHON'27",
   hashtag: "#CODEATHON27",
-  edition: "2.7",
-  organizer: "[ORGANIZER NAME]",
+  edition: "'27",
+  organizer: "Department of Computer and Communication Engineering",
   venue: "Sri Eshwar College Of Engineering",
   date: "Jan 2 – Jan 6",
   shortlistDate: "Jan 19",
@@ -14,13 +14,12 @@ export const EVENT_META = {
 
 export const ABOUT_COPY = {
   headline:
-    "CODEATHON 2.7 is a collegiate build relay at Sri Eshwar College Of Engineering, open to student builders ready to ideate, team up and launch real working software.",
-  organizerTitle: "[ORGANIZER NAME]",
+    "CODEATHON'27 is a collegiate build relay at Sri Eshwar College Of Engineering, open to student builders ready to ideate, team up and launch real working software.",
+  organizerTitle: "Department of Computer and Communication Engineering",
   organizerBio:
-    "[ORGANIZER BIO] Replace this paragraph with a short description of your club, department, or organizing team behind CODEATHON 2.7.",
+    "Hosted by the Department of Computer and Communication Engineering at Sri Eshwar College Of Engineering, bringing student builders together to ideate, team up, and build working software.",
   highlightWords: new Set([
-    "CODEATHON",
-    "2.7",
+    "CODEATHON'27",
     "builders",
     "launch",
     "working",
@@ -141,50 +140,38 @@ export interface PrizeCoin {
 
 export const PRIZE_COINS: PrizeCoin[] = [
   {
-    id: "ai-automation",
-    tag: "Domain 01",
-    title: "AI &\nAutomation",
+    id: "first-place",
+    tag: "1st Place",
+    title: "1st Place",
     amount: "[PRIZE 01]",
-    note: "[PRIZE DETAILS — Winner & Runner-Up]",
+    note: "[Winner · Cash Prize & Perks]",
     breakdown: [
-      { place: "1st Place", value: "[AMOUNT]" },
-      { place: "2nd Place", value: "[AMOUNT]" },
+      { place: "Cash Prize", value: "[AMOUNT]" },
+      { place: "Trophy", value: "Gold" },
       { place: "Perks", value: "[PERKS]" },
     ],
   },
   {
-    id: "blockchain-cyber-fintech",
-    tag: "Domain 02",
-    title: "Cyber &\nFinTech",
+    id: "second-place",
+    tag: "2nd Place",
+    title: "2nd Place",
     amount: "[PRIZE 02]",
-    note: "[PRIZE DETAILS — Winner & Runner-Up]",
+    note: "[Runner-Up · Cash Prize & Perks]",
     breakdown: [
-      { place: "1st Place", value: "[AMOUNT]" },
-      { place: "2nd Place", value: "[AMOUNT]" },
+      { place: "Cash Prize", value: "[AMOUNT]" },
+      { place: "Trophy", value: "Silver" },
       { place: "Perks", value: "[PERKS]" },
     ],
   },
   {
-    id: "smart-sustainable",
-    tag: "Domain 03",
-    title: "Smart &\nSustainable",
+    id: "third-place",
+    tag: "3rd Place",
+    title: "3rd Place",
     amount: "[PRIZE 03]",
-    note: "[PRIZE DETAILS — Winner & Runner-Up]",
+    note: "[Second Runner-Up · Cash Prize & Perks]",
     breakdown: [
-      { place: "1st Place", value: "[AMOUNT]" },
-      { place: "2nd Place", value: "[AMOUNT]" },
-      { place: "Perks", value: "[PERKS]" },
-    ],
-  },
-  {
-    id: "open-innovation",
-    tag: "Domain 04",
-    title: "Open\nInnovation",
-    amount: "[PRIZE 04]",
-    note: "[PRIZE DETAILS — Winner & Runner-Up]",
-    breakdown: [
-      { place: "1st Place", value: "[AMOUNT]" },
-      { place: "2nd Place", value: "[AMOUNT]" },
+      { place: "Cash Prize", value: "[AMOUNT]" },
+      { place: "Trophy", value: "Bronze" },
       { place: "Perks", value: "[PERKS]" },
     ],
   },
@@ -282,44 +269,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
 ];
 
-export interface TestimonialItem {
-  id: string;
-  quote: string;
-  author: string;
-  role: string;
-}
-
-export const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: "t1",
-    quote:
-      "[TESTIMONIAL 01 — Replace with a real quote about the mentorship, problem statements, and sprint energy at CODEATHON 2.7.]",
-    author: "[PARTICIPANT 01]",
-    role: "Finalist · Previous Edition",
-  },
-  {
-    id: "t2",
-    quote:
-      "[TESTIMONIAL 02 — Replace with a quote from a winning squad about launching a working demo on stage.]",
-    author: "[PARTICIPANT 02]",
-    role: "Track Winner · Previous Edition",
-  },
-  {
-    id: "t3",
-    quote:
-      "[TESTIMONIAL 03 — Replace with feedback from a first-time builder or inter-college team who leveled up here.]",
-    author: "[PARTICIPANT 03]",
-    role: "Participant · Previous Edition",
-  },
-  {
-    id: "t4",
-    quote:
-      "[TESTIMONIAL 04 — Replace with a mentor or judge perspective on the build quality and pace.]",
-    author: "[MENTOR / JUDGE]",
-    role: "Industry Mentor · Previous Edition",
-  },
-];
-
 export interface PartnerCard {
   id: string;
   name: string;
@@ -342,7 +291,7 @@ export const TITLE_PARTNER = {
   highlightTitle: "[FEATURED CHALLENGE / TOOL]",
   highlightTag: "[BOUNTY / SDK]",
   highlightBody:
-    "[Describe the featured SDK, API, or open-source harness teams can use during CODEATHON 2.7.]",
+    "[Describe the featured SDK, API, or open-source harness teams can use during CODEATHON'27.]",
 };
 
 export const FEATURED_PARTNERS: PartnerCard[] = [
@@ -391,7 +340,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     a: "Join the participants community at [COMMUNITY LINK] or check the event portal for announcements, shortlist updates on Jan 19, and schedule notifications.",
   },
   {
-    q: "Who is eligible to participate in CODEATHON 2.7?",
+    q: "Who is eligible to participate in CODEATHON'27?",
     a: "All college students irrespective of year of study are eligible. Inter-college teams of up to 5 members are accepted.",
   },
   {
@@ -404,7 +353,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "How are the domains organized, and can we pick more than one?",
-    a: "CODEATHON 2.7 features four domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation (plus Partner Bounties). Pick one primary domain when submitting.",
+    a: "CODEATHON'27 features four domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation (plus Partner Bounties). Pick one primary domain when submitting.",
   },
   {
     q: "What are the rules regarding pre-existing code and submissions?",
@@ -447,43 +396,7 @@ export const TEAM_GROUPS: TeamGroup[] = [
 
 /* ---------------- /event subpage data ---------------- */
 
-export const RELAY_STAGES = [
-  {
-    id: "r1",
-    num: "01",
-    badge: "Round 01 · Online · Jan 2 – Jan 6",
-    title: "Idea Round",
-    body: "Submit your PDF pitch deck (code repository optional) and select your domain. Open to all college students in teams of up to 5.",
-    stat: "JAN 2 – 6",
-    statLabel: "online idea submission",
-  },
-  {
-    id: "shortlist",
-    num: "02",
-    badge: "Shortlist Reveal · Jan 19",
-    title: "The Shortlist",
-    body: "Evaluated Round 01 entries are announced on Jan 19, clearing selected teams to compete in the 8-hour on-site finale at Sri Eshwar College Of Engineering.",
-    stat: "JAN 19",
-    statLabel: "shortlist announcement",
-  },
-  {
-    id: "r2",
-    num: "03",
-    badge: "Round 02 · On Site · Jan 28",
-    title: "The Final Sprint",
-    body: "Shortlisted squads build from scratch (no pre-existing code) and demo a working prototype over an 8-hour sprint at Sri Eshwar College Of Engineering.",
-    stat: "8 HRS",
-    statLabel: "on-site build sprint · Jan 28",
-  },
-];
-
 export const GUIDELINES_DATA = {
-  tabs: [
-    { id: "ai-automation", label: "AI & Intelligent Automation" },
-    { id: "blockchain-cyber-fintech", label: "Blockchain, Cybersecurity & FinTech" },
-    { id: "smart-sustainable", label: "Smart Solutions & Sustainable Tech" },
-    { id: "open-innovation", label: "Open Innovation" },
-  ],
   patterns: [
     {
       num: "01",
@@ -517,7 +430,7 @@ export const GUIDELINES_DATA = {
     },
     {
       tier: "Round 02 · Final Sprint (Jan 28 · 8 Hours)",
-      body: "Build your prototype fresh on site at Sri Eshwar College Of Engineering with zero pre-existing code. Present your updated PDF pitch deck and live demo (repository optional).",
+      body: "Build your prototype fresh on site at Sri Eshwar College Of Engineering with zero pre-existing code. Present your updated PDF pitch deck and live demo.",
     },
   ],
 };
@@ -546,7 +459,7 @@ export const RUN_SHEET_DAYS = [
       {
         step: "STEP 04",
         title: "Code Freeze & Pitch Deck Lock",
-        desc: "8-hour build ends. Submit your compulsory PDF pitch deck and optional code repository before live evaluations begin.",
+        desc: "8-hour build ends. Submit your updated PDF pitch deck and lock your live demo before evaluations begin.",
       },
       {
         step: "STEP 05",
@@ -571,7 +484,7 @@ export const ELIGIBILITY_RULES = [
   {
     tag: "Entry Pass",
     title: "Thiran One-Day Pass Required",
-    body: "A one-day pass of Thiran is required for participating in CODEATHON 2.7.",
+    body: "A one-day pass of Thiran is required for participating in CODEATHON'27.",
   },
   {
     tag: "Build Rules",
@@ -657,7 +570,7 @@ export const SPONSOR_TIERS = [
     amount: "[TIER 01 AMOUNT]",
     accent: "var(--sun)",
     perks: [
-      "Co-branding across CODEATHON 2.7 hero, stage & merch",
+      "Co-branding across CODEATHON'27 hero, stage & merch",
       "Dedicated flagship track & keynote slot",
       "Direct access to top finalist resumes & demos",
     ],
@@ -712,6 +625,8 @@ export interface TimelineMilestone {
   title: string;
   desc: string;
   accent: string;
+  backTitle: string;
+  checklist: string[];
 }
 
 export const TIMELINE_MILESTONES: TimelineMilestone[] = [
@@ -722,6 +637,12 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     title: "Round 01 · Idea Submission",
     desc: "Form teams of up to 5 (inter-college teams accepted; Thiran one-day pass required) and submit your PDF pitch deck (repo optional) between Jan 2 and Jan 6.",
     accent: "var(--crimson)",
+    backTitle: "Phase 01 · Key Deliverables",
+    checklist: [
+      "Teams of up to 5 (inter-college squads welcome)",
+      "Compulsory PDF pitch deck (code repository optional)",
+      "Select 1 primary domain from the 4 tracks",
+    ],
   },
   {
     phase: "Phase 02",
@@ -730,6 +651,12 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     title: "Shortlist Reveal",
     desc: "Evaluations wrap up and selected squads are announced to advance into the 8-hour on-site Final Sprint at Sri Eshwar College Of Engineering.",
     accent: "var(--teal)",
+    backTitle: "Phase 02 · What Happens Next",
+    checklist: [
+      "Shortlisted squads announced officially on Jan 19",
+      "Confirm team attendance for the Jan 28 campus finale",
+      "Keep college IDs & Thiran one-day passes ready",
+    ],
   },
   {
     phase: "Phase 03",
@@ -738,5 +665,58 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     title: "Round 02 · 8-Hour Final Sprint",
     desc: "Check in on Jan 28, build fresh with zero pre-existing code over 8 hours, and present your live prototype and PDF pitch deck to the jury.",
     accent: "var(--sun)",
+    backTitle: "Phase 03 · Final Sprint Rules",
+    checklist: [
+      "8 hours of fresh building — zero pre-existing code",
+      "Mid-sprint mentor review & architecture checkpoint",
+      "Final evaluation with updated PDF deck & live demo",
+    ],
+  },
+];
+
+/* ---------------- /contact subpage data ---------------- */
+
+export const FACULTY_COORDINATOR = {
+  role: "Faculty Coordinator",
+  name: "Megala R",
+  designation: "Department of Computer and Communication Engineering",
+  phone: "+91 99526 15687",
+  email: "megala.r@sece.ac.in",
+  accent: "var(--crimson)",
+};
+
+export interface StudentCoordinator {
+  name: string;
+  role: string;
+  department: string;
+  phone: string;
+  email: string;
+  accent: string;
+}
+
+export const STUDENT_COORDINATORS: StudentCoordinator[] = [
+  {
+    name: "Darshan AR",
+    role: "Student Coordinator",
+    department: "Department of Computer and Communication Engineering",
+    phone: "+91 88077 15828",
+    email: "darshan.ar2024cce@sece.ac.in",
+    accent: "var(--sun)",
+  },
+  {
+    name: "Sudhir D",
+    role: "Student Coordinator",
+    department: "Department of Computer and Communication Engineering",
+    phone: "+91 88076 57733",
+    email: "sudhir.d2024cce@sece.ac.in",
+    accent: "var(--teal)",
+  },
+  {
+    name: "Navaneth S V",
+    role: "Student Coordinator",
+    department: "Department of Computer and Communication Engineering",
+    phone: "+91 9047345811",
+    email: "navaneth.sv2025cce@sece.ac.in",
+    accent: "var(--blush)",
   },
 ];

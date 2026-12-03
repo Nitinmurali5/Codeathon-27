@@ -31,6 +31,9 @@ html {
 body {
   background-color: var(--cream);
   color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.65;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   background-image: linear-gradient(
@@ -64,9 +67,9 @@ button:focus-visible,
 
 .label {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -77,9 +80,9 @@ button:focus-visible,
   gap: 0.5rem;
   border-radius: 9999px;
   border: 2px solid var(--ink);
-  padding: 0.8rem 1.5rem;
+  padding: 0.85rem 1.6rem;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -99,10 +102,10 @@ button:focus-visible,
   gap: 0.5rem;
   border-radius: 9999px;
   border: 1.5px solid currentColor;
-  padding: 0.78rem 1.4rem;
+  padding: 0.82rem 1.5rem;
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: background-color 0.25s ease, transform 0.25s ease;
@@ -157,7 +160,10 @@ button:focus-visible,
 
 .split-line {
   display: block;
-  overflow: hidden;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .split-char {

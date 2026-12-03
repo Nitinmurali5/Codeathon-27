@@ -233,7 +233,7 @@ export default function SplashIntro() {
               style={{ left: `${(i + 1) * 4.1667}%` }}
             />
           ))}
-          <div className="label absolute left-5 top-5 text-[var(--ink)]/70 sm:left-8 sm:top-7">
+          <div className="label absolute left-5 top-5 max-w-[66%] text-[10px] leading-tight text-[var(--ink)]/80 sm:left-8 sm:top-7 sm:text-[11px]">
             {EVENT_META.organizer} · {EVENT_META.venue}
           </div>
           <div className="label absolute right-5 top-5 text-[var(--ink)]/70 sm:right-8 sm:top-7">
@@ -258,7 +258,7 @@ export default function SplashIntro() {
                 <FlipWord text="CODEATHON" portal />
                 <div className="relative mt-1 flex items-center gap-4">
                   <span className="text-[clamp(28px,6vw,84px)] text-[var(--crimson)]">
-                    <FlipWord text="2.7" />
+                    <FlipWord text="'27" />
                   </span>
                   <span className="stamp inline-block rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] sm:text-xs">
                     {EVENT_META.hashtag}

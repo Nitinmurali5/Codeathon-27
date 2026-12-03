@@ -19,7 +19,7 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
           align="center"
           label="Choose your lane"
           title={"Four domains.\nBuilt to launch."}
-          sub="Pick a domain below to explore its challenge for CODEATHON 2.7."
+          sub="Pick a domain below to explore its challenge for CODEATHON'27."
         />
 
         <div
@@ -95,10 +95,10 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
               )}
             </div>
 
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--ink)]/80">
+            <p className="mt-4 max-w-3xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[17px]">
               {currentTrack.tagline}
             </p>
-            <p className="mt-2 max-w-3xl text-sm text-[var(--ink)]/65">
+            <p className="mt-2.5 max-w-3xl text-base leading-relaxed text-[var(--ink)]/85">
               {currentDomain.blurb}
             </p>
 
@@ -137,11 +137,11 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
                 {bonus.symbol}
               </span>
               <div>
-                <span className="label text-[var(--ink)]/60">
+                <span className="label text-[var(--ink)]/80">
                   {bonus.badge}
                 </span>
                 <h4 className="mt-1 font-display text-xl">{bonus.title}</h4>
-                <p className="mt-1 text-sm text-[var(--ink)]/75">
+                <p className="mt-1.5 text-base font-medium leading-relaxed text-[var(--ink)]/85">
                   {bonus.body}
                 </p>
               </div>

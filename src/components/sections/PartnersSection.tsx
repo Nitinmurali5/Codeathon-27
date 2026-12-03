@@ -42,7 +42,7 @@ export default function PartnersSection({ id = "partners" }: { id?: string }) {
                 <span className="text-[var(--sun)]">{TITLE_PARTNER.name}</span>
               </h3>
 
-              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[var(--cream)]/75 sm:text-base">
+              <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-[var(--cream)]/90 sm:text-[17px]">
                 {TITLE_PARTNER.about}
               </p>
 
@@ -76,7 +76,7 @@ export default function PartnersSection({ id = "partners" }: { id?: string }) {
                 <h4 className="mt-3 font-display text-2xl sm:text-3xl">
                   {TITLE_PARTNER.highlightTitle}
                 </h4>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--cream)]/75">
+                <p className="mt-4 text-base font-medium leading-relaxed text-[var(--cream)]/90">
                   {TITLE_PARTNER.highlightBody}
                 </p>
               </div>
