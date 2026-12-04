@@ -169,27 +169,37 @@ export default function ContactPage() {
             ))}
           </RevealBlock>
 
-          {/* General Helpdesk Strip */}
+          {/* WhatsApp Community & Updates Strip */}
           <div className="stk mt-12 flex flex-col justify-between gap-6 bg-[var(--navy)] p-7 text-[var(--cream)] sm:p-10 lg:flex-row lg:items-center">
             <div>
               <span className="label text-[var(--sun)]">
-                General Inquiries · {EVENT_META.venue}
+                Official Participant Updates · {EVENT_META.venue}
               </span>
               <h3 className="mt-2 font-display text-2xl sm:text-3xl">
-                Need quick team updates?
+                Registered? Join the WhatsApp group
               </h3>
               <p className="mt-2 max-w-xl text-base font-medium text-[var(--cream)]/90">
-                Join [COMMUNITY LINK] for real-time shortlist and sprint updates,
-                or write to [EMAIL] for official assistance.
+                All registered participants are required to join our official
+                WhatsApp group for Finale Lineup announcements, Round 01 notes,
+                and Jan 28 sprint updates.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href="#community-placeholder"
-                onClick={(e) => e.preventDefault()}
+                href={EVENT_META.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
               >
-                [COMMUNITY LINK] ↗
+                {EVENT_META.whatsappLabel} ↗
+              </a>
+              <a
+                href={EVENT_META.registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost text-[var(--cream)]"
+              >
+                {EVENT_META.registerLabel} ↗
               </a>
             </div>
           </div>

@@ -11,6 +11,7 @@ import {
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { TransitionLink } from "@/components/PageTransition";
 import { CHAPTERS, clamp, rangeProgress, storyState } from "@/lib/storyState";
+import { EVENT_META } from "@/lib/eventData";
 import { StoryAudioEngine } from "@/lib/storyAudio";
 import { disposeSharedTrackResources } from "./RelayTrack";
 
@@ -367,11 +368,12 @@ export default function StoryIntro() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="#register-placeholder"
-                onClick={(e) => e.preventDefault()}
+                href={EVENT_META.registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
               >
-                [REGISTER LINK] ↗
+                {EVENT_META.registerLabel} ↗
               </a>
               <button
                 type="button"
@@ -433,7 +435,7 @@ export default function StoryIntro() {
             </div>
           </StoryChapter>
 
-          <StoryChapter n={3} label="Shortlist Reveal · Jan 19" align="right">
+          <StoryChapter n={3} label="Finale Lineup · Jan 19" align="right">
             <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
               Shortlisted teams keep their{" "}
               <span className="text-[var(--sun)]">spark</span>.
@@ -492,17 +494,18 @@ export default function StoryIntro() {
               <br />
               <span className="text-[var(--sun)]">build &amp; launch.</span>
             </h2>
-            <p className="mt-5 max-w-md text-[var(--cream)]/80">
+            <p className="mt-5 max-w-md text-[var(--cream)]/85">
               Round 01 runs Jan 2 – Jan 6, followed by the Jan 28 sprint at Sri Eshwar
               College Of Engineering.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
-                href="#register-placeholder"
-                onClick={(e) => e.preventDefault()}
+                href={EVENT_META.registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
               >
-                [REGISTER LINK] ↗
+                {EVENT_META.registerLabel} ↗
               </a>
               <TransitionLink
                 href="/event"

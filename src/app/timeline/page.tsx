@@ -17,100 +17,37 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 export default function TimelinePage() {
-  const milestonesRef = useRef<HTMLDivElement>(null);
-  const railFillRef = useRef<HTMLDivElement>(null);
-  const [flipped, setFlipped] = useState<number | null>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const dragStartX = useRef<number | null>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const total = TIMELINE_MILESTONES.length;
   const sprintDay = RUN_SHEET_DAYS[0];
 
+  const goPrev = () => setActiveIdx((prev) => (prev - 1 + total) % total);
+  const goNext = () => setActiveIdx((prev) => (prev + 1) % total);
+
   useEffect(() => {
-    const container = milestonesRef.current;
-    const fill = railFillRef.current;
-    if (!container || !fill || prefersReducedMotion()) return;
+    const deck = deckRef.current;
+    if (!deck || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        fill,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: container,
-            start: "top 70%",
-            end: "bottom 75%",
-            scrub: 0.6,
-          },
-        }
-      );
-
-      // Unique per-card entrance & node animation for the 3 timeline phases
-      gsap.fromTo(
-        ".timeline-card-0",
-        { opacity: 0, x: -56, rotate: -1.5 },
-        {
-          opacity: 1,
-          x: 0,
-          rotate: 0,
-          duration: 0.8,
-          ease: "back.out(1.35)",
-          clearProps: "transform",
-          scrollTrigger: { trigger: ".timeline-card-0", start: "top 92%", once: true },
-        }
-      );
-
-      gsap.fromTo(
-        ".timeline-card-1",
-        { opacity: 0, y: 48, scale: 0.94, rotateX: 12 },
+        deck,
+        { opacity: 0, y: 42 },
         {
           opacity: 1,
           y: 0,
-          scale: 1,
-          rotateX: 0,
-          duration: 0.8,
+          duration: 0.85,
           ease: "power3.out",
           clearProps: "transform",
-          scrollTrigger: { trigger: ".timeline-card-1", start: "top 92%", once: true },
+          scrollTrigger: {
+            trigger: deck,
+            start: "top 88%",
+            once: true,
+          },
         }
       );
-
-      gsap.fromTo(
-        ".timeline-card-2",
-        { opacity: 0, x: 56, rotate: 1.5 },
-        {
-          opacity: 1,
-          x: 0,
-          rotate: 0,
-          duration: 0.85,
-          ease: "back.out(1.4)",
-          clearProps: "transform",
-          scrollTrigger: { trigger: ".timeline-card-2", start: "top 92%", once: true },
-        }
-      );
-
-      gsap.fromTo(
-        ".timeline-node",
-        { scale: 0, rotate: -45 },
-        {
-          scale: 1,
-          rotate: 0,
-          stagger: 0.16,
-          duration: 0.55,
-          ease: "back.out(2.2)",
-          clearProps: "transform",
-          scrollTrigger: { trigger: container, start: "top 90%", once: true },
-        }
-      );
-
-      // Subtle continuous breathing accent on the three timeline dots
-      gsap.to(".timeline-pulse", {
-        scale: 1.9,
-        opacity: 0,
-        duration: 1.8,
-        stagger: 0.45,
-        repeat: -1,
-        ease: "power2.out",
-      });
-    }, container);
+    }, deck);
 
     return () => ctx.revert();
   }, []);
@@ -121,12 +58,13 @@ export default function TimelinePage() {
         label={`Timeline · ${EVENT_META.name}`}
         title={"Every stage\nof the run"}
         badgeText="'27"
-        sub={`Key dates from Round 01 (${EVENT_META.date}) and Shortlist (${EVENT_META.shortlistDate}) through the ${EVENT_META.hours}-hour final sprint on ${EVENT_META.finaleDate} at ${EVENT_META.venue}.`}
+        sub={`Key dates from Round 01 (${EVENT_META.date}) and Finale Lineup (${EVENT_META.shortlistDate}) through the ${EVENT_META.hours}-hour final sprint on ${EVENT_META.finaleDate} at ${EVENT_META.venue}.`}
         actions={
           <>
             <a
-              href="#register-placeholder"
-              onClick={(e) => e.preventDefault()}
+              href={EVENT_META.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
             >
               {EVENT_META.registerLabel} ↗
@@ -144,135 +82,168 @@ export default function TimelinePage() {
         }
       />
 
-      {/* Roadmap Milestones */}
+      {/* Roadmap Milestones — 3D Coverflow Showcase */}
       <section className="relative overflow-x-clip py-16 sm:py-24">
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
-          <SectionHeading
-            label="Roadmap"
-            title={"From kickoff\nto finish line"}
-            sub="Follow every checkpoint leading up to the final demo stage."
-          />
-
-          <div ref={milestonesRef} className="relative mt-14 pl-8 sm:pl-14">
-            {/* Vertical progress rail */}
-            <span
-              aria-hidden="true"
-              className="absolute bottom-2 left-3 top-2 w-[3px] rounded-full bg-[var(--ink)]/15 sm:left-5"
-            />
-            <div
-              ref={railFillRef}
-              aria-hidden="true"
-              className="absolute bottom-2 left-3 top-2 w-[3px] origin-top rounded-full bg-[var(--crimson)] sm:left-5"
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading
+              label="Roadmap"
+              title={"From kickoff\nto finish line"}
+              sub="Select or swipe between phases to explore every stage leading up to demo day."
             />
 
-            <div className="space-y-8 [perspective:1000px]">
+            <div className="flex shrink-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous round"
+                className="grid h-12 w-12 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] font-mono text-base font-bold text-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next round"
+                className="grid h-12 w-12 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] font-mono text-base font-bold text-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+              >
+                →
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Phase Selector Tabs */}
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            {TIMELINE_MILESTONES.map((item, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={item.phase}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  aria-current={active ? "step" : undefined}
+                  className={`flex items-center gap-2.5 rounded-full border-2 border-[var(--ink)] px-4 py-2 transition-all duration-300 ${
+                    active
+                      ? "bg-[var(--ink)] text-[var(--cream)] shadow-[0_4px_0_0_var(--crimson)]"
+                      : "bg-[var(--paper)] text-[var(--ink)] hover:-translate-y-0.5"
+                  }`}
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-[var(--ink)]"
+                    style={{ background: item.accent }}
+                  />
+                  <span className="label text-[11px]">{item.phase}</span>
+                  <span className="font-mono text-xs font-bold opacity-80">
+                    · {item.date}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3D Perspective Coverflow Deck */}
+          <div
+            ref={deckRef}
+            className="relative mt-10 select-none py-4 [perspective:1400px] sm:mt-14"
+            onPointerDown={(e) => {
+              dragStartX.current = e.clientX;
+            }}
+            onPointerUp={(e) => {
+              if (dragStartX.current === null) return;
+              const delta = e.clientX - dragStartX.current;
+              dragStartX.current = null;
+              if (Math.abs(delta) > 48) {
+                if (delta < 0) goNext();
+                else goPrev();
+              }
+            }}
+          >
+            <div className="grid place-items-center [transform-style:preserve-3d]">
               {TIMELINE_MILESTONES.map((item, idx) => {
-                const isFlipped = flipped === idx;
+                const rawDiff = (idx - activeIdx + total) % total;
+                const diff = rawDiff === 2 ? -1 : rawDiff; // -1 (left), 0 (center), +1 (right)
+                const isCenter = diff === 0;
+
+                const transform =
+                  diff === 0
+                    ? "translate3d(0%, 0px, 0px) rotateY(0deg) scale(1)"
+                    : diff === -1
+                      ? "translate3d(-56%, 0px, -140px) rotateY(16deg) scale(0.86)"
+                      : "translate3d(56%, 0px, -140px) rotateY(-16deg) scale(0.86)";
+
                 return (
-                  <div
+                  <button
                     key={item.phase}
-                    className={`timeline-card-${idx} group relative`}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    aria-pressed={isCenter}
+                    aria-label={`${item.phase}: ${item.title}`}
+                    data-cursor={isCenter ? "Active" : "Focus"}
+                    className={`col-start-1 row-start-1 w-[88%] max-w-[600px] text-left transition-all duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isCenter
+                        ? "z-30 cursor-default"
+                        : "z-20 cursor-pointer hover:brightness-[0.98]"
+                    }`}
+                    style={{
+                      transform,
+                      opacity: isCenter ? 1 : 0.88,
+                      filter: isCenter ? "none" : "saturate(0.85)",
+                    }}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="timeline-node absolute -left-[29px] top-7 grid h-5 w-5 place-items-center rounded-full border-2 border-[var(--ink)] transition-transform duration-300 group-hover:scale-125 sm:-left-[45px]"
-                      style={{ background: item.accent }}
+                    <div
+                      className={`relative overflow-hidden rounded-[28px] border-[3px] border-[var(--ink)] p-6 transition-shadow duration-500 sm:p-9 ${
+                        isCenter
+                          ? "bg-[var(--paper)] shadow-[0_14px_0_0_var(--ink)]"
+                          : "bg-[var(--cream)] shadow-[0_8px_0_0_var(--ink)]"
+                      }`}
                     >
+                      {/* Top Accent Strip */}
                       <span
-                        className="timeline-pulse absolute inset-0 rounded-full"
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-2"
                         style={{ background: item.accent }}
                       />
-                    </span>
 
-                    <button
-                      type="button"
-                      aria-pressed={isFlipped}
-                      aria-label={`${item.title} — hover or tap to flip for checklist`}
-                      onPointerEnter={(e) => {
-                        if (e.pointerType === "mouse") setFlipped(idx);
-                      }}
-                      onPointerLeave={(e) => {
-                        if (e.pointerType === "mouse") setFlipped(null);
-                      }}
-                      onClick={() => setFlipped(isFlipped ? null : idx)}
-                      className="perspective block w-full cursor-pointer text-left"
-                    >
-                      <div
-                        className="preserve-3d relative grid transition-transform duration-[750ms] ease-[cubic-bezier(.34,1.56,.64,1)]"
-                        style={{
-                          transform: `rotateX(${isFlipped ? 180 : 0}deg)`,
-                        }}
-                      >
-                        {/* Front face */}
-                        <div className="backface-hidden stk relative col-start-1 row-start-1 overflow-hidden bg-[var(--paper)] p-6 sm:p-8">
+                      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
                           <span
-                            aria-hidden="true"
-                            className="absolute inset-x-0 top-0 h-1.5 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100"
+                            className="label rounded-full px-3.5 py-1 text-[11px] text-[var(--ink)]"
                             style={{ background: item.accent }}
-                          />
-
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap items-center gap-3">
-                              <span
-                                className="label rounded-full px-3.5 py-1 text-[11px] text-[var(--ink)]"
-                                style={{ background: item.accent }}
-                              >
-                                {item.phase}
-                              </span>
-                              <span className="label text-xs text-[var(--ink)]/85">
-                                {item.mode}
-                              </span>
-                            </div>
-                            <span className="font-mono text-sm font-bold text-[var(--crimson)]">
-                              {item.date}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-4 font-display text-2xl !normal-case tracking-tight sm:text-3xl">
-                            {item.title}
-                          </h3>
-                          <p className="mt-2.5 max-w-2xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[17px]">
-                            {item.desc}
-                          </p>
-
-                          <span className="label mt-4 inline-flex items-center gap-1.5 text-[11px] text-[var(--crimson)]">
-                            Hover / tap to flip ↻
+                          >
+                            {item.phase}
+                          </span>
+                          <span className="label text-xs text-[var(--ink)]/85">
+                            {item.mode}
                           </span>
                         </div>
-
-                        {/* Back face */}
-                        <div
-                          className="backface-hidden stk relative col-start-1 row-start-1 flex flex-col justify-center overflow-hidden bg-[var(--navy)] p-6 text-[var(--cream)] sm:p-8"
-                          style={{ transform: "rotateX(180deg)" }}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-x-0 top-0 h-1.5"
-                            style={{ background: item.accent }}
-                          />
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span
-                              className="label rounded-full px-3.5 py-1 text-[11px] text-[var(--ink)]"
-                              style={{ background: item.accent }}
-                            >
-                              {item.backTitle}
-                            </span>
-                            <span className="font-mono text-sm font-bold text-[var(--sun)]">
-                              {item.date}
-                            </span>
-                          </div>
-                          <ul className="mt-4 space-y-2.5 text-base font-medium text-[var(--cream)]/95">
-                            {item.checklist.map((point) => (
-                              <li key={point} className="flex items-start gap-2.5">
-                                <span className="text-[var(--sun)]">✦</span>
-                                <span>{point}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                        <span className="font-mono text-sm font-bold text-[var(--crimson)]">
+                          {item.date}
+                        </span>
                       </div>
-                    </button>
-                  </div>
+
+                      <h3 className="mt-5 font-display text-2xl !normal-case tracking-tight sm:text-3xl">
+                        {item.title}
+                      </h3>
+
+                      <p className="mt-3 text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[17px]">
+                        {item.desc}
+                      </p>
+
+                      <div className="mt-6 rounded-2xl border-2 border-[var(--ink)]/15 bg-[var(--cream)]/80 p-4 sm:p-5">
+                        <span className="label block text-[11px] text-[var(--crimson)]">
+                          {item.backTitle}
+                        </span>
+                        <ul className="mt-2.5 space-y-1.5 text-sm font-semibold text-[var(--ink)]/90 sm:text-[15px]">
+                          {item.checklist.map((point) => (
+                            <li key={point} className="flex items-start gap-2">
+                              <span className="text-[var(--crimson)]">✦</span>
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </button>
                 );
               })}
             </div>

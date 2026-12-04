@@ -26,14 +26,24 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
             <div>
               <p className="label text-[var(--crimson)]">Need more help?</p>
               <p className="mt-1 text-base font-medium text-[var(--ink)]/85">
-                Reach us at [EMAIL]
+                Join WhatsApp after registering for updates
               </p>
-              <TransitionLink
-                href="/contact"
-                className="label mt-2 inline-block text-xs text-[var(--crimson)] hover:underline"
-              >
-                Contact coordinators →
-              </TransitionLink>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <a
+                  href={EVENT_META.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="label inline-block text-xs text-[var(--crimson)] hover:underline"
+                >
+                  {EVENT_META.whatsappLabel} ↗
+                </a>
+                <TransitionLink
+                  href="/contact"
+                  className="label inline-block text-xs text-[var(--ink)] hover:text-[var(--crimson)] hover:underline"
+                >
+                  Contact coordinators →
+                </TransitionLink>
+              </div>
             </div>
           </div>
         </div>

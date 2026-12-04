@@ -25,8 +25,9 @@ export default function EventPage() {
         actions={
           <>
             <a
-              href="#register-placeholder"
-              onClick={(e) => e.preventDefault()}
+              href={EVENT_META.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
             >
               {EVENT_META.registerLabel} ↗

@@ -9,7 +9,11 @@ export const EVENT_META = {
   finaleDate: "Jan 28",
   teamSize: "up to 5",
   hours: 8,
-  registerLabel: "[REGISTER LINK]",
+  registerLabel: "Register Now",
+  registerUrl:
+    "https://codeathon-2-7.devpost.com/?preview_token=733tWzpeS415E4cyarwwj3Rk370K71OtvTJReSbUQrs%3D",
+  whatsappLabel: "Join WhatsApp Group",
+  whatsappUrl: "https://chat.whatsapp.com/Fh9v5mUNMXAJvUOOxJkKgk",
 } as const;
 
 export const ABOUT_COPY = {
@@ -337,7 +341,7 @@ export interface FaqItem {
 export const FAQ_ITEMS: FaqItem[] = [
   {
     q: "Where will we get official updates and announcements?",
-    a: "Join the participants community at [COMMUNITY LINK] or check the event portal for announcements, shortlist updates on Jan 19, and schedule notifications.",
+    a: "Registered participants should join our official WhatsApp group (available in the Contact page, FAQ sidebar, and Footer) for Round 01 updates, Finale Lineup announcements on Jan 19, and sprint schedule notifications.",
   },
   {
     q: "Who is eligible to participate in CODEATHON'27?",
@@ -648,7 +652,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     phase: "Phase 02",
     date: "Jan 19",
     mode: "Announcement",
-    title: "Shortlist Reveal",
+    title: "Finale Lineup",
     desc: "Evaluations wrap up and selected squads are announced to advance into the 8-hour on-site Final Sprint at Sri Eshwar College Of Engineering.",
     accent: "var(--teal)",
     backTitle: "Phase 02 · What Happens Next",

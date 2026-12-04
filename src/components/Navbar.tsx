@@ -74,12 +74,12 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <a
-            href="#register-placeholder"
-            onClick={(e) => e.preventDefault()}
-            title="Replace with [REGISTER LINK]"
+            href={EVENT_META.registerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-full border border-[var(--sun)]/60 bg-[#0b0618]/85 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-[var(--sun)] uppercase shadow-md backdrop-blur-md transition-colors hover:bg-[var(--sun)] hover:text-[var(--ink)] sm:px-4 sm:py-2 sm:text-[11px]"
           >
-            [ REGISTER LINK ↗ ]
+            {EVENT_META.registerLabel} ↗
           </a>
 
           <button

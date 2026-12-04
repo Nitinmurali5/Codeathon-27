@@ -68,15 +68,16 @@ export default function ClosingCtaSection({
         </h2>
 
         <p className="mt-8 max-w-xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-xl">
-          Round 01 runs online {EVENT_META.date} (shortlist {EVENT_META.shortlistDate}).
+          Round 01 runs online {EVENT_META.date} (Finale Lineup {EVENT_META.shortlistDate}).
           Teams of {EVENT_META.teamSize} meet at {EVENT_META.venue} on{" "}
           {EVENT_META.finaleDate} for an {EVENT_META.hours}-hour sprint.
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <a
-            href="#register-placeholder"
-            onClick={(e) => e.preventDefault()}
+            href={EVENT_META.registerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
           >
             {EVENT_META.registerLabel} ↗
