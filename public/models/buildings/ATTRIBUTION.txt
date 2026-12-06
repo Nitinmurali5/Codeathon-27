@@ -1,0 +1,15 @@
+Commercial Building Assets Attribution (CC-BY-4.0)
+====================================================
+
+Source Asset: "Low-Poly City Street Buildings Asset Pack"
+Author: treasureimpact (https://sketchfab.com/treasureplay144)
+Source URL: https://sketchfab.com/3d-models/low-poly-city-street-buildings-asset-pack-d0d44b51423843cba89863812d90f7cd
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Modifications made for Codeathon-27:
+- Extracted 7 individual commercial building blocks into standalone GLBs
+- Removed unrelated scene geometry, vehicles, and unused materials/textures
+- Normalized local origins to ground-center (y_min = 0) and front orientation to +Z
+- Downscaled embedded textures to <= 512px and normalized PBR metallic/roughness values
+- Added procedural Indian signboards, cloth awnings, marigold garlands, and water tanks

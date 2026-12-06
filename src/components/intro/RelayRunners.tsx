@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Outlines, Trail } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  ENABLE_IMPORTED_CHARACTERS,
+  HybridRunner,
+  type CharacterId,
+} from "./HybridRunner";
 import {
   CHAPTERS,
   LANDMARKS,
@@ -32,7 +37,7 @@ interface RunnerLook {
   eye?: string;
 }
 
-interface RunnerRigHandle {
+export interface RunnerRigHandle {
   root: THREE.Group;
   hand: THREE.Object3D;
   pose: {
@@ -45,42 +50,56 @@ interface RunnerRigHandle {
   };
 }
 
-const RUNNER_SQUAD: { name: string; look: RunnerLook }[] = [
+const RUNNER_SQUAD: { id: CharacterId; name: string; look: RunnerLook }[] = [
   {
-    name: "Spark",
+    id: "arjun",
+    name: "Arjun",
     look: {
-      suit: "#2b2f33",
-      cape: PALETTE.teal,
+      suit: "#24201E",
+      cape: "#F4B942",
       hair: "spiky",
-      hairColor: "#202326",
+      hairColor: "#18151B",
     },
   },
   {
-    name: "Relay",
+    id: "meera",
+    name: "Meera",
     look: {
-      suit: PALETTE.crimson,
-      cape: PALETTE.sun,
+      suit: "#28558F",
+      cape: "#E83E8C",
       hair: "bun",
-      hairColor: "#2a0a14",
+      hairColor: "#18151B",
     },
   },
   {
-    name: "Byte",
+    id: "karthik",
+    name: "Karthik",
     look: {
-      suit: PALETTE.cream,
-      cape: PALETTE.crimsonHot,
-      hair: "cap",
-      hairColor: PALETTE.navy,
+      suit: "#24201E",
+      cape: "#087E83",
+      hair: "spiky",
+      hairColor: "#18151B",
+    },
+  },
+  {
+    id: "rahul",
+    name: "Rahul",
+    look: {
+      suit: "#D8C3A5",
+      cape: "#D93828",
+      hair: "spiky",
+      hairColor: "#18151B",
       eye: "#2a0a14",
     },
   },
   {
-    name: "Aura",
+    id: "nandini",
+    name: "Nandini",
     look: {
-      suit: PALETTE.navySoft,
-      cape: PALETTE.blush,
+      suit: "#C76D45",
+      cape: "#2B5B84",
       hair: "puff",
-      hairColor: "#140c22",
+      hairColor: "#18151B",
     },
   },
 ];
@@ -537,33 +556,39 @@ function ProceduralRunner({
   );
 }
 
-const LANE_OFFSETS = [-0.42, 0.42, -1.22, 1.22];
-const START_U = [0, LANDMARKS.pass + 0.002, LANDMARKS.pass + 0.0005, LANDMARKS.pass + 0.0035];
-const SQUAD_SPREAD = [-0.0012, 0.0016, -0.0004, 0.0004];
+const LANE_OFFSETS = [-0.36, 0.36, -1.08, 1.08, 0.0];
+const START_U = [
+  0,
+  LANDMARKS.pass + 0.002,
+  LANDMARKS.pass + 0.0005,
+  LANDMARKS.pass + 0.0035,
+  LANDMARKS.pass + 0.005,
+];
+const SQUAD_SPREAD = [-0.0012, 0.0016, -0.0004, 0.0004, -0.0028];
 
 /** [progress, camFwd, camUp, camRight, lookFwd, lookUp, lookRight, fov] */
 const CAMERA_KEYFRAMES: ReadonlyArray<readonly number[]> = [
-  [0, 8.2, 1.7, 2.6, 0, 1.45, 2.9, 34],
-  [0.06, 8.8, 2.2, 3.6, 0, 1.35, 2.6, 38],
-  [0.11, -6.2, 2.4, 2.4, 4, 1, -1.6, 42],
-  [0.18, -7.5, 3.4, -3.2, 5, 1, -1.8, 46],
-  [0.245, 15, 11, -15, -2, 5, 0, 48],
-  [0.3, -9, 5.5, 0, 14, 3.5, 0, 52],
-  [0.36, -8.5, 4.5, 0, 14, 4, 0, 56],
-  [0.425, 12, 5, 1, -4, 3, 0, 54],
-  [0.47, 6, 2.6, 4.6, 0, 1.4, 1.6, 42],
-  [0.525, 11, 13, 15, -5, 0, 0, 50],
-  [0.565, 3.4, 1.9, 5.4, 2.4, 1.3, 0, 38],
-  [0.6, 2.2, 1.9, 5.2, 2.2, 1.3, 0, 40],
-  [0.635, -7.5, 3.2, 3, 5, 1.2, -1.6, 44],
-  [0.7, -6, 1.1, 1.8, 10, 6, 0, 54],
-  [0.75, -2, 8, -32, 2, 5, 0, 44],
-  [0.8, 9, 3.2, 4.5, -3, 2.2, 0, 48],
-  [0.86, -7, 3, -3, 4, 1.3, -1.6, 42],
-  [0.915, 6.2, 1.25, 1.6, 0, 1.8, 2, 40],
-  [0.955, 9.5, 3, 6, -3, 4.6, 3.4, 50],
-  [0.985, 16, 12, 12, -6, 3, 0, 50],
-  [1, 24, 28, 20, -30, 0, 0, 52],
+  [0, 6.2, 2.0, 2.1, -2.0, 1.7, 0.3, 42],
+  [0.06, 6.8, 2.2, 2.3, -1.5, 1.7, 0.2, 42],
+  [0.11, -5.8, 2.3, 2.0, 4.5, 1.3, -0.6, 44],
+  [0.18, -6.4, 2.6, -2.2, 5.5, 1.5, 0.8, 44],
+  [0.245, 7.8, 3.4, -5.8, -1.5, 2.0, 2.8, 44],
+  [0.3, -6.8, 3.2, 0.8, 10, 2.4, 0, 46],
+  [0.36, -6.4, 3.1, -1.5, 11, 2.6, 0, 48],
+  [0.425, 7.5, 3.4, 1.8, -4.5, 2.0, 0, 46],
+  [0.47, 5.8, 2.5, 3.6, 0, 1.5, 1.0, 42],
+  [0.525, 8.6, 5.2, 7.2, -2.5, 1.5, 0, 45],
+  [0.565, 4.8, 2.1, 5.4, 2.0, 1.4, 0, 42],
+  [0.6, 4.0, 2.1, 5.2, 1.8, 1.4, 0, 42],
+  [0.635, -6.4, 2.6, 2.2, 5, 1.4, -0.8, 42],
+  [0.7, -5.8, 1.8, -1.8, 9, 3.6, 2.2, 46],
+  [0.75, -3.4, 4.0, -8.8, 2.2, 4.2, 4.6, 44],
+  [0.8, 6.8, 2.6, -2.4, -2.5, 1.8, 1.2, 44],
+  [0.86, -6.2, 2.5, -1.6, 4.5, 1.5, -0.6, 42],
+  [0.915, -5.8, 2.3, 0.8, 5.5, 2.0, -0.2, 44],
+  [0.955, -4.8, 2.7, 1.8, 6.0, 2.8, -0.2, 46],
+  [0.985, -4.8, 3.1, 2.1, 6.5, 3.0, -0.2, 47],
+  [1, -5.0, 3.3, 2.2, 7.0, 3.1, -0.2, 48],
 ];
 
 function sampleCamChannel(p: number, col: number): number {
@@ -586,12 +611,17 @@ const quatA = new THREE.Quaternion();
 const quatB = new THREE.Quaternion();
 const runnerFrame = createTrackFrame();
 
-export default function RelayRunners() {
+export default function RelayRunners({
+  qualityTier = "high",
+}: {
+  qualityTier?: "high" | "low";
+} = {}) {
   const rig0 = useRef<RunnerRigHandle | null>(null);
   const rig1 = useRef<RunnerRigHandle | null>(null);
   const rig2 = useRef<RunnerRigHandle | null>(null);
   const rig3 = useRef<RunnerRigHandle | null>(null);
-  const rigRefs = useMemo(() => [rig0, rig1, rig2, rig3], []);
+  const rig4 = useRef<RunnerRigHandle | null>(null);
+  const rigRefs = useMemo(() => [rig0, rig1, rig2, rig3, rig4], []);
 
   const batonRef = useRef<THREE.Group>(null);
   const batonLightRef = useRef<THREE.PointLight>(null);
@@ -610,13 +640,19 @@ export default function RelayRunners() {
   const camState = useRef({
     pos: new THREE.Vector3(5, 2, 12),
     look: new THREE.Vector3(0, 1.2, 0),
+    fwd: 6.2,
+    up: 2.0,
+    right: 2.1,
+    lookFwd: -2.0,
+    lookUp: 1.7,
+    lookRight: 0.3,
     init: false,
     liftKey: -1,
   });
   const runnerState = useRef({
-    u: [0, START_U[1], START_U[2], START_U[3]],
-    yaw: [0, 0, 0, 0],
-    lane: [0, LANE_OFFSETS[1], LANE_OFFSETS[2], LANE_OFFSETS[3]],
+    u: [0, START_U[1], START_U[2], START_U[3], START_U[4]],
+    yaw: [0, 0, 0, 0, 0],
+    lane: [0, LANE_OFFSETS[1], LANE_OFFSETS[2], LANE_OFFSETS[3], LANE_OFFSETS[4]],
   });
 
   const passChapter = CHAPTERS.find((c) => c.id === "pass")!;
@@ -634,7 +670,14 @@ export default function RelayRunners() {
 
   useFrame((_, delta) => {
     const dt = Math.max(Math.min(delta, 0.05), 0.0001);
-    if (storyState.reduced) {
+    let snapped = false;
+    if (storyState.snap) {
+      storyState.p = storyState.target;
+      camState.current.init = false;
+      storyState.snap = false;
+      snapped = true;
+    }
+    if (storyState.reduced || snapped) {
       storyState.p = storyState.target;
     } else {
       storyState.p += (storyState.target - storyState.p) * (1 - Math.exp(-3.2 * dt));
@@ -651,7 +694,7 @@ export default function RelayRunners() {
     const cheer = rangeProgress(p, 0.93, 0.95);
     const squadJoin = rangeProgress(p, passChapter.from + 0.06, passChapter.from + 0.13);
 
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < RUNNER_SQUAD.length; i++) {
       const rig = rigRefs[i].current;
       if (!rig) continue;
 
@@ -707,7 +750,7 @@ export default function RelayRunners() {
       rig.pose.stride = dist;
       rig.pose.cheer = cheer;
       rig.pose.wave = wave;
-      rig.pose.lift = 0;
+      rig.pose.lift = ENABLE_IMPORTED_CHARACTERS ? jumpY : 0;
       rig.pose.look = i === 0 ? 1 : 0.4;
       rig.root.visible = i === 0 || p > passChapter.from - 0.1;
     }
@@ -742,40 +785,40 @@ export default function RelayRunners() {
 
     const narrow = size.width < 820 || size.width / size.height < 0.85;
     const distScale = narrow ? 1.15 : 1;
-    const camFwd = sampleCamChannel(p, 1) * distScale;
-    const camUp = sampleCamChannel(p, 2) * (narrow ? 1.2 : 1);
-    const camRight = sampleCamChannel(p, 3) * distScale;
+    const targetFwd = sampleCamChannel(p, 1) * distScale;
+    const targetUp = sampleCamChannel(p, 2) * (narrow ? 1.2 : 1) + 0.3 * storyState.pointer.y;
+    const targetRight = sampleCamChannel(p, 3) * distScale - 0.5 * storyState.pointer.x;
+    const targetLookFwd = sampleCamChannel(p, 4);
+    const targetLookUp = sampleCamChannel(p, 5);
+    const targetLookRight = sampleCamChannel(p, 6) * (narrow ? 0 : 1);
+
+    // Smooth camera offsets in track-frame space so forward/reverse fast scrolling
+    // follows the curved street corridor instead of cutting through roadside buildings.
+    const camAlpha = !camState.current.init || storyState.reduced ? 1 : 1 - Math.exp(-5.5 * dt);
+    camState.current.fwd += (targetFwd - camState.current.fwd) * camAlpha;
+    camState.current.up += (targetUp - camState.current.up) * camAlpha;
+    camState.current.right += (targetRight - camState.current.right) * camAlpha;
+    camState.current.lookFwd += (targetLookFwd - camState.current.lookFwd) * camAlpha;
+    camState.current.lookUp += (targetLookUp - camState.current.lookUp) * camAlpha;
+    camState.current.lookRight += (targetLookRight - camState.current.lookRight) * camAlpha;
+    camState.current.init = true;
 
     vecA
       .copy(runnerFrame.pos)
-      .addScaledVector(runnerFrame.fwd, camFwd)
-      .addScaledVector(runnerFrame.up, camUp)
-      .addScaledVector(runnerFrame.right, camRight)
-      .addScaledVector(runnerFrame.right, -0.5 * storyState.pointer.x)
-      .addScaledVector(runnerFrame.up, 0.3 * storyState.pointer.y);
+      .addScaledVector(runnerFrame.fwd, camState.current.fwd)
+      .addScaledVector(runnerFrame.up, camState.current.up)
+      .addScaledVector(runnerFrame.right, camState.current.right);
 
     vecB
       .copy(runnerFrame.pos)
-      .addScaledVector(runnerFrame.fwd, sampleCamChannel(p, 4))
-      .addScaledVector(runnerFrame.up, sampleCamChannel(p, 5))
-      .addScaledVector(runnerFrame.right, sampleCamChannel(p, 6) * (narrow ? 0 : 1));
+      .addScaledVector(runnerFrame.fwd, camState.current.lookFwd)
+      .addScaledVector(runnerFrame.up, camState.current.lookUp)
+      .addScaledVector(runnerFrame.right, camState.current.lookRight);
 
-    if (storyState.snap) {
-      storyState.p = storyState.target;
-      camState.current.init = false;
-      storyState.snap = false;
-    }
-    if (!camState.current.init) {
-      camState.current.pos.copy(vecA);
-      camState.current.look.copy(vecB);
-      camState.current.init = true;
-    }
-
-    const camAlpha = 1 - Math.exp(-3 * dt);
-    camState.current.pos.lerp(vecA, camAlpha);
-    camState.current.look.lerp(vecB, camAlpha);
-    camera.position.copy(camState.current.pos);
-    camera.lookAt(camState.current.look);
+    camState.current.pos.copy(vecA);
+    camState.current.look.copy(vecB);
+    camera.position.copy(vecA);
+    camera.lookAt(vecB);
 
     if (camera instanceof THREE.PerspectiveCamera) {
       const yOffset = narrow ? Math.round(0.14 * size.height) : 0;
@@ -799,13 +842,26 @@ export default function RelayRunners() {
 
   return (
     <>
-      {RUNNER_SQUAD.map((runner, idx) => (
-        <ProceduralRunner
-          key={runner.name}
-          look={runner.look}
-          rigRef={rigRefs[idx]}
-        />
-      ))}
+      {RUNNER_SQUAD.map((runner, idx) =>
+        ENABLE_IMPORTED_CHARACTERS ? (
+          <Suspense
+            key={runner.id}
+            fallback={<ProceduralRunner look={runner.look} rigRef={rigRefs[idx]} />}
+          >
+            <HybridRunner
+              characterId={runner.id}
+              rigRef={rigRefs[idx]}
+              qualityTier={qualityTier}
+            />
+          </Suspense>
+        ) : (
+          <ProceduralRunner
+            key={runner.id}
+            look={runner.look}
+            rigRef={rigRefs[idx]}
+          />
+        )
+      )}
 
       <group ref={batonRef}>
         <Trail

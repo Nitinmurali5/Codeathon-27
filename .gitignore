@@ -18,3 +18,16 @@ reference/
 *.log
 .DS_Store
 Thumbs.db
+
+# Downloaded raw asset packs & source GLBs (kept local only)
+IndianStreet_FreeSampler_v1.0/
+low-poly_city_street_buildings_asset_pack.glb
+low_poly_tea_shop__blender_3d.glb
+Citizen 2 by J-Toastie - M37AwJwOzy.glb
+Citizen 3 by J-Toastie - 26UC5iU4Fk.glb
+Food Worker by J-Toastie - 6cjgeTS8Pl.glb
+Generic Female by J-Toastie - qot6C6GS9U.glb
+Retail Worker by J-Toastie - kpw4fiF8St.glb
+
+# Customized character GLBs kept locally until individual Poly Pizza licenses are verified
+public/models/characters/*.glb

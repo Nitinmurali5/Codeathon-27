@@ -1,0 +1,33 @@
+Character 3D Models — Attribution & License Notice
+================================================
+
+Original Base Models
+--------------------
+Creator: J-Toastie
+Platform: Poly Pizza
+License: Creative Commons Attribution (CC BY) — see individual model pages on Poly Pizza
+https://creativecommons.org/licenses/by/4.0/
+
+Source Models & Derivative Mapping:
+1. arjun.glb <- derived from "Citizen 2" by J-Toastie
+   https://poly.pizza/m/M37AwJwOzy
+2. meera.glb <- derived from "Citizen 3" by J-Toastie
+   https://poly.pizza/m/26UC5iU4Fk
+3. karthik.glb <- derived from "Retail Worker" by J-Toastie
+   https://poly.pizza/m/kpw4fiF8St
+4. rahul.glb <- derived from "Food Worker" by J-Toastie
+   https://poly.pizza/m/6cjgeTS8Pl
+5. nandini.glb <- derived from "Generic Female" by J-Toastie
+   https://poly.pizza/m/qot6C6GS9U
+
+Additional Credit Noted by Original Author (Food Worker):
+- Base palette gradient texture approach inspired by Kay Lousberg.
+
+Modifications Made for Codeathon-27:
+- Remapped UVs across a custom shared 256x256 character palette texture with torso/trouser
+  waist separation and independent colors per Codeathon-27 squad member.
+- Normalized character heights while retaining chibi proportions, +Z forward orientation,
+  all 27 Armature bones, skinning weights, and animation clips.
+- Stripped detached cap geometry from Food Worker (rahul.glb) and added lightweight procedural
+  accessories at runtime (crossbody bag, braid/tote, neck headphones/backpack, hair/sunglasses,
+  headband).

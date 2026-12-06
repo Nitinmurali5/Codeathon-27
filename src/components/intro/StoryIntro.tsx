@@ -13,6 +13,8 @@ import { TransitionLink } from "@/components/PageTransition";
 import { CHAPTERS, clamp, rangeProgress, storyState } from "@/lib/storyState";
 import { StoryAudioEngine } from "@/lib/storyAudio";
 import { disposeSharedTrackResources } from "./RelayTrack";
+import { disposeStreetTextures } from "./textures/proceduralTextures";
+import { disposeStreetGeometries } from "./street/streetGeometry";
 
 const StoryCanvas = dynamic(() => import("./StoryCanvas"), {
   ssr: false,
@@ -256,6 +258,8 @@ export default function StoryIntro() {
     return () => {
       audioRef.current?.stop();
       disposeSharedTrackResources();
+      disposeStreetTextures();
+      disposeStreetGeometries();
     };
   }, []);
 
@@ -287,19 +291,19 @@ export default function StoryIntro() {
       id="story"
       ref={sectionRef}
       aria-label="The Codeathon 2.7 story"
-      className="relative h-[1100vh] w-full bg-[#0b0618] text-[var(--cream)]"
+      className="relative h-[1100vh] w-full bg-[#24201E] text-[var(--cream)]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        {/* Fallback sky gradient before WebGL mounts or if WebGL is unavailable */}
+        {/* Fallback daytime sky gradient before WebGL mounts or if WebGL is unavailable */}
         <div
           aria-hidden="true"
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(60% 38% at 39% 44%, rgba(255,106,61,0.45) 0%, rgba(255,106,61,0) 70%), linear-gradient(to bottom, #0e0824 0%, #2b0f33 34%, #6e1838 58%, #3a0d24 68%, #12061a 100%)",
+              "radial-gradient(50% 34% at 64% 30%, rgba(255,244,214,0.55) 0%, rgba(255,244,214,0) 70%), linear-gradient(to bottom, #2E7AD1 0%, #6EB3EE 46%, #CFE7FB 78%, #B8A98A 100%)",
           }}
         >
-          <span className="absolute left-[39%] top-[42%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffb48a]/70 blur-[2px] sm:h-24 sm:w-24" />
+          <span className="absolute left-[64%] top-[30%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFFDF5]/80 blur-[2px] sm:h-24 sm:w-24" />
         </div>
 
         {/* 3D Canvas */}
@@ -600,14 +604,32 @@ export default function StoryIntro() {
           </span>
         </div>
 
-        {/* Sound toggle */}
+        {/* Sound toggle & 3D asset attribution (CC-BY-4.0) */}
         <div
-          className={`absolute bottom-6 right-5 flex items-center gap-4 transition-opacity duration-500 sm:right-10 sm:opacity-100 lg:right-16 ${
+          className={`absolute bottom-6 right-5 flex items-center gap-3 transition-opacity duration-500 sm:right-10 sm:opacity-100 lg:right-16 ${
             hintState === "show" || hintState === "nudge"
               ? "pointer-events-none opacity-0 sm:pointer-events-auto"
               : "opacity-100"
           }`}
         >
+          <a
+            href="https://poly.pizza/u/J-Toastie"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-full border border-[var(--cream)]/15 bg-[#0b0618]/45 px-2.5 py-1 text-[10px] text-[var(--cream)]/60 backdrop-blur transition-colors hover:text-[var(--cream)] sm:inline-block"
+            title="Chibi Low-Poly Characters by J-Toastie on Poly Pizza (CC BY, customized)"
+          >
+            Characters: J-Toastie (CC BY)
+          </a>
+          <a
+            href="https://sketchfab.com/3d-models/low-poly-city-street-buildings-asset-pack-d0d44b51423843cba89863812d90f7cd"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-full border border-[var(--cream)]/15 bg-[#0b0618]/45 px-2.5 py-1 text-[10px] text-[var(--cream)]/60 backdrop-blur transition-colors hover:text-[var(--cream)] sm:inline-block"
+            title="Low-Poly City Street Buildings Asset Pack by treasureimpact (CC BY 4.0)"
+          >
+            Buildings: treasureimpact (CC BY 4.0)
+          </a>
           <button
             type="button"
             onClick={toggleSound}

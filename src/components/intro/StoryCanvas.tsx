@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, Preload } from "@react-three/drei";
 import {
   Bloom,
@@ -12,8 +12,9 @@ import {
 } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
-import RelayWorld from "./RelayWorld";
-import RelayLandmarks from "./RelayLandmarks";
+import IndianStreetWorld from "./street/IndianStreetWorld";
+import FestivalLandmarks from "./street/FestivalLandmarks";
+import { isDebugCullingEnabled, isDebugPerfEnabled } from "./street/streetPlacement";
 import RelayRunners from "./RelayRunners";
 
 type QualityTier = "high" | "low";
@@ -37,6 +38,34 @@ function hasLiveContext(renderer: THREE.WebGLRenderer): boolean {
   return !ctx.isContextLost() && ctx.getContextAttributes() !== null;
 }
 
+interface DevPerfStats {
+  fps: number;
+  calls: number;
+  triangles: number;
+}
+
+function DevPerfProbe({ onSample }: { onSample: (stats: DevPerfStats) => void }) {
+  const gl = useThree((s) => s.gl);
+  const acc = useRef({ frames: 0, elapsed: 0 });
+
+  useFrame((_, delta) => {
+    acc.current.frames += 1;
+    acc.current.elapsed += delta;
+    if (acc.current.elapsed >= 0.35) {
+      const fps = Math.round(acc.current.frames / acc.current.elapsed);
+      onSample({
+        fps,
+        calls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+      });
+      acc.current.frames = 0;
+      acc.current.elapsed = 0;
+    }
+  });
+
+  return null;
+}
+
 export default function StoryCanvas({
   active,
   onReady,
@@ -48,65 +77,83 @@ export default function StoryCanvas({
   const [gl, setGl] = useState<THREE.WebGLRenderer | null>(null);
   const [tier, setTier] = useState<QualityTier>(detectInitialTier);
   const [dpr, setDpr] = useState<number | [number, number]>(() => DPR_TIERS[tier]);
+  const [perfEnabled, setPerfEnabled] = useState(false);
+  const [debugCulling, setDebugCulling] = useState(false);
+  const [perfStats, setPerfStats] = useState<DevPerfStats>({ fps: 0, calls: 0, triangles: 0 });
+
+  useEffect(() => {
+    setPerfEnabled(isDebugPerfEnabled());
+    setDebugCulling(isDebugCullingEnabled());
+  }, []);
 
   return (
-    <Canvas
-      frameloop={active ? "always" : "never"}
-      dpr={dpr}
-      camera={{ position: [5, 2, 12], fov: 34, near: 0.1, far: 2000 }}
-      gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-      style={{ touchAction: "pan-y" }}
-      onCreated={({ gl: renderer }) => {
-        setGl(renderer);
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        const dom = renderer.domElement;
-        dom.addEventListener("webglcontextlost", (e) => {
-          e.preventDefault();
-          setContextOk(false);
-        });
-        dom.addEventListener("webglcontextrestored", () => {
+    <div className="relative h-full w-full">
+      <Canvas
+        frameloop={active ? "always" : "never"}
+        shadows={tier === "high" ? "soft" : false}
+        dpr={dpr}
+        camera={{ position: [5, 2, 12], fov: 34, near: 0.1, far: 2000 }}
+        gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+        style={{ touchAction: "pan-y" }}
+        onCreated={({ gl: renderer }) => {
+          setGl(renderer);
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          const dom = renderer.domElement;
+          dom.addEventListener("webglcontextlost", (e) => {
+            e.preventDefault();
+            setContextOk(false);
+          });
+          dom.addEventListener("webglcontextrestored", () => {
+            setContextOk(hasLiveContext(renderer));
+          });
           setContextOk(hasLiveContext(renderer));
-        });
-        setContextOk(hasLiveContext(renderer));
-        requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
-      }}
-    >
-      <PerformanceMonitor
-        flipflops={3}
-        onDecline={() => {
-          setTier("low");
-          setDpr(DPR_TIERS.low);
+          requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
         }}
-        onFallback={() => {
-          setTier("low");
-          setDpr(1);
-        }}
-      />
+      >
+        <PerformanceMonitor
+          flipflops={3}
+          onDecline={() => {
+            setTier("low");
+            setDpr(DPR_TIERS.low);
+          }}
+          onFallback={() => {
+            setTier("low");
+            setDpr(1);
+          }}
+        />
 
-      <RelayWorld />
-      <RelayLandmarks />
-      <RelayRunners />
+        {perfEnabled && <DevPerfProbe onSample={setPerfStats} />}
+        <IndianStreetWorld qualityTier={tier} />
+        <FestivalLandmarks />
+        <RelayRunners qualityTier={tier} />
 
-      {contextOk && gl && hasLiveContext(gl) && (
-        <EffectComposer multisampling={tier === "high" ? 4 : 0}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={1}
-            luminanceSmoothing={0.2}
-            intensity={1.15}
-            radius={0.75}
-          />
-          <Vignette offset={0.25} darkness={0.65} />
-          {tier === "high" ? (
-            <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.16} />
-          ) : (
-            <></>
-          )}
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
+        {tier === "high" && contextOk && gl && hasLiveContext(gl) && (
+          <EffectComposer multisampling={4}>
+            <Bloom
+              mipmapBlur
+              luminanceThreshold={1.35}
+              luminanceSmoothing={0.2}
+              intensity={0.18}
+              radius={0.3}
+            />
+            <Vignette offset={0.36} darkness={0.18} />
+            <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          </EffectComposer>
+        )}
+
+        <Preload all />
+      </Canvas>
+
+      {perfEnabled && (
+        <div className="pointer-events-none fixed left-4 top-20 z-50 rounded-md border border-white/20 bg-black/75 px-3 py-2 font-mono text-[11px] leading-relaxed text-amber-100 backdrop-blur">
+          <div>FPS: {perfStats.fps}</div>
+          <div>Draw calls: {perfStats.calls}</div>
+          <div>Triangles: {perfStats.triangles.toLocaleString()}</div>
+          <div>Tier: {tier}</div>
+          <div>Culling: {debugCulling ? "DISABLED (?debugCulling=1)" : "frustum + bounds"}</div>
+        </div>
       )}
-
-      <Preload all />
-    </Canvas>
+    </div>
   );
 }
