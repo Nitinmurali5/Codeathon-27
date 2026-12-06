@@ -45,9 +45,9 @@ export function getCachedStandardMaterial(
   return mat;
 }
 
-/** Subtle weathered lime-plaster wall texture with soft dampness & organic mottling */
+/** Subtle weathered lime-plaster wall texture with soft architectural frieze & base wash */
 export function getPlasterTexture(wallHex: string, borderHex: string): THREE.CanvasTexture {
-  const key = `plaster2:${wallHex}:${borderHex}`;
+  const key = `plaster3:${wallHex}:${borderHex}`;
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -57,28 +57,61 @@ export function getPlasterTexture(wallHex: string, borderHex: string): THREE.Can
   ctx.fillStyle = wallHex;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Soft plaster mottling (low contrast so it reads clean, not noisy)
-  for (let i = 0; i < 90; i++) {
-    ctx.fillStyle = rand() > 0.5 ? "rgba(255,248,235,0.045)" : "rgba(36,32,30,0.04)";
+  // Subtle sunlit lime-plaster brushstroke mottling
+  for (let i = 0; i < 84; i++) {
+    ctx.fillStyle = rand() > 0.45 ? "rgba(255,248,235,0.055)" : "rgba(36,32,30,0.032)";
     ctx.beginPath();
-    ctx.arc(rand() * 256, rand() * 256, 16 + rand() * 34, 0, Math.PI * 2);
+    ctx.arc(rand() * 256, rand() * 256, 14 + rand() * 32, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Subtle lower wall weathering / street dust gradient
-  const grad = ctx.createLinearGradient(0, 180, 0, 256);
+  // Soft lower plinth dust & ambient contact gradient
+  const grad = ctx.createLinearGradient(0, 192, 0, 256);
   grad.addColorStop(0, "rgba(36,32,30,0)");
-  grad.addColorStop(1, "rgba(36,32,30,0.14)");
+  grad.addColorStop(1, "rgba(36,32,30,0.12)");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 180, 256, 76);
+  ctx.fillRect(0, 192, 256, 64);
 
-  // Delicate painted frieze band near roofline
+  // Crisp upper cornice shadow & painted frieze band
+  ctx.fillStyle = "rgba(36,32,30,0.1)";
+  ctx.fillRect(0, 21, 256, 5);
   ctx.fillStyle = borderHex;
-  ctx.globalAlpha = 0.72;
+  ctx.globalAlpha = 0.78;
   ctx.fillRect(0, 14, 256, 7);
   ctx.globalAlpha = 1;
 
   return registerTex(key, canvas, { repeatX: 1, repeatY: 1 });
+}
+
+/** Painted wooden mullion window glazing texture with subtle diagonal sky reflection */
+export function getWindowGlassTexture(): THREE.CanvasTexture {
+  const key = "winGlass:v1";
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+
+  const [canvas, ctx] = makeCanvas(64, 128);
+  const grad = ctx.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, "#1D314C");
+  grad.addColorStop(1, "#2E4B6E");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 128);
+
+  // Soft diagonal sky specular highlight
+  ctx.fillStyle = "rgba(255, 244, 222, 0.16)";
+  ctx.beginPath();
+  ctx.moveTo(6, 12);
+  ctx.lineTo(28, 12);
+  ctx.lineTo(14, 96);
+  ctx.lineTo(2, 96);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm cross mullions
+  ctx.fillStyle = "#5B3B28";
+  ctx.fillRect(30, 0, 4, 128);
+  ctx.fillRect(0, 62, 64, 4);
+
+  return registerTex(key, canvas);
 }
 
 /** Weathered heritage brick texture (muted mortar & subtle tone variation) */
@@ -553,13 +586,13 @@ export function getRangoliTexture(variant = 0): THREE.CanvasTexture {
   return registerTex(key, canvas);
 }
 
-/** Natural weathered stone slab pavement texture (subdued, realistic rhythm) */
+/** Natural weathered stone slab pavement texture with soft bevel & joint AO */
 export function getStonePavementTexture(
   baseHex: string = STREET_PALETTE.pavementStone,
   repeatX = 1,
   repeatY = 1
 ): THREE.CanvasTexture {
-  const key = `stonePav:${baseHex}:${repeatX}:${repeatY}`;
+  const key = `stonePav2:${baseHex}:${repeatX}:${repeatY}`;
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -569,7 +602,6 @@ export function getStonePavementTexture(
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Subtle slab color variations
   const rows = 4;
   const cols = 4;
   const rw = 256 / rows;
@@ -578,9 +610,12 @@ export function getStonePavementTexture(
   for (let r = 0; r < rows; r++) {
     const shift = r % 2 ? cw * 0.5 : 0;
     for (let c = -1; c <= cols; c++) {
-      ctx.fillStyle = rand() > 0.5 ? "rgba(255,248,235,0.08)" : "rgba(36,32,30,0.06)";
+      ctx.fillStyle = rand() > 0.48 ? "rgba(255,248,235,0.09)" : "rgba(36,32,30,0.055)";
       ctx.fillRect(c * cw + shift + 2, r * rw + 2, cw - 4, rw - 4);
-      ctx.strokeStyle = "rgba(36,32,30,0.16)";
+      // Subtle top-left sunlit stone bevel
+      ctx.fillStyle = "rgba(255,249,235,0.1)";
+      ctx.fillRect(c * cw + shift + 2, r * rw + 2, cw - 4, 2);
+      ctx.strokeStyle = "rgba(36,32,30,0.18)";
       ctx.lineWidth = 2;
       ctx.strokeRect(c * cw + shift, r * rw, cw, rw);
     }
@@ -635,9 +670,9 @@ export function getTilePavementTexture(
   return registerTex(key, canvas, { repeatX, repeatY });
 }
 
-/** Weathered Indian pedestrian street asphalt with subtle wear & stone gutter edges */
+/** Weathered Indian pedestrian street asphalt with subtle grain, worn dashes & curb gutter AO */
 export function getRoadTexture(): THREE.CanvasTexture {
-  const key = "road2:pedestrian";
+  const key = "road3:pedestrian";
   const cached = textureCache.get(key);
   if (cached) return cached;
 
@@ -647,24 +682,33 @@ export function getRoadTexture(): THREE.CanvasTexture {
   ctx.fillStyle = STREET_PALETTE.roadAsphalt;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Subtle aggregate & wear mottling
-  for (let i = 0; i < 360; i++) {
-    ctx.fillStyle = rand() > 0.5 ? "rgba(255,244,225,0.045)" : "rgba(20,18,16,0.12)";
-    ctx.fillRect(rand() * 256, rand() * 256, 4 + rand() * 12, 4 + rand() * 10);
+  // Soft low-contrast aggregate patches (avoid harsh high-frequency shimmer)
+  for (let i = 0; i < 180; i++) {
+    ctx.fillStyle = rand() > 0.5 ? "rgba(255,244,225,0.028)" : "rgba(20,18,16,0.065)";
+    ctx.beginPath();
+    ctx.arc(rand() * 256, rand() * 256, 4 + rand() * 10, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Subtle worn stone/dust edges near gutters (no racing stripes)
-  const leftEdge = ctx.createLinearGradient(0, 0, 26, 0);
-  leftEdge.addColorStop(0, "rgba(185,168,146,0.32)");
+  // Subtle weathered chalk/paint center guide dashes (faint worn pedestrian lane cue)
+  ctx.fillStyle = "rgba(255, 241, 208, 0.14)";
+  ctx.fillRect(125, 24, 6, 48);
+  ctx.fillRect(125, 152, 6, 48);
+
+  // Warm sandstone dust & curb-gutter contact shading on both street edges
+  const leftEdge = ctx.createLinearGradient(0, 0, 32, 0);
+  leftEdge.addColorStop(0, "rgba(36,32,30,0.28)");
+  leftEdge.addColorStop(0.28, "rgba(185,168,146,0.28)");
   leftEdge.addColorStop(1, "rgba(185,168,146,0)");
   ctx.fillStyle = leftEdge;
-  ctx.fillRect(0, 0, 26, 256);
+  ctx.fillRect(0, 0, 32, 256);
 
-  const rightEdge = ctx.createLinearGradient(230, 0, 256, 0);
+  const rightEdge = ctx.createLinearGradient(224, 0, 256, 0);
   rightEdge.addColorStop(0, "rgba(185,168,146,0)");
-  rightEdge.addColorStop(1, "rgba(185,168,146,0.32)");
+  rightEdge.addColorStop(0.72, "rgba(185,168,146,0.28)");
+  rightEdge.addColorStop(1, "rgba(36,32,30,0.28)");
   ctx.fillStyle = rightEdge;
-  ctx.fillRect(230, 0, 26, 256);
+  ctx.fillRect(224, 0, 32, 256);
 
   return registerTex(key, canvas, { repeatX: 1, repeatY: 1 });
 }
@@ -731,16 +775,17 @@ export function getSachetStripTexture(variant = 0): THREE.CanvasTexture {
   return registerTex(key, canvas);
 }
 
-/** Soft radial/elliptical ambient ground contact shadow texture */
+/** Soft radial ambient ground contact shadow texture with tight umbra & silky penumbra */
 export function getContactShadowTexture(): THREE.CanvasTexture {
-  const key = "shadow:contact";
+  const key = "shadow:contact2";
   const cached = textureCache.get(key);
   if (cached) return cached;
 
   const [canvas, ctx] = makeCanvas(128, 128);
-  const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
-  grad.addColorStop(0, "rgba(36, 32, 30, 0.42)");
-  grad.addColorStop(0.55, "rgba(36, 32, 30, 0.18)");
+  const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+  grad.addColorStop(0, "rgba(36, 32, 30, 0.5)");
+  grad.addColorStop(0.35, "rgba(36, 32, 30, 0.28)");
+  grad.addColorStop(0.7, "rgba(36, 32, 30, 0.08)");
   grad.addColorStop(1, "rgba(36, 32, 30, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);

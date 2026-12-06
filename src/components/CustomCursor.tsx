@@ -70,12 +70,12 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[180] flex items-center gap-2"
     >
-      <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] font-mono text-[10px] font-bold text-[var(--ink)] shadow-[0_2px_0_0_var(--ink)]">
+      <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[var(--charcoal)] bg-[var(--mustard)] text-[10px] font-black text-[var(--charcoal)] shadow-[2px_2px_0_0_var(--charcoal)]">
         &apos;27
       </span>
       <span
         ref={labelRef}
-        className="rounded-full border border-[var(--ink)] bg-[var(--paper)] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[var(--ink)] uppercase shadow-sm"
+        className="rounded-full border-2 border-[var(--charcoal)] bg-[var(--paper)] px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-[var(--charcoal)] uppercase shadow-[2px_2px_0_0_var(--charcoal)]"
       />
     </div>
   );

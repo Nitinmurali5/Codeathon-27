@@ -17,6 +17,9 @@ import { ToranBanner } from "./StreetDecorations";
 import { ContactShadow, ForwardDebugArrow, PlanterPot } from "./StreetProps";
 import { getBevelledBoxGeo } from "./streetGeometry";
 import { isDebugCullingEnabled } from "./streetPlacement";
+import { camDistSqTo, envAnim, recordEnvMetric, spatialFalloff } from "./streetEnvironmentAnim";
+
+const MARQUEE_XS = [-4.2, -3.0, -1.8, -0.6, 0.6, 1.8, 3.0, 4.2];
 
 export function CinemaTheatre({
   position = [0, 0, 0],
@@ -26,9 +29,15 @@ export function CinemaTheatre({
   rotationY?: number;
 }) {
   const ticksRef = useRef<THREE.InstancedMesh>(null);
+  const bulbsRef = useRef<THREE.InstancedMesh>(null);
+  const awningPivotRef = useRef<THREE.Group>(null);
   const hourRef = useRef<THREE.Group>(null);
   const minRef = useRef<THREE.Group>(null);
   const lastStep = useRef(-1);
+  const bulbTmpCol = useMemo(() => new THREE.Color(), []);
+  const bulbWarmCol = useMemo(() => new THREE.Color(STREET_PALETTE.mustard), []);
+  const bulbPinkCol = useMemo(() => new THREE.Color(STREET_PALETTE.raniPink), []);
+  const bulbDimCol = useMemo(() => new THREE.Color("#6B5228"), []);
 
   const sprint = useMemo(() => CHAPTERS.find((c) => c.id === "sprint")!, []);
 
@@ -127,7 +136,52 @@ export function CinemaTheatre({
 
     if (hourRef.current) hourRef.current.rotation.z = -(progress / 12) * Math.PI * 2;
     if (minRef.current) minRef.current.rotation.z = -progress * Math.PI * 2;
+
+    // Sequential retro marquee light wave & sign glow when camera approaches Cinema Square
+    const bulbs = bulbsRef.current;
+    const falloff = spatialFalloff(camDistSqTo(position[0], position[1] + 5, position[2]), 30, 68);
+    if (bulbs && falloff > 0 && envAnim.tierBlend > 0.005) {
+      const t = envAnim.time;
+      for (let idx = 0; idx < 16; idx++) {
+        const colIdx = Math.floor(idx / 2);
+        const rowOffset = idx % 2 === 0 ? 0 : 0.5;
+        // Smooth theater chase wave: no rapid harsh flicker
+        const wave = 0.5 + 0.5 * Math.sin(t * 3.4 - colIdx * 0.72 + rowOffset * Math.PI);
+        const accentColor = colIdx % 3 === 1 ? bulbPinkCol : bulbWarmCol;
+        bulbTmpCol.copy(bulbDimCol).lerp(accentColor, wave).multiplyScalar(0.85 + 0.55 * wave);
+        bulbs.setColorAt(idx, bulbTmpCol);
+      }
+      if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+      marqueeSignMat.color.setScalar(0.95 + 0.08 * Math.sin(t * 1.6));
+      ticketSignMat.color.setScalar(0.95 + 0.07 * Math.cos(t * 1.9));
+      recordEnvMetric("cinema-marquee", 16, 0, 0);
+    }
+
+    if (awningPivotRef.current && envAnim.tier !== "low" && falloff > 0 && envAnim.tierBlend > 0.005) {
+      awningPivotRef.current.rotation.x = 0.18 + 0.012 * envAnim.windStrength * falloff * Math.sin(envAnim.time * 2.0);
+      recordEnvMetric("awnings", 1, 0, 0);
+    }
   });
+
+  useLayoutEffect(() => {
+    const bulbs = bulbsRef.current;
+    if (!bulbs) return;
+    let idx = 0;
+    for (const bx of MARQUEE_XS) {
+      for (const by of [8.32, 5.28]) {
+        dummy.position.set(bx, by, 4.22);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        bulbs.setMatrixAt(idx, dummy.matrix);
+        bulbs.setColorAt(idx, bulbWarmCol);
+        idx++;
+      }
+    }
+    bulbs.instanceMatrix.needsUpdate = true;
+    if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+    bulbs.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 6.8, 4.22), 7);
+  }, [dummy, bulbWarmCol]);
 
   const redMat = getToonMaterial(STREET_PALETTE.vermilion, { rim: false });
   const tealMat = getToonMaterial(STREET_PALETTE.teal, { rim: false });
@@ -135,7 +189,11 @@ export function CinemaTheatre({
   const darkMat = getToonMaterial(STREET_PALETTE.charcoal, { rim: false });
   const creamMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
   const stepMat = getToonMaterial(STREET_PALETTE.curbStone, { rim: false });
-  const bulbGlow = getGlowMaterial(STREET_PALETTE.mustard, 1.35);
+  const bulbInstMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
+    []
+  );
+  useEffect(() => () => bulbInstMat.dispose(), [bulbInstMat]);
 
   return (
     <group position={position} rotation-y={rotationY}>
@@ -228,22 +286,17 @@ export function CinemaTheatre({
         <boxGeometry args={[9.4, 2.8, 0.24]} />
         <Outlines thickness={0.035} color={STREET_PALETTE.charcoal} />
       </mesh>
-      {[-4.2, -3.0, -1.8, -0.6, 0.6, 1.8, 3.0, 4.2].map((bx) => (
-        <group key={bx}>
-          <mesh position={[bx, 8.32, 4.22]} material={bulbGlow}>
-            <sphereGeometry args={[0.1, 8, 6]} />
-          </mesh>
-          <mesh position={[bx, 5.28, 4.22]} material={bulbGlow}>
-            <sphereGeometry args={[0.1, 8, 6]} />
-          </mesh>
-        </group>
-      ))}
+      <instancedMesh ref={bulbsRef} args={[undefined, bulbInstMat, 16]} frustumCulled={!debugCulling}>
+        <sphereGeometry args={[0.1, 8, 6]} />
+      </instancedMesh>
 
-      {/* Entrance striped canopy & Toran */}
-      <mesh position={[0, 3.85, 4.9]} rotation-x={0.18} material={canopyMat}>
-        <boxGeometry args={[7.4, 0.16, 2.2]} />
-        <Outlines thickness={0.025} color={STREET_PALETTE.charcoal} />
-      </mesh>
+      {/* Entrance striped canopy hinged at wall + Toran */}
+      <group ref={awningPivotRef} position={[0, 4.04, 3.82]} rotation-x={0.18}>
+        <mesh position={[0, 0, 1.08]} material={canopyMat}>
+          <boxGeometry args={[7.4, 0.16, 2.2]} />
+          <Outlines thickness={0.025} color={STREET_PALETTE.charcoal} />
+        </mesh>
+      </group>
       <ToranBanner position={[0, 3.35, 5.75]} width={6.8} />
 
       {/* 4 Retro Cinema Poster Display Cases */}

@@ -5,6 +5,7 @@ import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { TransitionLink } from "@/components/PageTransition";
 import { BONUS_TRACKS, TRACKS, TRACK_DOMAINS } from "@/lib/eventData";
+import { SignboardPanel } from "@/components/desi/DesiMotifs";
 
 export default function TracksSection({ id = "tracks" }: { id?: string }) {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -13,9 +14,18 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
     TRACKS.find((t) => t.domainId === currentDomain.id) ?? TRACKS[0];
 
   return (
-    <section id={id} className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-[1150px] px-5 sm:px-10">
+    <section
+      id={id}
+      className="band-teal band-pad relative border-y-2 border-[var(--charcoal)]"
+    >
+      <div
+        aria-hidden="true"
+        className="desi-halftone-light pointer-events-none absolute bottom-0 left-0 h-56 w-56 opacity-35"
+      />
+      <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-10">
         <SectionHeading
+          dark
+          variant="poster"
           align="center"
           label="Choose your lane"
           title={"Four domains.\nBuilt to launch."}
@@ -25,7 +35,7 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
         <div
           role="tablist"
           aria-label="Event domains"
-          className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
           {TRACK_DOMAINS.map((domain, idx) => {
             const selected = activeIdx === idx;
@@ -48,19 +58,20 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
                     );
                   }
                 }}
-                className={`group relative rounded-2xl border-2 border-[var(--ink)] p-5 text-left transition-all duration-300 ${
+                className={`group relative rounded-[6px] border-2 border-[var(--charcoal)] p-4 text-left transition-colors duration-200 ${
                   selected
-                    ? "bg-[var(--ink)] text-[var(--cream)] shadow-[0_6px_0_0_var(--crimson)] -translate-y-1"
-                    : "bg-[var(--paper)] text-[var(--ink)] hover:-translate-y-0.5"
+                    ? "bg-[var(--mustard)] text-[var(--charcoal)]"
+                    : "bg-[var(--teal-deep)] text-[var(--cream)] hover:bg-[var(--charcoal)]"
                 }`}
               >
                 <span
-                  className="label block text-[10px]"
-                  style={{ color: selected ? "var(--sun)" : domain.color }}
+                  className={`label inline-block text-[10px] ${
+                    selected ? "text-[var(--vermilion)]" : "text-[var(--mustard)]"
+                  }`}
                 >
-                  Domain {String(idx + 1).padStart(2, "0")}
+                  ◆ Domain {String(idx + 1).padStart(2, "0")}
                 </span>
-                <span className="mt-2 block font-display text-base leading-snug !normal-case tracking-tight sm:text-lg">
+                <span className="mt-1.5 block font-display text-2xl leading-[0.95] !normal-case tracking-tight">
                   {domain.label}
                 </span>
               </button>
@@ -73,75 +84,77 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
           role="tabpanel"
           aria-labelledby={`tab-${currentDomain.id}`}
           key={currentDomain.id}
-          className="mt-10"
+          className="mt-6"
           style={{
-            animation: "rowIn 0.55s both cubic-bezier(.22,1,.36,1)",
+            animation: "rowIn 0.45s both cubic-bezier(.22,1,.36,1)",
           }}
         >
-          <div className="stk bg-[var(--paper)] p-7 sm:p-10">
+          <SignboardPanel bg="var(--cream)" accentBar={currentDomain.color} className="p-6 sm:p-9">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <div>
-                <span className="label" style={{ color: currentDomain.color }}>
+                <span className="label text-[var(--vermilion)]">
                   Domain {String(currentTrack.order).padStart(2, "0")}
                 </span>
-                <h3 className="mt-2 font-display text-[clamp(26px,3.6vw,46px)] leading-[0.98]">
+                <h3 className="mt-2 font-display text-[clamp(32px,4.5vw,60px)] leading-[0.9] text-[var(--charcoal)]">
                   {currentTrack.name}
                 </h3>
               </div>
               {currentTrack.partner && (
-                <span className="label text-[var(--ink)]/55">
+                <span className="label text-[var(--ink-muted)]">
                   With {currentTrack.partner}
                 </span>
               )}
             </div>
 
-            <p className="mt-4 max-w-3xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[17px]">
+            <p className="mt-4 max-w-3xl text-base font-semibold leading-relaxed text-[var(--charcoal)] sm:text-[17px]">
               {currentTrack.tagline}
             </p>
-            <p className="mt-2.5 max-w-3xl text-base leading-relaxed text-[var(--ink)]/85">
+            <p className="mt-2 max-w-3xl text-base font-medium leading-relaxed text-[var(--ink-muted)]">
               {currentDomain.blurb}
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3 border-t border-[var(--ink)]/15 pt-6">
+            <div className="mt-7 flex flex-wrap gap-3 border-t-2 border-dashed border-[var(--charcoal)]/20 pt-6">
               <TransitionLink
                 href="/event#guidelines"
-                className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+                className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
               >
                 Round 01 guidelines →
               </TransitionLink>
               <TransitionLink
                 href="/timeline"
-                className="btn-ghost text-[var(--ink)]"
+                className="btn-ghost border-[var(--charcoal)] text-[var(--charcoal)]"
               >
                 View timeline
               </TransitionLink>
             </div>
-          </div>
+          </SignboardPanel>
         </div>
 
         <RevealBlock
           group
           variant="pop"
           stagger={0.1}
-          className="mt-14 flex flex-wrap justify-center gap-6"
+          className="mt-9 flex flex-wrap justify-center gap-5"
         >
           {BONUS_TRACKS.map((bonus) => (
             <div
               key={bonus.title}
-              className="group flex max-w-md items-center gap-5"
+              className="group flex max-w-md items-center gap-4 rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--cream)] p-4"
             >
               <span
-                className="grid h-24 w-24 shrink-0 place-items-center rounded-full font-display text-3xl text-[var(--ink)] transition-transform duration-700 group-hover:rotate-[360deg]"
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-[4px] border-2 border-[var(--charcoal)] font-display text-3xl text-[var(--charcoal)] transition-transform duration-300 group-hover:rotate-6"
                 style={{ background: bonus.bg }}
               >
                 {bonus.symbol}
               </span>
               <div>
-                <span className="label text-[var(--ink)]/80">
+                <span className="label text-[10px] text-[var(--vermilion)]">
                   {bonus.badge}
                 </span>
-                <h4 className="mt-1 font-display text-xl">{bonus.title}</h4>
-                <p className="mt-1.5 text-base font-medium leading-relaxed text-[var(--ink)]/85">
+                <h4 className="mt-0.5 font-display text-2xl leading-none text-[var(--charcoal)]">
+                  {bonus.title}
+                </h4>
+                <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--ink-muted)]">
                   {bonus.body}
                 </p>
               </div>

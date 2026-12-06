@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Unbounded } from "next/font/google";
+import { Plus_Jakarta_Sans, Teko } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import Navbar from "@/components/Navbar";
@@ -9,22 +9,17 @@ import ClickSparks from "@/components/ClickSparks";
 import CustomCursor from "@/components/CustomCursor";
 import { PageTransitionProvider } from "@/components/PageTransition";
 
-const unbounded = Unbounded({
+/* Two freely licensed (SIL OFL) font families: Teko display + Plus Jakarta Sans body */
+const teko = Teko({
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-unbounded",
+  weight: ["600", "700"],
+  variable: "--font-teko",
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
@@ -44,12 +39,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${unbounded.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`${teko.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-screen bg-[var(--cream)] text-[var(--ink)] antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:border-2 focus:border-[var(--ink)] focus:bg-[var(--sun)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[var(--ink)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:border-2 focus:border-[var(--charcoal)] focus:bg-[var(--mustard)] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-[var(--charcoal)]"
         >
           Skip to content
         </a>

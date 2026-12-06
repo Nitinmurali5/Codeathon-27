@@ -144,10 +144,16 @@ let cachedGradientMap: THREE.DataTexture | null = null;
 const toonMaterialCache = new Map<string, THREE.MeshToonMaterial>();
 const glowMaterialCache = new Map<string, THREE.MeshBasicMaterial>();
 
-function getToonGradient(): THREE.DataTexture {
+export function getToonGradient(): THREE.DataTexture {
   if (cachedGradientMap) return cachedGradientMap;
-  const bands = new Uint8Array([70, 70, 70, 255, 160, 160, 160, 255, 255, 255, 255, 255]);
-  const tex = new THREE.DataTexture(bands, 3, 1, THREE.RGBAFormat);
+  // Smooth 4-band animated-short-film toon ramp: readable lifted shadows + crisp sunlit roll-off
+  const bands = new Uint8Array([
+    108, 108, 108, 255,
+    166, 166, 166, 255,
+    218, 218, 218, 255,
+    255, 255, 255, 255,
+  ]);
+  const tex = new THREE.DataTexture(bands, 4, 1, THREE.RGBAFormat);
   tex.minFilter = THREE.NearestFilter;
   tex.magFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;

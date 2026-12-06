@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
-import { getGlowMaterial, getToonMaterial } from "../RelayTrack";
+import { getToonMaterial } from "../RelayTrack";
 import {
   getCachedStandardMaterial,
   getFloralMotifTexture,
@@ -13,6 +14,7 @@ import { STREET_PALETTE } from "./streetPalette";
 import { MarigoldGarland, ToranBanner } from "./StreetDecorations";
 import { ContactShadow, ForwardDebugArrow, HangingLantern } from "./StreetProps";
 import { getBevelledBoxGeo, getCuspedArchGeo } from "./streetGeometry";
+import { camDistSqTo, envAnim, recordEnvMetric, spatialFalloff } from "./streetEnvironmentAnim";
 
 export function FestivalArch({
   position = [0, 0, 0],
@@ -65,10 +67,52 @@ export function FestivalArch({
     [accentColor]
   );
 
+  const bulbsRef = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const bulbCol = useMemo(() => new THREE.Color(), []);
+  const warmCol = useMemo(() => new THREE.Color(STREET_PALETTE.mustard), []);
+  const pinkCol = useMemo(() => new THREE.Color(STREET_PALETTE.raniPink), []);
+
   const primMat = getToonMaterial(primaryColor, { rim: false });
   const secMat = getToonMaterial(secondaryColor, { rim: false });
   const creamMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
-  const bulbGlow = getGlowMaterial(STREET_PALETTE.mustard, 1.5);
+  const bulbInstMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
+    []
+  );
+  useEffect(() => () => bulbInstMat.dispose(), [bulbInstMat]);
+
+  useLayoutEffect(() => {
+    const bulbs = bulbsRef.current;
+    if (!bulbs) return;
+    for (let i = 0; i < 9; i++) {
+      const bx = (i / 8 - 0.5) * span;
+      dummy.position.set(bx, height + 0.32, 0.48);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      bulbs.setMatrixAt(i, dummy.matrix);
+      bulbCol.copy(i % 2 === 0 ? warmCol : pinkCol).multiplyScalar(1.2);
+      bulbs.setColorAt(i, bulbCol);
+    }
+    bulbs.instanceMatrix.needsUpdate = true;
+    if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+  }, [dummy, span, height, bulbCol, warmCol, pinkCol]);
+
+  useFrame(() => {
+    const bulbs = bulbsRef.current;
+    if (!bulbs || envAnim.tierBlend <= 0.005) return;
+    const falloff = spatialFalloff(camDistSqTo(position[0], position[1] + height, position[2]), 26, 62);
+    if (falloff <= 0) return;
+    const t = envAnim.time;
+    for (let i = 0; i < 9; i++) {
+      const pulse = 0.8 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4 - i * 0.65));
+      bulbCol.copy(i % 2 === 0 ? warmCol : pinkCol).multiplyScalar(pulse);
+      bulbs.setColorAt(i, bulbCol);
+    }
+    if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+    recordEnvMetric("arch-lights", 9, 0, 0);
+  });
 
   return (
     <group position={position} rotation-y={rotationY}>
@@ -146,15 +190,8 @@ export function FestivalArch({
         <Outlines thickness={0.03} color={STREET_PALETTE.charcoal} />
       </mesh>
 
-      {/* Glowing festival bulbs across top lintel */}
-      {Array.from({ length: 9 }).map((_, i) => {
-        const bx = ((i / 8) - 0.5) * span;
-        return (
-          <mesh key={i} position={[bx, height + 0.32, 0.48]} material={bulbGlow}>
-            <sphereGeometry args={[0.09, 8, 6]} />
-          </mesh>
-        );
-      })}
+      {/* Instanced glowing festival bulbs across top lintel */}
+      <instancedMesh ref={bulbsRef} args={[undefined, bulbInstMat, 9]} />
 
       {/* Marigold garland & Toran beneath the arch */}
       <ToranBanner position={[0, height - 0.65, 0.25]} width={span - 1.1} />

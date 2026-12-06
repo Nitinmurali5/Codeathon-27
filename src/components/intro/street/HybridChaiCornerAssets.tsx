@@ -1,8 +1,10 @@
 "use client";
 
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { storyState } from "@/lib/storyState";
 import { getToonMaterial, trackPoint } from "../RelayTrack";
 import {
   getAwningTexture,
@@ -13,6 +15,7 @@ import { STREET_PALETTE } from "./streetPalette";
 import { isDebugCullingEnabled, streetSidePlacement } from "./streetPlacement";
 import { ForwardDebugArrow } from "./StreetProps";
 import { BuntingString, MarigoldGarland, SteamPlume, ToranBanner } from "./StreetDecorations";
+import { camDistSqTo, envAnim, recordEnvMetric, spatialFalloff } from "./streetEnvironmentAnim";
 
 /**
  * Toggle to roll back the Chai Corner chapter to 100% procedural buildings & props.
@@ -33,7 +36,36 @@ const COMMERCIAL_MODELS = {
   coffeeShack: `${BUILDING_GLB_BASE}/coffee_shack.glb`,
 } as const;
 
-Object.values(COMMERCIAL_MODELS).forEach((url) => useGLTF.preload(url));
+let ch2Preloaded = false;
+function useDeferredCh2Assets(): boolean {
+  const [ready, setReady] = useState(() => storyState.target > 0.05 || ch2Preloaded);
+
+  useEffect(() => {
+    if (ready) {
+      if (!ch2Preloaded) {
+        ch2Preloaded = true;
+        Object.values(COMMERCIAL_MODELS).forEach((url) => useGLTF.preload(url));
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      ch2Preloaded = true;
+      Object.values(COMMERCIAL_MODELS).forEach((url) => useGLTF.preload(url));
+      setReady(true);
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
+
+  useFrame(() => {
+    if (!ready && (storyState.target > 0.05 || storyState.p > 0.05)) {
+      ch2Preloaded = true;
+      Object.values(COMMERCIAL_MODELS).forEach((url) => useGLTF.preload(url));
+      setReady(true);
+    }
+  });
+
+  return ready;
+}
 
 class ModelErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
@@ -153,6 +185,20 @@ function HybridCommercialBuilding({
     [awningA, awningB]
   );
 
+  const awningPivotRef = useRef<THREE.Group>(null);
+  const worldPos = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(() => {
+    const pivot = awningPivotRef.current;
+    if (!pivot || envAnim.tier === "low" || envAnim.tierBlend <= 0.005) return;
+    pivot.getWorldPosition(worldPos);
+    const falloff = spatialFalloff(camDistSqTo(worldPos.x, worldPos.y, worldPos.z), 20, 44);
+    if (falloff <= 0) return;
+    const flutter = 0.014 * envAnim.windStrength * falloff * Math.sin(envAnim.time * 2.0 + worldPos.z);
+    pivot.rotation.x = 0.38 + flutter;
+    recordEnvMetric("awnings", 1, 0, 0);
+  });
+
   const tankMat = getToonMaterial(STREET_PALETTE.charcoal, { rim: false });
   const trimMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
   const accentMat = getToonMaterial(signBorder, { rim: false });
@@ -179,10 +225,12 @@ function HybridCommercialBuilding({
         <boxGeometry args={[signW, signH, 0.1]} />
       </mesh>
 
-      {/* Striped Desi Cloth Awning & Support Rods */}
-      <mesh position={[0, awningY, frontZ + 0.58]} rotation-x={0.38} material={awningMat}>
-        <boxGeometry args={[awningW, 0.07, 1.2]} />
-      </mesh>
+      {/* Striped Desi Cloth Awning hinged cleanly at facade front */}
+      <group ref={awningPivotRef} position={[0, awningY + 0.22, frontZ]} rotation-x={0.38}>
+        <mesh position={[0, 0, 0.58]} material={awningMat}>
+          <boxGeometry args={[awningW, 0.07, 1.2]} />
+        </mesh>
+      </group>
 
       {/* Rooftop Syntex-style Plastic Water Tank */}
       {hasWaterTank && (
@@ -293,12 +341,30 @@ function ChaiApproachHybridContent() {
 }
 
 export function ChaiApproachHybridBuildings({ fallback }: { fallback: ReactNode }) {
+  const ready = useDeferredCh2Assets();
+  const grpRef = useRef<THREE.Group>(null);
+  const debugCulling = isDebugCullingEnabled();
+  const anchor = useMemo(() => trackPoint(0.145, 0, 0), []);
+
+  useFrame(() => {
+    if (!grpRef.current) return;
+    grpRef.current.visible = debugCulling
+      ? true
+      : camDistSqTo(anchor.x, anchor.y, anchor.z) < 155 * 155;
+  });
+
   return (
-    <ModelErrorBoundary fallback={fallback}>
-      <Suspense fallback={null}>
-        <ChaiApproachHybridContent />
-      </Suspense>
-    </ModelErrorBoundary>
+    <group ref={grpRef}>
+      {ready ? (
+        <ModelErrorBoundary fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <ChaiApproachHybridContent />
+          </Suspense>
+        </ModelErrorBoundary>
+      ) : (
+        fallback
+      )}
+    </group>
   );
 }
 
@@ -535,11 +601,29 @@ export function ChaiCornerHybridPlaza({
   proceduralFallback: ReactNode;
   proceduralStallFallback: ReactNode;
 }) {
+  const ready = useDeferredCh2Assets();
+  const grpRef = useRef<THREE.Group>(null);
+  const debugCulling = isDebugCullingEnabled();
+  const anchor = useMemo(() => trackPoint(0.205, 0, 0), []);
+
+  useFrame(() => {
+    if (!grpRef.current) return;
+    grpRef.current.visible = debugCulling
+      ? true
+      : camDistSqTo(anchor.x, anchor.y, anchor.z) < 155 * 155;
+  });
+
   return (
-    <ModelErrorBoundary fallback={proceduralFallback}>
-      <Suspense fallback={null}>
-        <ChaiCornerHybridPlazaContent proceduralStallFallback={proceduralStallFallback} />
-      </Suspense>
-    </ModelErrorBoundary>
+    <group ref={grpRef}>
+      {ready ? (
+        <ModelErrorBoundary fallback={proceduralFallback}>
+          <Suspense fallback={proceduralFallback}>
+            <ChaiCornerHybridPlazaContent proceduralStallFallback={proceduralStallFallback} />
+          </Suspense>
+        </ModelErrorBoundary>
+      ) : (
+        proceduralFallback
+      )}
+    </group>
   );
 }

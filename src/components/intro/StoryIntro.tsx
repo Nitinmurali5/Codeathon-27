@@ -38,36 +38,130 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-const SQUAD_CARDS = [
-  { name: "Spark", role: "The opener", note: "Lights the idea", color: "#5AA7A7" },
-  { name: "Relay", role: "The anchor", note: "Carries it home", color: "#F5B000" },
-  { name: "Byte", role: "The builder", note: "Builds through the sprint", color: "#C2264F" },
-  { name: "Aura", role: "The designer", note: "Crafts the finish", color: "#F2B8C6" },
+interface SquadCardSpec {
+  name: string;
+  role: string;
+  trait: string;
+  color: string;
+  ink: string;
+  motif: "bolt" | "flower" | "headset" | "star" | "crown";
+}
+
+export const DESI_SQUAD_CARDS: readonly SquadCardSpec[] = [
+  {
+    name: "Arjun",
+    role: "The Ideator",
+    trait: "Curious, energetic & imaginative",
+    color: "#F4B942",
+    ink: "#24201E",
+    motif: "bolt",
+  },
+  {
+    name: "Meera",
+    role: "The Creator",
+    trait: "Creative, expressive & resourceful",
+    color: "#E83E8C",
+    ink: "#FFF1D0",
+    motif: "flower",
+  },
+  {
+    name: "Karthik",
+    role: "The Performer",
+    trait: "Confident, adaptable & focused",
+    color: "#087E83",
+    ink: "#FFF1D0",
+    motif: "headset",
+  },
+  {
+    name: "Rahul",
+    role: "The Strategist",
+    trait: "Playful, analytical & competitive",
+    color: "#D93828",
+    ink: "#FFF1D0",
+    motif: "star",
+  },
+  {
+    name: "Nandini",
+    role: "The Finisher",
+    trait: "Determined, energetic & dependable",
+    color: "#2B5B84",
+    ink: "#FFF1D0",
+    motif: "crown",
+  },
 ];
+
+function SquadCrestIcon({ motif }: { motif: SquadCardSpec["motif"] }) {
+  if (motif === "bolt") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+        <path d="M11.5 1.5 4.5 11h4.8l-.8 7.5L15.5 9h-4.8l.8-7.5Z" />
+      </svg>
+    );
+  }
+  if (motif === "flower") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+        <circle cx="10" cy="4.5" r="2.8" />
+        <circle cx="15.2" cy="8.3" r="2.8" />
+        <circle cx="13.2" cy="14.5" r="2.8" />
+        <circle cx="6.8" cy="14.5" r="2.8" />
+        <circle cx="4.8" cy="8.3" r="2.8" />
+      </svg>
+    );
+  }
+  if (motif === "headset") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M4 12a6 6 0 0 1 12 0v3a2 2 0 0 1-2 2h-1v-5h3M4 12v3a2 2 0 0 0 2 2h1v-5H4" />
+      </svg>
+    );
+  }
+  if (motif === "star") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+        <path d="m10 1.8 2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L2.2 7.6l5.4-.8L10 1.8Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+      <path d="M2.5 15.5h15v2h-15v-2Zm0-2 1.8-7.5 4.2 3.5L10 4l1.5 5.5 4.2-3.5 1.8 7.5h-15Z" />
+    </svg>
+  );
+}
 
 function StoryChapter({
   n,
   label,
   align = "left",
+  badgeBg = "#F4B942",
+  badgeText = "#24201E",
+  maxWidthClass = "max-w-[500px]",
   children,
 }: {
   n: number;
   label: string;
   align?: "left" | "right";
+  badgeBg?: string;
+  badgeText?: string;
+  maxWidthClass?: string;
   children: ReactNode;
 }) {
   return (
     <div
       data-chapter={n}
-      className={`story-chapter pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-20 sm:px-10 sm:pb-16 lg:px-16 ${
+      className={`story-chapter pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-20 sm:px-10 sm:pb-16 lg:px-16 ${
         align === "right" ? "lg:flex lg:justify-end" : ""
       }`}
       style={{ opacity: 0, visibility: "hidden" }}
     >
-      <div className="max-w-[560px]">
-        <div className="label flex items-center gap-3 text-[var(--cream)]/70">
-          <span className="text-[var(--sun)]">{String(n).padStart(2, "0")}</span>
-          <span className="h-px w-10 bg-[var(--cream)]/40" />
+      <div className={maxWidthClass}>
+        <div
+          className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#24201E] px-3 py-1 text-[10px] font-extrabold tracking-widest uppercase shadow-[3px_3px_0_0_#24201E]"
+          style={{ background: badgeBg, color: badgeText }}
+        >
+          <span>{String(n).padStart(2, "0")}</span>
+          <span className="h-2.5 w-px bg-current/35" />
           <span>{label}</span>
         </div>
         {children}
@@ -87,6 +181,8 @@ export default function StoryIntro() {
   const activeRef = useRef(true);
   const [ready, setReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
   const [coarsePointer, setCoarsePointer] = useState(false);
   const [hintState, setHintState] = useState<"waiting" | "show" | "nudge" | "done">("waiting");
   const hintRef = useRef<"waiting" | "show" | "nudge" | "done">("waiting");
@@ -156,7 +252,7 @@ export default function StoryIntro() {
     };
 
     window.addEventListener("scroll", syncScroll, { passive: true });
-    window.addEventListener("resize", syncScroll);
+    window.addEventListener("resize", syncScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     const observer = new IntersectionObserver(
@@ -317,121 +413,194 @@ export default function StoryIntro() {
         >
           {!webglFailed && (
             <WebGLErrorBoundary
+              key={canvasKey}
               onFail={() => {
                 setWebglFailed(true);
                 setReady(true);
               }}
             >
-              <StoryCanvas active={active} onReady={() => setReady(true)} />
+              <StoryCanvas
+                active={active}
+                onReady={() => setReady(true)}
+                onContextLost={(lost) => {
+                  setContextLost(lost);
+                  if (lost) setReady(true);
+                }}
+              />
             </WebGLErrorBoundary>
           )}
         </div>
+
+        {/* Graceful 2D poster & recovery banner when WebGL is unavailable or context is lost */}
+        {(webglFailed || contextLost) && (
+          <div className="pointer-events-none absolute inset-0">
+            <img
+              src="/images/poster.jpg"
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover opacity-25 mix-blend-luminosity"
+            />
+            <div className="pointer-events-auto absolute right-4 top-20 z-30 flex items-center gap-2.5 rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] px-3 py-1.5 text-[11px] font-bold text-[#24201E] shadow-[3px_3px_0_0_#24201E] sm:right-10">
+              <span>{contextLost ? "3D context paused" : "2D story mode active"}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setWebglFailed(false);
+                  setContextLost(false);
+                  setReady(false);
+                  setCanvasKey((k) => k + 1);
+                }}
+                className="rounded-lg border border-[#24201E] bg-[#F4B942] px-2 py-0.5 text-[10px] font-extrabold uppercase hover:bg-[#D93828] hover:text-[#FFF1D0]"
+              >
+                Retry 3D
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Loading pill */}
         <div
           role="status"
           aria-hidden={ready}
-          className={`pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#0b0618]/65 py-1.5 pl-1.5 pr-4 text-[var(--cream)] backdrop-blur-md transition-[opacity,transform] duration-700 sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+          className={`pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-2xl border-2 border-[var(--charcoal)] bg-[var(--paper)] py-2 pl-2 pr-4 text-[var(--charcoal)] shadow-[4px_4px_0_0_var(--charcoal)] transition-[opacity,transform] duration-700 sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
             ready ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
           }`}
         >
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center">
-            <span className="absolute inset-0 rounded-full border-2 border-[var(--cream)]/15" />
-            <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[var(--sun)]" />
+          <span className="relative grid h-8 w-8 shrink-0 place-items-center">
+            <span className="absolute inset-0 rounded-full border-2 border-[var(--charcoal)]/20" />
+            <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[var(--vermilion)]" />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="label text-[9px] text-[var(--cream)]/55">
-              Loading the 3D world
+            <span className="text-[9px] font-extrabold tracking-widest text-[var(--vermilion)] uppercase">
+              Opening the bazaar
             </span>
-            <span className="mt-0.5 text-sm font-semibold">Building the track…</span>
+            <span className="mt-0.5 text-xs font-bold">Loading 3D street…</span>
           </span>
         </div>
 
-        {/* Contrast vignettes */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-[#07030f]/85 via-[#07030f]/30 to-transparent sm:h-[55%]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#07030f]/60 to-transparent" />
+        {/* Contrast edge scrim kept lighter & warm so daytime street stays vivid */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-[#24201E]/75 via-[#24201E]/22 to-transparent sm:h-[44%]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#24201E]/45 to-transparent" />
 
-        {/* 6 Scroll Chapters */}
+        {/* 6 Scroll Chapters — Desi Maximalism Poster Collection */}
         <div
           ref={chaptersRef}
           className="pointer-events-none absolute inset-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
         >
+          {/* Ch 1 — Start: Mustard & Vermilion Festival Entrance Poster */}
           <div
             data-chapter={0}
-            className="story-chapter pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-24 sm:px-10 sm:pb-20 lg:px-16"
+            className="story-chapter pointer-events-none absolute inset-0 flex flex-col justify-end px-4 pb-24 sm:px-10 sm:pb-20 lg:px-16"
             style={{ opacity: 0 }}
           >
-            <h1 className="font-display text-[clamp(48px,8.2vw,140px)] leading-[0.86] tracking-[-0.04em]">
-              CODEATHON
-              <br />
-              <span className="text-[var(--sun)]">&apos;27</span>
-            </h1>
-            <p className="mt-6 max-w-md text-base text-[var(--cream)]/75 sm:text-lg">
-              Meet <span className="font-bold text-[#7fd6d6]">Spark</span>. Every relay
-              starts with one runner and one bold idea. Tap anywhere to jump.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={EVENT_META.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
-              >
-                {EVENT_META.registerLabel} ↗
-              </a>
-              <button
-                type="button"
-                onClick={() => jumpToChapter(1)}
-                className="btn-ghost text-[var(--cream)]"
-              >
-                Start the run →
-              </button>
+            <div className="w-full max-w-[480px] rounded-[8px] border-2 border-[#F4B942]/80 bg-[#24201E]/94 p-5 text-[#FFF1D0] sm:p-6 [container-type:inline-size]">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#24201E] bg-[#F4B942] px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#24201E] uppercase">
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#D93828]" />
+                  {EVENT_META.date} · {EVENT_META.finaleDate}
+                </span>
+                <span className="rounded-[4px] border border-[#FFF1D0]/30 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#FFF1D0]/85 uppercase">
+                  {EVENT_META.hours}-Hour Sprint
+                </span>
+              </div>
+
+              <h1 className="mt-3 font-display text-[clamp(34px,16cqw,82px)] leading-[0.84] tracking-[0.01em] text-[#FFF1D0]">
+                CODEATHON
+                <br />
+                <span className="text-[#F4B942]">&apos;27</span>
+              </h1>
+
+              <p className="mt-3 text-sm font-medium leading-relaxed text-[#FFF1D0]/90 sm:text-base">
+                Meet <span className="font-extrabold text-[#F4B942]">Arjun</span>.
+                Every relay begins with one bold idea and a street full of builders.
+                Tap anywhere to jump.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={EVENT_META.registerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-chunky bg-[#F4B942] text-[#24201E] hover:bg-[#D93828] hover:text-[#FFF1D0]"
+                >
+                  {EVENT_META.registerLabel} ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => jumpToChapter(1)}
+                  className="btn-ghost border-[#FFF1D0] text-[#FFF1D0] hover:bg-[#FFF1D0] hover:text-[#24201E]"
+                >
+                  Start the run →
+                </button>
+              </div>
             </div>
           </div>
 
-          <StoryChapter n={1} label="Round 01 · Online · Jan 2 – Jan 6">
-            <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
-              Ideas rise from <span className="text-[var(--sun)]">every campus</span>.
-            </h2>
-            <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
-              Submit your PDF pitch deck (repo optional) in teams of up to 5. Every
-              idea pushes the sprint forward.
-            </p>
+          {/* Ch 2 — Ideate: Warm Cream & Rani Pink Chai Stall Menu-Board */}
+          <StoryChapter
+            n={1}
+            label="Round 01 · Online · Jan 2 – Jan 6"
+            badgeBg="#E83E8C"
+            badgeText="#FFF1D0"
+            maxWidthClass="max-w-[470px]"
+          >
+            <div className="mt-3 overflow-hidden rounded-[20px] border-[2.5px] border-[#24201E] bg-[#FFF8E7] text-[#24201E] shadow-[6px_6px_0_0_#24201E]">
+              <div className="flex items-center justify-between border-b-2 border-[#24201E] bg-[#E83E8C] px-4 py-1.5 text-[10px] font-extrabold tracking-widest text-[#FFF1D0] uppercase">
+                <span>Chai Corner Menu · Meera Joins</span>
+                <span>Teams of {EVENT_META.teamSize}</span>
+              </div>
+              <div className="p-4 sm:p-5">
+                <h2 className="font-display text-[clamp(32px,4.5vw,56px)] leading-[0.88] text-[#24201E]">
+                  Ideas rise from{" "}
+                  <span className="text-[#D93828]">every campus</span>.
+                </h2>
+                <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#554C47] sm:text-[15px]">
+                  Submit your PDF pitch deck (repo optional) in teams of up to 5.
+                  Every idea pushes the sprint forward.
+                </p>
+              </div>
+            </div>
           </StoryChapter>
 
-          <StoryChapter n={2} label="Four domains · CODEATHON'27">
-            <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
-              Pick your lane.
-            </h2>
-            <div className="mt-6 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#C2264F]" />
-                  <span className="font-display text-sm leading-tight">
+          {/* Ch 3 — Tracks: Peacock Teal & Mustard Marketplace Signage */}
+          <StoryChapter
+            n={2}
+            label="Four domains · CODEATHON'27"
+            badgeBg="#087E83"
+            badgeText="#FFF1D0"
+            maxWidthClass="max-w-[560px]"
+          >
+            <div className="mt-3 rounded-[20px] border-[2.5px] border-[#24201E] bg-[#087E83]/95 p-4 text-[#FFF1D0] shadow-[6px_6px_0_0_#24201E] sm:p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-[clamp(32px,4.4vw,54px)] leading-[0.88]">
+                  Pick your <span className="text-[#F4B942]">lane.</span>
+                </h2>
+                <span className="text-[10px] font-extrabold tracking-widest text-[#F4B942] uppercase">
+                  Marketplace · Karthik Joins
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex items-center gap-2 rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] px-3 py-2 text-[#24201E]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#D93828]" />
+                  <span className="text-xs font-extrabold leading-tight">
                     AI &amp; Intelligent Automation
                   </span>
                 </div>
-              </div>
-              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4d7cff]" />
-                  <span className="font-display text-sm leading-tight">
+                <div className="flex items-center gap-2 rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] px-3 py-2 text-[#24201E]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2B5B84]" />
+                  <span className="text-xs font-extrabold leading-tight">
                     Blockchain, Cybersecurity &amp; FinTech
                   </span>
                 </div>
-              </div>
-              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5AA7A7]" />
-                  <span className="font-display text-sm leading-tight">
+                <div className="flex items-center gap-2 rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] px-3 py-2 text-[#24201E]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#087E83]" />
+                  <span className="text-xs font-extrabold leading-tight">
                     Smart Solutions &amp; Sustainable Tech
                   </span>
                 </div>
-              </div>
-              <div className="story-glass rounded-2xl border border-[var(--cream)]/15 p-3.5 sm:p-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F5B000]" />
-                  <span className="font-display text-sm leading-tight">
+                <div className="flex items-center gap-2 rounded-xl border-2 border-[#24201E] bg-[#F4B942] px-3 py-2 text-[#24201E]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#24201E]" />
+                  <span className="text-xs font-extrabold leading-tight">
                     Open Innovation
                   </span>
                 </div>
@@ -439,84 +608,120 @@ export default function StoryIntro() {
             </div>
           </StoryChapter>
 
-          <StoryChapter n={3} label="Finale Lineup · Jan 19" align="right">
-            <h2 className="mt-5 font-display text-[clamp(28px,5vw,76px)] leading-[0.95] tracking-[-0.03em]">
-              Shortlisted teams keep their{" "}
-              <span className="text-[var(--sun)]">spark</span>.
-            </h2>
-            <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
-              Evaluated Round 01 squads advance to the live finale. Nobody builds this alone:
-              squads of up to 5.
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {SQUAD_CARDS.map((card) => (
-                <div
-                  key={card.name}
-                  className="story-glass rounded-xl border border-[var(--cream)]/15 p-2 sm:p-2.5"
+          {/* Ch 4 — Handoff: Vermilion & Cream Festival Poster + 5 Streetwear Squad Cards */}
+          <StoryChapter
+            n={3}
+            label="Finale Lineup · Jan 19"
+            align="right"
+            badgeBg="#D93828"
+            badgeText="#FFF1D0"
+            maxWidthClass="max-w-[590px]"
+          >
+            <div className="mt-3 rounded-[20px] border-[2.5px] border-[#24201E] bg-[#FFF1D0]/95 p-4 text-[#24201E] shadow-[6px_6px_0_0_#24201E] sm:p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-[clamp(30px,4.2vw,52px)] leading-[0.88]">
+                  Shortlisted teams keep their{" "}
+                  <span className="text-[#D93828]">spark.</span>
+                </h2>
+              </div>
+              <p className="mt-2 text-xs font-semibold leading-relaxed text-[#554C47] sm:text-sm">
+                Evaluated Round 01 squads advance to the live finale. Nobody builds
+                this alone: squads of up to 5.
+              </p>
+
+              {/* Collectible Streetwear Character Cards (5 accepted characters) */}
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {DESI_SQUAD_CARDS.map((card) => (
+                  <div
+                    key={card.name}
+                    className="flex flex-col justify-between overflow-hidden rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] shadow-[2.5px_2.5px_0_0_#24201E]"
+                  >
+                    <div
+                      className="flex items-center justify-between border-b-2 border-[#24201E] px-2 py-1"
+                      style={{ background: card.color, color: card.ink }}
+                    >
+                      <span className="font-display text-sm leading-none">
+                        {card.name}
+                      </span>
+                      <SquadCrestIcon motif={card.motif} />
+                    </div>
+                    <div className="p-2">
+                      <div className="text-[9px] font-extrabold tracking-wider text-[#D93828] uppercase">
+                        {card.role}
+                      </div>
+                      <div className="mt-0.5 text-[10px] font-medium leading-tight text-[#554C47]">
+                        {card.trait}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </StoryChapter>
+
+          {/* Ch 5 — Sprint: Charcoal & Mustard Retro Cinema Marquee */}
+          <StoryChapter
+            n={4}
+            label="Round 02 · On Site · Jan 28"
+            badgeBg="#24201E"
+            badgeText="#F4B942"
+            maxWidthClass="max-w-[490px]"
+          >
+            <div className="mt-3 rounded-[20px] border-[3px] border-[#F4B942] bg-[#24201E]/95 p-4 text-[#FFF1D0] shadow-[6px_6px_0_0_#E83E8C] sm:p-5">
+              <div className="flex items-end gap-3 border-b-2 border-dashed border-[#F4B942]/45 pb-3">
+                <span
+                  ref={timerRef}
+                  className="font-display text-[clamp(56px,9vw,112px)] leading-[0.76] text-[#F4B942]"
                 >
-                  <span
-                    className="block h-1.5 w-6 rounded-full"
-                    style={{ background: card.color }}
-                  />
-                  <div className="mt-2 font-display text-sm">{card.name}</div>
-                  <div className="text-[10px] tracking-wider text-[var(--cream)]/55 uppercase">
-                    {card.role}
-                  </div>
-                  <div className="mt-1 hidden text-[11px] text-[var(--cream)]/45 sm:block">
-                    {card.note}
-                  </div>
-                </div>
-              ))}
+                  00
+                </span>
+                <span className="pb-1 text-xs font-extrabold tracking-widest text-[#E83E8C] uppercase">
+                  / {EVENT_META.hours} hours · Cinema Square
+                </span>
+              </div>
+              <h2 className="mt-3 font-display text-[clamp(28px,3.6vw,44px)] leading-[0.9] text-[#FFF1D0]">
+                The final sprint at {EVENT_META.venue}.
+              </h2>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-[#FFF1D0]/85 sm:text-sm">
+                Build fresh with zero pre-existing code and demo a working
+                prototype across the {EVENT_META.hours}-hour sprint.
+              </p>
             </div>
           </StoryChapter>
 
-          <StoryChapter n={4} label="Round 02 · On Site · Jan 28">
-            <div className="mt-4 flex items-end gap-4">
-              <span
-                ref={timerRef}
-                className="font-display text-[clamp(64px,13vw,200px)] leading-[0.8] tracking-[-0.05em] text-[var(--sun)]"
-              >
-                00
-              </span>
-              <span className="label mb-3 text-[var(--cream)]/70">
-                / 8
-                <br />
-                hours
-              </span>
-            </div>
-            <h2 className="mt-4 font-display text-[clamp(28px,3.6vw,54px)] leading-[0.95] tracking-[-0.03em]">
-              The final sprint at Sri Eshwar College Of Engineering.
-            </h2>
-            <p className="mt-4 max-w-md text-sm text-[var(--cream)]/75 sm:mt-5 sm:text-base">
-              Build fresh with zero pre-existing code and demo a working prototype across the 8-hour sprint.
-            </p>
-          </StoryChapter>
-
-          <StoryChapter n={5} label="Finish line · #CODEATHON27">
-            <h2 className="mt-5 font-display text-[clamp(44px,7vw,120px)] leading-[0.88] tracking-[-0.04em]">
-              Your turn to
-              <br />
-              <span className="text-[var(--sun)]">build &amp; launch.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-[var(--cream)]/85">
-              Round 01 runs Jan 2 – Jan 6, followed by the Jan 28 sprint at Sri Eshwar
-              College Of Engineering.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={EVENT_META.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
-              >
-                {EVENT_META.registerLabel} ↗
-              </a>
-              <TransitionLink
-                href="/event"
-                className="btn-ghost text-[var(--cream)]"
-              >
-                Read the rules →
-              </TransitionLink>
+          {/* Ch 6 — Finish: Mustard, Vermilion & Peacock Teal Grand Finale Poster */}
+          <StoryChapter
+            n={5}
+            label="Finish line · #CODEATHON27"
+            badgeBg="#F4B942"
+            badgeText="#24201E"
+            maxWidthClass="max-w-[475px]"
+          >
+            <div className="mt-3 rounded-[22px] border-[2.5px] border-[#24201E] bg-[#FFF8E7]/95 p-5 text-[#24201E] shadow-[6px_6px_0_0_#087E83]">
+              <h2 className="font-display text-[clamp(42px,6vw,78px)] leading-[0.84]">
+                Your turn to{" "}
+                <span className="text-[#D93828]">build &amp; launch.</span>
+              </h2>
+              <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#554C47]">
+                Round 01 runs {EVENT_META.date}, followed by the{" "}
+                {EVENT_META.finaleDate} sprint at {EVENT_META.venue}.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={EVENT_META.registerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-chunky bg-[#F4B942] text-[#24201E]"
+                >
+                  {EVENT_META.registerLabel} ↗
+                </a>
+                <TransitionLink
+                  href="/event"
+                  className="btn-ghost border-[#24201E] bg-[#087E83] text-[#FFF1D0] hover:bg-[#24201E]"
+                >
+                  Read the rules →
+                </TransitionLink>
+              </div>
             </div>
           </StoryChapter>
         </div>
@@ -526,11 +731,11 @@ export default function StoryIntro() {
           ref={dotsRef}
           className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col items-center sm:flex lg:right-8"
         >
-          <div className="relative flex flex-col items-center gap-7 py-1">
-            <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[var(--cream)]/15" />
+          <div className="relative flex flex-col items-center gap-6 rounded-full border-2 border-[#24201E] bg-[#24201E]/85 px-2 py-3 shadow-[3px_3px_0_0_rgba(0,0,0,0.4)]">
+            <span className="absolute inset-y-3 left-1/2 w-0.5 -translate-x-1/2 bg-[#FFF1D0]/20" />
             <span
               data-fill
-              className="absolute inset-y-0 left-1/2 w-px origin-top -translate-x-1/2 bg-[var(--sun)]"
+              className="absolute inset-y-3 left-1/2 w-0.5 origin-top -translate-x-1/2 bg-[#F4B942]"
               style={{ transform: "scaleY(0)" }}
             />
             {CHAPTERS.map((ch, idx) => (
@@ -540,9 +745,9 @@ export default function StoryIntro() {
                 data-dot
                 onClick={() => jumpToChapter(idx)}
                 aria-label={`Go to chapter: ${ch.name}`}
-                className="group relative z-10 grid h-3 w-3 place-items-center rounded-full border border-[var(--cream)]/50 bg-[#0b0618] transition-colors data-[on]:border-[var(--sun)] data-[on]:bg-[var(--sun)]"
+                className="group relative z-10 grid h-3.5 w-3.5 place-items-center rounded-full border-2 border-[#FFF1D0] bg-[#24201E] transition-colors data-[on]:border-[#24201E] data-[on]:bg-[#F4B942]"
               >
-                <span className="label pointer-events-none absolute right-6 whitespace-nowrap text-[10px] text-[var(--cream)]/0 transition-colors group-hover:text-[var(--cream)]/80 group-focus-visible:text-[var(--cream)]/80">
+                <span className="pointer-events-none absolute right-7 whitespace-nowrap rounded-lg border-2 border-[#24201E] bg-[#F4B942] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#24201E] uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                   {ch.name}
                 </span>
               </button>
@@ -556,21 +761,21 @@ export default function StoryIntro() {
           onClick={() => jumpToChapter(1)}
           tabIndex={hintState === "show" || hintState === "nudge" ? 0 : -1}
           aria-hidden={hintState !== "show" && hintState !== "nudge"}
-          className={`absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-full border border-[var(--cream)]/20 bg-[#0b0618]/65 py-1.5 pl-1.5 pr-4 text-left text-[var(--cream)] shadow-[0_10px_40px_-12px_rgba(245,176,0,0.45)] backdrop-blur-md transition-[opacity,transform] duration-700 sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
+          className={`absolute bottom-5 left-4 z-20 flex items-center gap-3 rounded-2xl border-2 border-[#24201E] bg-[#FFF8E7] py-1.5 pl-1.5 pr-4 text-left text-[#24201E] shadow-[4px_4px_0_0_#24201E] transition-[opacity,transform] duration-700 sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 ${
             hintState === "show" || hintState === "nudge"
               ? "translate-y-0 opacity-100"
               : "pointer-events-none translate-y-3 opacity-0"
           } ${hintState === "nudge" ? "is-nudge" : ""}`}
         >
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--sun)] text-[var(--ink)]">
-            <span className="hint-ring absolute inset-0 rounded-full border border-[var(--sun)]" />
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-[#24201E] bg-[#F4B942] text-[#24201E]">
+            <span className="hint-ring absolute inset-0 rounded-xl border-2 border-[#D93828]" />
             {coarsePointer ? (
               <svg
                 viewBox="0 0 16 16"
                 className="h-4 w-4"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -579,7 +784,7 @@ export default function StoryIntro() {
               </svg>
             ) : (
               <span
-                className="relative block h-[18px] w-[12px] rounded-full border-[1.5px] border-current"
+                className="relative block h-[18px] w-[12px] rounded-full border-[1.8px] border-current"
                 aria-hidden="true"
               >
                 <span className="hint-wheel absolute left-1/2 top-[3px] h-[4px] w-[2px] -translate-x-1/2 rounded-full bg-current" />
@@ -587,10 +792,10 @@ export default function StoryIntro() {
             )}
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="label text-[9px] text-[var(--cream)]/55">
+            <span className="text-[9px] font-extrabold tracking-widest text-[#D93828] uppercase">
               The story starts here
             </span>
-            <span className="mt-0.5 text-sm font-semibold">
+            <span className="mt-0.5 text-xs font-extrabold">
               {coarsePointer ? "Swipe up to run" : "Scroll to run"}
             </span>
           </span>
@@ -600,29 +805,29 @@ export default function StoryIntro() {
         <div
           ref={mobileHudRef}
           aria-hidden="true"
-          className={`pointer-events-none absolute bottom-6 left-5 flex items-center gap-3 transition-opacity duration-700 sm:hidden ${
+          className={`pointer-events-none absolute bottom-5 left-4 flex items-center gap-2.5 rounded-full border-2 border-[#24201E] bg-[#24201E]/90 px-3 py-1.5 transition-opacity duration-700 sm:hidden ${
             hintState === "done" ? "opacity-100" : "opacity-0"
           }`}
         >
-          <span className="label text-[10px] text-[var(--cream)]/80">
-            <span data-num className="text-[var(--sun)]">
+          <span className="text-[10px] font-extrabold tracking-wider text-[#FFF1D0] uppercase">
+            <span data-num className="text-[#F4B942]">
               01
             </span>
-            <span className="text-[var(--cream)]/35"> / 06 · </span>
+            <span className="text-[#FFF1D0]/45"> / 06 · </span>
             <span data-name>Start</span>
           </span>
-          <span className="relative h-px w-14 overflow-hidden bg-[var(--cream)]/20">
+          <span className="relative h-1 w-12 overflow-hidden rounded-full bg-[#FFF1D0]/20">
             <span
               data-fill
-              className="absolute inset-0 origin-left bg-[var(--sun)]"
+              className="absolute inset-0 origin-left bg-[#F4B942]"
               style={{ transform: "scaleX(0)" }}
             />
           </span>
         </div>
 
-        {/* Sound toggle & 3D asset attribution (CC-BY-4.0) */}
+        {/* Sound toggle & 3D asset attribution (CC-BY) */}
         <div
-          className={`absolute bottom-6 right-5 flex items-center gap-3 transition-opacity duration-500 sm:right-10 sm:opacity-100 lg:right-16 ${
+          className={`absolute bottom-5 right-4 flex items-center gap-2 transition-opacity duration-500 sm:bottom-6 sm:right-10 sm:opacity-100 lg:right-16 ${
             hintState === "show" || hintState === "nudge"
               ? "pointer-events-none opacity-0 sm:pointer-events-auto"
               : "opacity-100"
@@ -632,7 +837,7 @@ export default function StoryIntro() {
             href="https://poly.pizza/u/J-Toastie"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-full border border-[var(--cream)]/15 bg-[#0b0618]/45 px-2.5 py-1 text-[10px] text-[var(--cream)]/60 backdrop-blur transition-colors hover:text-[var(--cream)] sm:inline-block"
+            className="hidden rounded-xl border-2 border-[#24201E] bg-[#24201E]/85 px-2.5 py-1.5 text-[10px] font-bold text-[#FFF1D0]/85 transition-colors hover:text-[#F4B942] sm:inline-block"
             title="Chibi Low-Poly Characters by J-Toastie on Poly Pizza (CC BY, customized)"
           >
             Characters: J-Toastie (CC BY)
@@ -641,7 +846,7 @@ export default function StoryIntro() {
             href="https://sketchfab.com/3d-models/low-poly-city-street-buildings-asset-pack-d0d44b51423843cba89863812d90f7cd"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-full border border-[var(--cream)]/15 bg-[#0b0618]/45 px-2.5 py-1 text-[10px] text-[var(--cream)]/60 backdrop-blur transition-colors hover:text-[var(--cream)] sm:inline-block"
+            className="hidden rounded-xl border-2 border-[#24201E] bg-[#24201E]/85 px-2.5 py-1.5 text-[10px] font-bold text-[#FFF1D0]/85 transition-colors hover:text-[#F4B942] sm:inline-block"
             title="Low-Poly City Street Buildings Asset Pack by treasureimpact (CC BY 4.0)"
           >
             Buildings: treasureimpact (CC BY 4.0)
@@ -650,7 +855,7 @@ export default function StoryIntro() {
             type="button"
             onClick={toggleSound}
             aria-pressed={soundOn}
-            className="label flex items-center gap-2 rounded-full border border-[var(--cream)]/25 bg-[var(--cream)]/5 px-3.5 py-2 text-[var(--cream)]/80 backdrop-blur transition-colors hover:bg-[var(--cream)]/15"
+            className="flex min-h-[38px] items-center gap-2 rounded-xl border-2 border-[#24201E] bg-[#FFF8E7] px-3.5 py-1.5 text-[11px] font-extrabold tracking-wider text-[#24201E] uppercase shadow-[3px_3px_0_0_#24201E] transition-transform hover:-translate-y-0.5 hover:bg-[#F4B942]"
           >
             <span className="flex h-3 items-end gap-[2px]">
               {[0, 1, 2, 3].map((bar) => (

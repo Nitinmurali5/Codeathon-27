@@ -35,72 +35,113 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40">
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-10 lg:px-16">
-        <TransitionLink
-          href="/"
-          aria-label={`${EVENT_META.name} home`}
-          className="flex items-center transition-transform hover:scale-[1.03]"
-        >
-          <img
-            src="/images/logo.png"
-            alt={EVENT_META.name}
-            className="h-10 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] sm:h-12"
-          />
-        </TransitionLink>
-
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-5 rounded-full border border-white/15 bg-[#0b0618]/85 px-5 py-2 text-[var(--cream)] shadow-md backdrop-blur-md lg:flex"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <TransitionLink
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`font-mono text-[11px] font-semibold tracking-wider uppercase transition-colors ${
-                  active
-                    ? "text-[var(--sun)]"
-                    : "text-[var(--cream)]/75 hover:text-[var(--sun)]"
-                }`}
-              >
-                <span className="mr-1 text-[var(--sun)]/80">{item.num}</span>
-                {item.label}
-              </TransitionLink>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <a
-            href={EVENT_META.registerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-[var(--sun)]/60 bg-[#0b0618]/85 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-[var(--sun)] uppercase shadow-md backdrop-blur-md transition-colors hover:bg-[var(--sun)] hover:text-[var(--ink)] sm:px-4 sm:py-2 sm:text-[11px]"
+      {/* Unified Desi Signage Header Band */}
+      <div className="border-b-2 border-[var(--mustard)] bg-[#24201E]/95 text-[var(--cream)]">
+        <div className="mx-auto flex h-[64px] max-w-[1500px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-10 lg:px-16">
+          {/* Prominent Event Logo */}
+          <TransitionLink
+            href="/"
+            aria-label={`${EVENT_META.name} home`}
+            className="flex shrink-0 items-center gap-2.5 rounded-[5px] border border-[var(--mustard)]/70 bg-[var(--paper)] px-2.5 py-1 transition-colors hover:border-[var(--mustard)] hover:bg-[var(--cream)]"
           >
-            {EVENT_META.registerLabel} ↗
-          </a>
+            <img
+              src="/images/logo.png"
+              alt={EVENT_META.name}
+              className="h-9 w-auto object-contain sm:h-10"
+            />
+          </TransitionLink>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-[#0b0618]/85 text-[var(--cream)] shadow-md backdrop-blur-md lg:hidden"
+          {/* Desktop Signage Rail */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-1 lg:flex xl:gap-3"
           >
-            <span className="font-mono text-xs">{menuOpen ? "✕" : "≡"}</span>
-          </button>
+            {NAV_ITEMS.map((item, idx) => {
+              const active = isActive(item.href);
+              return (
+                <div key={item.href} className="flex items-center gap-1 xl:gap-3">
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="text-[9px] text-[var(--mustard)]/45 select-none"
+                    >
+                      ◆
+                    </span>
+                  )}
+                  <TransitionLink
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`group relative flex items-center gap-2 rounded-[4px] px-3 py-1.5 text-[13px] font-bold tracking-[0.09em] uppercase transition-colors ${
+                      active
+                        ? "bg-[var(--mustard)] text-[var(--charcoal)]"
+                        : "text-[var(--cream)]/90 hover:bg-white/8 hover:text-[var(--mustard)]"
+                    }`}
+                  >
+                    <span
+                      className={`text-[11px] font-extrabold ${
+                        active
+                          ? "text-[var(--vermilion)]"
+                          : "text-[var(--mustard)]/85 group-hover:text-[var(--mustard)]"
+                      }`}
+                    >
+                      {item.num}
+                    </span>
+                    <span>{item.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-[2px] left-2 right-2 h-[2px] bg-[var(--vermilion)]"
+                      />
+                    )}
+                  </TransitionLink>
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Strong Registration Ticket CTA + Mobile Trigger */}
+          <div className="flex items-center gap-2.5">
+            <a
+              href={EVENT_META.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-[5px] border-2 border-[var(--mustard)] bg-[var(--vermilion)] px-4 py-1.5 text-[12px] font-extrabold tracking-[0.1em] text-[var(--cream)] uppercase transition-colors hover:bg-[var(--mustard)] hover:text-[var(--charcoal)] sm:px-5 sm:text-[13px]"
+            >
+              <span aria-hidden="true" className="text-[9px] leading-none">
+                ◆
+              </span>
+              <span>{EVENT_META.registerLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              className="grid h-[42px] w-[42px] place-items-center rounded-[5px] border-2 border-[var(--mustard)] bg-transparent text-[var(--mustard)] transition-colors hover:bg-[var(--mustard)] hover:text-[var(--charcoal)] lg:hidden"
+            >
+              <span className="text-base font-black">{menuOpen ? "✕" : "≡"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Sleek Tricolour Street Signage Pinstripe */}
+        <div aria-hidden="true" className="grid h-[3px] w-full grid-cols-3">
+          <span className="bg-[var(--vermilion)]" />
+          <span className="bg-[var(--mustard)]" />
+          <span className="bg-[var(--teal)]" />
         </div>
       </div>
 
+      {/* Mobile Navigation Drawer */}
       {menuOpen && (
         <div
           id="mobile-nav"
-          className="mx-5 rounded-2xl border border-white/15 bg-[#0b0618]/95 p-5 text-[var(--cream)] backdrop-blur-xl lg:hidden"
+          className="border-b-2 border-[var(--mustard)] bg-[var(--charcoal)] px-4 pb-5 pt-3 text-[var(--cream)] lg:hidden"
         >
-          <div className="flex flex-col gap-3">
+          <div className="mx-auto flex max-w-[1500px] flex-col divide-y divide-white/10">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
@@ -108,12 +149,25 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-between border-b border-white/10 pb-2 font-mono text-xs uppercase ${
-                    active ? "text-[var(--sun)]" : ""
+                  className={`flex min-h-[46px] items-center justify-between px-3 py-2.5 text-sm font-bold tracking-[0.09em] uppercase transition-colors ${
+                    active
+                      ? "bg-[var(--mustard)] text-[var(--charcoal)]"
+                      : "text-[var(--cream)] hover:bg-white/5 hover:text-[var(--mustard)]"
                   }`}
                 >
-                  <span>{item.label}</span>
-                  <span className="text-[var(--sun)]">{item.num}</span>
+                  <span className="flex items-center gap-3">
+                    <span
+                      className={`text-xs font-extrabold ${
+                        active ? "text-[var(--vermilion)]" : "text-[var(--mustard)]"
+                      }`}
+                    >
+                      {item.num}
+                    </span>
+                    <span>{item.label}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-xs">
+                    {active ? "◆" : "→"}
+                  </span>
                 </TransitionLink>
               );
             })}

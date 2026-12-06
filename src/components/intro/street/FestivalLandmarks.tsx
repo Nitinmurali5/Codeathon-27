@@ -44,6 +44,7 @@ import {
   ChaiCornerHybridPlaza,
   ENABLE_CHAI_CORNER_HYBRID,
 } from "./HybridChaiCornerAssets";
+import { camDistSqTo, envAnim, recordEnvMetric, spatialFalloff } from "./streetEnvironmentAnim";
 
 function LandmarkStartEntrance() {
   const u = LANDMARKS.start + 0.012;
@@ -392,12 +393,26 @@ function LandmarkFestivalCourtyard() {
   const u = LANDMARKS.pass - 0.015;
   const center = useMemo(() => trackPoint(u, 0, 0.02), [u]);
   const yaw = useMemo(() => trackYaw(u), [u]);
+  const flameRefs = useRef<(THREE.Mesh | null)[]>([]);
 
   const diyaMat = getToonMaterial(STREET_PALETTE.mustard, { rim: false });
   const flameMat = getGlowMaterial(STREET_PALETTE.marigold, 1.45);
 
   const cornerAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
   const r = 12.2;
+
+  useFrame(() => {
+    if (envAnim.tierBlend <= 0.005) return;
+    const falloff = spatialFalloff(camDistSqTo(center.x, center.y, center.z), 26, 62);
+    if (falloff <= 0) return;
+    const t = envAnim.time;
+    flameRefs.current.forEach((m, i) => {
+      if (!m) return;
+      const pulse = 0.88 + 0.2 * Math.sin(t * 4.2 + i * 1.4);
+      m.scale.set(0.95, pulse, 0.95);
+    });
+    recordEnvMetric("courtyard-diyas", 4, 0, 0);
+  });
 
   return (
     <group position={[center.x, center.y, center.z]} rotation-y={yaw}>
@@ -422,7 +437,13 @@ function LandmarkFestivalCourtyard() {
               <mesh position-y={0.45} material={diyaMat}>
                 <cylinderGeometry args={[0.24, 0.34, 0.9, 8]} />
               </mesh>
-              <mesh position-y={1.02} material={flameMat}>
+              <mesh
+                ref={(el) => {
+                  flameRefs.current[i] = el;
+                }}
+                position-y={1.02}
+                material={flameMat}
+              >
                 <octahedronGeometry args={[0.16, 0]} />
               </mesh>
             </group>
@@ -557,18 +578,18 @@ function FestivalConfettiBurst() {
       STREET_PALETTE.raniPink,
       STREET_PALETTE.teal,
       STREET_PALETTE.cream,
-      STREET_PALETTE.marigold,
+      "#C76D45",
     ].map((c) => new THREE.Color(c));
 
     return Array.from({ length: 340 }, () => ({
-      v: new THREE.Vector3((rand() - 0.5) * 18, 8 + 13 * rand(), (rand() - 0.5) * 18),
-      spin: new THREE.Vector3(7 * rand(), 7 * rand(), 7 * rand()),
+      v: new THREE.Vector3((rand() - 0.5) * 19, 8.5 + 12.5 * rand(), (rand() - 0.5) * 17),
+      spin: new THREE.Vector3(6 * rand(), 6 * rand(), 6 * rand()),
       c: colors[Math.floor(rand() * colors.length)],
       d: rand(),
     }));
   }, []);
 
-  const origin = useMemo(() => trackPoint(LANDMARKS.finish, 0, 5.5), []);
+  const origin = useMemo(() => trackPoint(LANDMARKS.finish, 0, 6.2), []);
   const mat = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const colored = useRef(false);
@@ -591,7 +612,6 @@ function FestivalConfettiBurst() {
     });
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-    // Fixed generous bounds around the finish plaza so burst is culled when far away and never culled at finale
     inst.boundingSphere = new THREE.Sphere(new THREE.Vector3(origin.x, origin.y - 6, origin.z), 65);
     inst.boundingBox = new THREE.Box3().setFromCenterAndSize(
       new THREE.Vector3(origin.x, origin.y - 6, origin.z),
@@ -600,31 +620,44 @@ function FestivalConfettiBurst() {
     colored.current = true;
   }, [particles, origin, dummy]);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const inst = ref.current;
     if (!inst) return;
-    const u = 9 * rangeProgress(storyState.p, finish.from + 0.07, finish.to);
-    if (u === 0 && hidden.current) return;
-    hidden.current = u === 0;
-    const t = clock.elapsedTime;
+    const u = 9 * rangeProgress(storyState.p, finish.from + 0.065, finish.to);
+    if (u === 0) {
+      if (!hidden.current) {
+        inst.visible = false;
+        hidden.current = true;
+      }
+      return;
+    }
+    inst.visible = true;
+    hidden.current = false;
 
-    particles.forEach((pt, idx) => {
+    const activeCount = envAnim.tier === "low" ? 130 : envAnim.tier === "medium" ? 230 : 340;
+    inst.count = activeCount;
+    const t = envAnim.time;
+    const windDrift = 0.28 * envAnim.windStrength;
+
+    for (let idx = 0; idx < activeCount; idx++) {
+      const pt = particles[idx];
       const r = Math.max(u - 0.5 * pt.d, 0);
       const decay = 1 - Math.exp(-1.4 * r);
       dummy.position.set(
-        origin.x + (pt.v.x / 1.4) * decay,
-        origin.y + (pt.v.y / 1.4) * decay - 0.8 * r * r + 0.1 * Math.sin(3 * t + idx) * r,
-        origin.z + (pt.v.z / 1.4) * decay
+        origin.x + (pt.v.x / 1.4) * decay + windDrift * r * envAnim.windDirX,
+        origin.y + (pt.v.y / 1.4) * decay - 0.78 * r * r + 0.1 * Math.sin(3 * t + idx) * r,
+        origin.z + (pt.v.z / 1.4) * decay + windDrift * r * envAnim.windDirZ
       );
       dummy.rotation.set(pt.spin.x * t, pt.spin.y * t, pt.spin.z * t);
       dummy.scale.setScalar(r > 0 && r < 8.5 ? 1 : 0.0001);
       dummy.updateMatrix();
       inst.setMatrixAt(idx, dummy.matrix);
       if (!colored.current) inst.setColorAt(idx, pt.c);
-    });
+    }
     colored.current = true;
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    recordEnvMetric("finale-confetti", 0, activeCount, 1);
   });
 
   return (

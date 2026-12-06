@@ -9,6 +9,14 @@ import {
   prefersReducedMotion,
 } from "@/components/MotionPrimitives";
 import { ABOUT_COPY, EVENT_META } from "@/lib/eventData";
+import { DESI_SQUAD_CARDS } from "@/components/intro/StoryIntro";
+import {
+  SignboardPanel,
+  StickerBadge,
+  StreetMetaChip,
+  SunburstBadge,
+  TruckArtBorder,
+} from "@/components/desi/DesiMotifs";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -175,56 +183,127 @@ function ScrubWords({ text }: { text: string }) {
 
 export default function AboutSection() {
   return (
-    <section id="about" className="relative overflow-hidden">
-      <CurvedMarquee text={`${EVENT_META.hashtag} ✦ Code bold, launch fast ✦ `} />
+    <section id="about" className="relative overflow-hidden bg-[var(--cream)]">
+      <TruckArtBorder />
+      <CurvedMarquee text={`${EVENT_META.hashtag} ✦ Code bold, launch fast ✦ `} color="var(--vermilion)" />
 
-      <div className="mx-auto max-w-[1500px] px-5 pb-24 sm:px-10 sm:pb-32 lg:px-16">
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+      <div className="mx-auto max-w-[1500px] px-5 pb-14 sm:px-10 sm:pb-18 lg:px-16">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <RevealBlock variant="pop">
-              <span className="label inline-flex items-center gap-2 rounded-full bg-[var(--sun)] px-3.5 py-1.5 text-[var(--ink)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />
+              <StickerBadge bg="var(--mustard)">
                 What is CODEATHON&apos;27?
-              </span>
+              </StickerBadge>
             </RevealBlock>
-            <div className="mt-7">
+            <div className="mt-5">
               <ScrubWords text={ABOUT_COPY.headline} />
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <StreetMetaChip label="Round 01" value={EVENT_META.date} accent="var(--vermilion)" />
+              <StreetMetaChip label="Sprint Finale" value={EVENT_META.finaleDate} accent="var(--teal)" />
+              <StreetMetaChip label="Squad Limit" value={EVENT_META.teamSize} accent="var(--mustard)" />
             </div>
           </div>
 
-          <div className="relative lg:col-span-5 lg:pt-4">
-            <ParallaxWrap speed={0.25}>
-              <div className="relative mx-auto aspect-square w-full max-w-[320px]">
-                <div className="absolute inset-[6%] rounded-full bg-[var(--crimson)]" />
-                <div className="spin-slow absolute inset-[6%] rounded-full border-2 border-dashed border-[var(--sun)]/55" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-[var(--cream)]">
-                  <span className="label text-[10px] text-[var(--cream)]/80">
-                    Hosted by
-                  </span>
-                  <div className="bob mt-3 grid h-20 w-20 place-items-center rounded-full border-2 border-[var(--sun)] bg-[#15060b] shadow-[0_6px_0_0_var(--sun)]">
-                    <span className="font-display text-xl text-[var(--sun)]">
+          <div className="relative lg:col-span-5">
+            <SignboardPanel bg="var(--paper)" accentBar="var(--vermilion)" className="p-6 sm:p-7">
+              <ParallaxWrap speed={0.14}>
+                <div className="flex flex-col items-center py-2 text-center">
+                  <SunburstBadge
+                    size={196}
+                    rayColor="#F4B942"
+                    ringColor="#D93828"
+                    coreBg="#24201E"
+                  >
+                    <span className="label text-[9px] text-[var(--mustard)]">
+                      CODEATHON
+                    </span>
+                    <span className="mt-0.5 font-display text-5xl leading-none text-[var(--cream)]">
                       &apos;27
                     </span>
-                  </div>
-                  <span className="mt-3.5 max-w-[240px] font-display text-xs leading-snug tracking-tight sm:text-[13px]">
-                    {EVENT_META.organizer}
-                  </span>
+                    <span className="mt-1 text-[9px] font-extrabold tracking-[0.16em] text-[var(--mustard)] uppercase">
+                      {EVENT_META.hours} HRS
+                    </span>
+                  </SunburstBadge>
                 </div>
-              </div>
-            </ParallaxWrap>
+              </ParallaxWrap>
 
-            <RevealBlock className="mt-6">
-              <h3 className="font-display text-lg leading-snug sm:text-xl">
-                {ABOUT_COPY.organizerTitle}
-              </h3>
-              <p className="mt-3 text-base font-medium leading-relaxed text-[var(--ink)]/90">
-                {ABOUT_COPY.organizerBio}
-              </p>
-              <p className="label mt-4 text-[var(--crimson)]">
-                {EVENT_META.date} · {EVENT_META.finaleDate} · {EVENT_META.venue}
-              </p>
-            </RevealBlock>
+              <RevealBlock className="mt-4 border-t border-[var(--charcoal)]/20 pt-4">
+                <span className="label block text-[10px] text-[var(--vermilion)]">
+                  Hosted by · {EVENT_META.organizer}
+                </span>
+                <h3 className="mt-1.5 font-display text-2xl leading-none text-[var(--charcoal)] sm:text-3xl">
+                  {ABOUT_COPY.organizerTitle}
+                </h3>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--ink-muted)] sm:text-base">
+                  {ABOUT_COPY.organizerBio}
+                </p>
+                <p className="label mt-2.5 text-[var(--vermilion)]">
+                  {EVENT_META.date} · {EVENT_META.finaleDate} · {EVENT_META.venue}
+                </p>
+              </RevealBlock>
+            </SignboardPanel>
           </div>
+        </div>
+
+        {/* Collectible Five-Character Festival Crew Strip */}
+        <div className="mt-12 border-t-2 border-[var(--charcoal)]/20 pt-9">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <StickerBadge bg="var(--teal)" fg="var(--cream)">
+                Meet the Relay Squad
+              </StickerBadge>
+              <h3 className="mt-2.5 font-display text-[clamp(30px,4vw,52px)] leading-[0.88] text-[var(--charcoal)]">
+                Five builders. One street relay.
+              </h3>
+            </div>
+            <p className="max-w-md text-sm font-medium text-[var(--ink-muted)]">
+              Scroll the opening 3D bazaar to watch Arjun pick up Meera, Karthik, Rahul, and Nandini on the way to Finale Stage.
+            </p>
+          </div>
+
+          <RevealBlock
+            group
+            stagger={0.07}
+            className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
+          >
+            {DESI_SQUAD_CARDS.map((card, idx) => (
+              <article
+                key={card.name}
+                className="flex flex-col justify-between overflow-hidden rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--paper)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div>
+                  <div
+                    className="desi-halftone flex items-center justify-between border-b-2 border-[var(--charcoal)] px-4 py-2.5"
+                    style={{ background: card.color, color: card.ink }}
+                  >
+                    <span className="font-display text-3xl leading-none">
+                      {card.name}
+                    </span>
+                    <span className="rounded-[3px] border border-[var(--charcoal)] bg-[var(--paper)] px-2 py-0.5 text-[10px] font-black text-[var(--charcoal)]">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <div className="p-4">
+                    <div className="label text-[10px] text-[var(--vermilion)]">
+                      {card.role}
+                    </div>
+                    <p className="mt-1.5 text-sm font-semibold leading-snug text-[var(--charcoal)]">
+                      {card.trait}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-dashed border-[var(--charcoal)]/25 px-4 py-2 text-[10px] font-extrabold tracking-widest text-[var(--ink-muted)] uppercase">
+                  <span>{EVENT_META.edition} SQUAD</span>
+                  <span
+                    className="h-2.5 w-2.5 rotate-45 border border-[var(--charcoal)]"
+                    style={{ background: card.color }}
+                  />
+                </div>
+              </article>
+            ))}
+          </RevealBlock>
         </div>
       </div>
     </section>

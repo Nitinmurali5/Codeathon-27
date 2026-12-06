@@ -1,5 +1,22 @@
 import type { ReactNode } from "react";
 import { RevealBlock, SplitHeading } from "./MotionPrimitives";
+import {
+  MatchboxFrame,
+  StickerBadge,
+  SunburstBadge,
+  ToranDivider,
+  TruckArtBorder,
+} from "./desi/DesiMotifs";
+
+export type HeroSurface = "cream" | "mustard" | "teal" | "charcoal";
+export type HeroMotif = "sunburst" | "ticket" | "truck";
+
+const HERO_SURFACE_CLASS: Record<HeroSurface, string> = {
+  cream: "bg-[var(--cream)] text-[var(--charcoal)]",
+  mustard: "bg-[var(--mustard)] text-[var(--charcoal)]",
+  teal: "bg-[var(--teal)] text-[var(--cream)]",
+  charcoal: "bg-[var(--charcoal)] text-[var(--cream)]",
+};
 
 export default function SubpageHero({
   label,
@@ -7,37 +24,61 @@ export default function SubpageHero({
   sub,
   actions,
   badgeText = "'27",
+  surface = "cream",
+  motif = "sunburst",
 }: {
   label: string;
   title: string;
   sub: string;
   actions?: ReactNode;
   badgeText?: string;
+  surface?: HeroSurface;
+  motif?: HeroMotif;
 }) {
+  const isDark = surface === "teal" || surface === "charcoal";
+
   return (
-    <section className="relative flex min-h-[76svh] w-full items-end overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-40">
-      <div className="mx-auto grid w-full max-w-[1500px] items-end gap-12 px-5 sm:px-10 lg:grid-cols-[1.45fr_0.55fr] lg:px-16">
+    <section
+      className={`relative w-full overflow-hidden pt-24 sm:pt-28 ${HERO_SURFACE_CLASS[surface]}`}
+    >
+      {/* Subtle printed halftone corner accent */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-0 top-12 h-64 w-64 opacity-40 ${
+          isDark ? "desi-halftone-light" : "desi-halftone"
+        }`}
+      />
+
+      <div className="mx-auto grid w-full max-w-[1500px] items-end gap-8 px-5 pb-10 sm:px-10 sm:pb-14 lg:grid-cols-[1.5fr_0.5fr] lg:px-16">
         <div>
           <RevealBlock variant="pop">
-            <span className="label inline-flex items-center gap-2 rounded-full border border-[var(--ink)]/20 bg-[var(--paper)] px-3.5 py-1.5 text-[var(--crimson)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--crimson)]" />
+            <StickerBadge
+              bg={isDark ? "var(--mustard)" : "var(--charcoal)"}
+              fg={isDark ? "var(--charcoal)" : "var(--cream)"}
+            >
               {label}
-            </span>
+            </StickerBadge>
           </RevealBlock>
 
           <SplitHeading
             as="h1"
             text={title}
             delay={0.05}
-            className="mt-6 font-display text-[clamp(38px,6.2vw,96px)] leading-[0.9] tracking-[-0.04em] text-[var(--ink)]"
+            className={`mt-3 font-display text-[clamp(50px,7.5vw,116px)] leading-[0.84] tracking-[0.01em] ${
+              isDark ? "text-[var(--cream)]" : "text-[var(--charcoal)]"
+            }`}
           />
 
-          <p className="mt-6 max-w-xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[19px]">
+          <p
+            className={`mt-3.5 max-w-xl text-base font-medium leading-relaxed sm:text-[18px] ${
+              isDark ? "text-[var(--cream)]/90" : "text-[var(--ink-muted)]"
+            }`}
+          >
             {sub}
           </p>
 
           {actions && (
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               {actions}
             </div>
           )}
@@ -48,14 +89,57 @@ export default function SubpageHero({
           delay={0.12}
           className="hidden items-center justify-end lg:flex"
         >
-          <div className="relative grid h-52 w-52 place-items-center rounded-full border-[3px] border-[var(--ink)] bg-[var(--sun)] shadow-[0_10px_0_0_var(--ink)]">
-            <span className="spin-slow absolute inset-3 rounded-full border-2 border-dashed border-[var(--ink)]/35" />
-            <span className="font-display text-5xl text-[var(--ink)]">
-              {badgeText}
-            </span>
-          </div>
+          {motif === "sunburst" && (
+            <SunburstBadge
+              size={180}
+              rayColor={surface === "mustard" ? "#D93828" : "#F4B942"}
+              ringColor={surface === "teal" ? "#FFF1D0" : "#087E83"}
+              coreBg="#FFF8E7"
+            >
+              <span className="text-[9px] font-extrabold tracking-[0.2em] text-[var(--vermilion)] uppercase">
+                EDITION
+              </span>
+              <span className="font-display text-5xl leading-none text-[var(--charcoal)]">
+                {badgeText}
+              </span>
+            </SunburstBadge>
+          )}
+
+          {motif === "ticket" && (
+            <MatchboxFrame
+              bg="var(--paper)"
+              headerLabel="CODEATHON"
+              headerBg="var(--vermilion)"
+              headerFg="var(--cream)"
+              className="w-48"
+            >
+              <div className="px-4 py-6 text-center text-[var(--charcoal)]">
+                <span className="label block text-[9px] text-[var(--teal)]">
+                  OFFICIAL ENTRY
+                </span>
+                <span className="mt-1 block font-display text-5xl leading-none">
+                  {badgeText}
+                </span>
+              </div>
+            </MatchboxFrame>
+          )}
+
+          {motif === "truck" && (
+            <div className="border-2 border-[var(--charcoal)] bg-[var(--paper)] px-6 py-5 text-center text-[var(--charcoal)]">
+              <div className="border border-[var(--vermilion)] px-5 py-4">
+                <span className="label block text-[10px] text-[var(--vermilion)]">
+                  STAMP
+                </span>
+                <span className="mt-1 block font-display text-5xl leading-none">
+                  {badgeText}
+                </span>
+              </div>
+            </div>
+          )}
         </RevealBlock>
       </div>
+
+      {motif === "truck" ? <TruckArtBorder /> : <ToranDivider />}
     </section>
   );
 }

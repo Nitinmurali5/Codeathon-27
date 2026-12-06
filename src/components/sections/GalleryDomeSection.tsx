@@ -227,7 +227,7 @@ export default function GalleryDomeSection({
   return (
     <section
       id={id}
-      className="relative overflow-hidden rounded-t-[48px] bg-[var(--navy)] py-24 text-[var(--cream)] sm:py-28"
+      className="relative overflow-hidden border-y-[3px] border-[var(--charcoal)] bg-[var(--charcoal)] py-24 text-[var(--cream)] sm:py-28"
     >
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10 lg:px-16">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -317,7 +317,7 @@ export default function GalleryDomeSection({
           <div
             ref={modalRef}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-3xl border-2 border-[var(--cream)]/20 bg-[#0b0618] p-4 shadow-2xl"
+            className="relative w-full max-w-xl overflow-hidden rounded-[24px] border-[3px] border-[var(--mustard)] bg-[var(--charcoal)] p-4 shadow-[8px_8px_0_0_#000]"
           >
             <div
               className="aspect-[4/3] w-full overflow-hidden rounded-2xl"

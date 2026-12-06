@@ -5,17 +5,22 @@ import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, PRIZE_COINS } from "@/lib/eventData";
 
-const COIN_BG = ["var(--sun)", "var(--crimson)", "var(--teal)"];
-const COIN_TEXT = ["var(--ink)", "var(--cream)", "var(--ink)"];
-const COIN_RIM = ["#b88400", "#620821", "#2d6d6d"];
+const COIN_BG = ["#FFF8E7", "#D93828", "#087E83"];
+const COIN_TEXT = ["#24201E", "#FFF1D0", "#FFF1D0"];
+const COIN_RIM = ["#9C6A10", "#7D1912", "#04494C"];
 
 export default function PrizesSection({ id = "prizes" }: { id?: string }) {
   const [flipped, setFlipped] = useState<number | null>(null);
 
   return (
-    <section id={id} className="relative py-24 sm:py-32">
+    <section id={id} className="band-mustard band-pad relative border-b-2 border-[var(--charcoal)]">
+      <div
+        aria-hidden="true"
+        className="desi-halftone pointer-events-none absolute inset-0 opacity-25"
+      />
       <div className="relative z-10 mx-auto max-w-[1300px] px-5 sm:px-10">
         <SectionHeading
+          variant="signage"
           align="center"
           label="Loot drop"
           title={"Prizes worth\nthe all-nighter"}
@@ -26,7 +31,7 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
           group
           variant="pop"
           stagger={0.14}
-          className="mx-auto mt-12 grid max-w-5xl justify-items-center gap-8 sm:mt-16 md:grid-cols-3 md:gap-10"
+          className="mx-auto mt-10 grid max-w-5xl justify-items-center gap-8 sm:mt-12 md:grid-cols-3 md:gap-10"
         >
           {PRIZE_COINS.map((coin, idx) => {
             const isFlipped = flipped === idx;
@@ -120,10 +125,10 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
           })}
         </RevealBlock>
 
-        <div className="mx-auto mt-14 max-w-xl">
-          <div className="stk flex flex-wrap items-center justify-between gap-4 bg-[var(--paper)] px-6 py-4">
-            <span className="label text-[var(--crimson)]">Total Prize Pool</span>
-            <span className="font-display text-2xl text-[var(--ink)] sm:text-3xl">
+        <div className="mx-auto mt-10 max-w-xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--charcoal)] px-6 py-4 text-[var(--cream)]">
+            <span className="label text-[var(--mustard)]">◆ Total Prize Pool</span>
+            <span className="font-display text-3xl leading-none text-[var(--cream)] sm:text-4xl">
               [TOTAL PRIZE POOL]
             </span>
           </div>

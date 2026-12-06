@@ -4,7 +4,6 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
-import { storyState } from "@/lib/storyState";
 import { getGlowMaterial, getToonMaterial } from "../RelayTrack";
 import {
   getCachedStandardMaterial,
@@ -16,6 +15,7 @@ import {
 import { STREET_PALETTE } from "./streetPalette";
 import { getBevelledBoxGeo } from "./streetGeometry";
 import { isDebugArrowsEnabled } from "./streetPlacement";
+import { camDistSqTo, envAnim, recordEnvMetric, spatialFalloff } from "./streetEnvironmentAnim";
 
 /** Optional debug arrow pointing along local +Z (front of building/stall) when ?debugArrows=1 */
 export function ForwardDebugArrow({
@@ -116,7 +116,6 @@ export function WoodenCrate({
     <group position={position} rotation-y={rotationY} scale={scale}>
       <mesh position-y={0.28} material={crateMat}>
         <boxGeometry args={[0.58, 0.56, 0.58]} />
-        <Outlines thickness={0.02} color={STREET_PALETTE.charcoal} />
       </mesh>
       <mesh position-y={0.28} material={bandMat}>
         <boxGeometry args={[0.61, 0.1, 0.61]} />
@@ -142,7 +141,6 @@ export function PlanterPot({
     <group position={position} scale={scale}>
       <mesh position-y={0.24} material={potMat}>
         <cylinderGeometry args={[0.26, 0.18, 0.48, 8]} />
-        <Outlines thickness={0.02} color={STREET_PALETTE.charcoal} />
       </mesh>
       <mesh position-y={0.58} material={leafMat}>
         <dodecahedronGeometry args={[0.32, 1]} />
@@ -190,25 +188,44 @@ export function HangingLantern({
   color?: string;
   scale?: number;
 }) {
+  const swingRef = useRef<THREE.Group>(null);
+  const worldPos = useMemo(() => new THREE.Vector3(), []);
   const frameMat = getToonMaterial(color, { rim: false });
   const coreMat = getGlowMaterial(STREET_PALETTE.mustard, 1.35);
   const capMat = getToonMaterial(STREET_PALETTE.charcoal, { rim: false });
+  const phase = position[0] * 0.7 + position[2] * 0.5;
 
+  useFrame(() => {
+    const grp = swingRef.current;
+    if (!grp || envAnim.tier === "low" || envAnim.tierBlend <= 0.005) return;
+    grp.getWorldPosition(worldPos);
+    const falloff = spatialFalloff(camDistSqTo(worldPos.x, worldPos.y, worldPos.z), 20, 44);
+    if (falloff <= 0) return;
+
+    const t = envAnim.time;
+    const amp = 0.055 * envAnim.windStrength * falloff;
+    grp.rotation.z = amp * Math.sin(t * 2.0 + phase);
+    grp.rotation.x = amp * 0.55 * Math.cos(t * 1.6 + phase);
+    recordEnvMetric("lanterns", 1, 0, 0);
+  });
+
+  // Top cord anchor stays pinned at position + (0, 0.56, 0) while lantern hangs smoothly below
   return (
-    <group position={position} scale={scale}>
-      <mesh position-y={0.28} material={capMat}>
-        <cylinderGeometry args={[0.015, 0.015, 0.56, 4]} />
-      </mesh>
-      <mesh position-y={0} material={frameMat}>
-        <cylinderGeometry args={[0.2, 0.16, 0.42, 6]} />
-        <Outlines thickness={0.02} color={STREET_PALETTE.charcoal} />
-      </mesh>
-      <mesh position-y={0} material={coreMat}>
-        <octahedronGeometry args={[0.13, 0]} />
-      </mesh>
-      <mesh position-y={-0.24} material={capMat}>
-        <coneGeometry args={[0.14, 0.12, 6]} />
-      </mesh>
+    <group position={[position[0], position[1] + 0.56 * scale, position[2]]} scale={scale}>
+      <group ref={swingRef}>
+        <mesh position-y={-0.28} material={capMat}>
+          <cylinderGeometry args={[0.015, 0.015, 0.56, 4]} />
+        </mesh>
+        <mesh position-y={-0.56} material={frameMat}>
+          <cylinderGeometry args={[0.2, 0.16, 0.42, 6]} />
+        </mesh>
+        <mesh position-y={-0.56} material={coreMat}>
+          <octahedronGeometry args={[0.13, 0]} />
+        </mesh>
+        <mesh position-y={-0.8} material={capMat}>
+          <coneGeometry args={[0.14, 0.12, 6]} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -344,9 +361,20 @@ export function StreetTree({
   const bloomMat = getToonMaterial(STREET_PALETTE.gulmohar, { rim: false });
   const marigoldMat = getToonMaterial(STREET_PALETTE.marigold, { rim: false });
 
-  useFrame(({ clock }) => {
-    if (!canopyRef.current || storyState.reduced) return;
-    canopyRef.current.rotation.z = 0.022 * Math.sin(clock.elapsedTime * 1.1 + position[0]);
+  const treePhase = position[0] * 0.42 + position[2] * 0.31;
+
+  useFrame(() => {
+    const canopy = canopyRef.current;
+    if (!canopy || envAnim.tier === "low" || envAnim.tierBlend <= 0.005) return;
+    const falloff = spatialFalloff(camDistSqTo(position[0], position[1] + 3.2, position[2]), 28, 58);
+    if (falloff <= 0) return;
+
+    const t = envAnim.time;
+    const amp = 0.026 * envAnim.windStrength * falloff;
+    const wave = Math.sin(t * 1.25 + treePhase) + 0.3 * Math.sin(t * 2.7 + treePhase * 1.5);
+    canopy.rotation.z = amp * envAnim.windDirX * wave;
+    canopy.rotation.x = amp * envAnim.windDirZ * 0.65 * wave;
+    recordEnvMetric("trees", 1, 0, 0);
   });
 
   if (resolved === "ashoka") {
@@ -586,8 +614,10 @@ export function WallMuralPanel({
   );
 }
 
-/** Hanging colourful Kirana shop snack/sachet strips */
+/** Hanging colourful Kirana shop snack/sachet strips with gentle wind sway from top rod */
 export function SachetStripRack({ position = [0, 0, 0] }: { position?: [number, number, number] }) {
+  const stripsRef = useRef<THREE.Group>(null);
+  const worldPos = useMemo(() => new THREE.Vector3(), []);
   const matA = useMemo(
     () =>
       getCachedStandardMaterial("kirana:sachetA", () => {
@@ -606,16 +636,29 @@ export function SachetStripRack({ position = [0, 0, 0] }: { position?: [number, 
   );
   const rodMat = getToonMaterial(STREET_PALETTE.charcoal, { rim: false });
 
+  useFrame(() => {
+    const grp = stripsRef.current;
+    if (!grp || envAnim.tier === "low" || envAnim.tierBlend <= 0.005) return;
+    grp.getWorldPosition(worldPos);
+    const falloff = spatialFalloff(camDistSqTo(worldPos.x, worldPos.y, worldPos.z), 16, 36);
+    if (falloff <= 0) return;
+    const t = envAnim.time;
+    grp.rotation.x = 0.045 * envAnim.windStrength * falloff * Math.sin(t * 2.3 + worldPos.z);
+    recordEnvMetric("sachet-strips", 4, 0, 0);
+  });
+
   return (
     <group position={position}>
       <mesh position={[0, 1.98, 0]} material={rodMat}>
         <boxGeometry args={[1.45, 0.05, 0.05]} />
       </mesh>
-      {[-0.48, -0.16, 0.16, 0.48].map((x, i) => (
-        <mesh key={x} position={[x, 1.38, 0]} material={i % 2 === 0 ? matA : matB}>
-          <planeGeometry args={[0.26, 1.15]} />
-        </mesh>
-      ))}
+      <group ref={stripsRef} position={[0, 1.96, 0]}>
+        {[-0.48, -0.16, 0.16, 0.48].map((x, i) => (
+          <mesh key={x} position={[x, -0.58, 0]} material={i % 2 === 0 ? matA : matB}>
+            <planeGeometry args={[0.26, 1.15]} />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }

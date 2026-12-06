@@ -34,9 +34,9 @@ const TILE_GAP = 3;
 const COVER_MS = 650;
 const REVEAL_MS = 600;
 const TILE_MS = 300;
-const BASE_COLOR = "#0a1136";
-const PALETTE = ["#0e1a4d", "#13235f", "#7e1734", "#a8204a", "#f5efe6"];
-const FLASH_COLOR = "#d63c64";
+const BASE_COLOR = "#24201E";
+const PALETTE = ["#24201E", "#D93828", "#087E83", "#F4B942", "#FFF1D0"];
+const FLASH_COLOR = "#E83E8C";
 
 interface Tile {
   col: number;

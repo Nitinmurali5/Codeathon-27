@@ -10,11 +10,14 @@ import {
   FACULTY_COORDINATOR,
   STUDENT_COORDINATORS,
 } from "@/lib/eventData";
+import { SignboardPanel } from "@/components/desi/DesiMotifs";
 
 export default function ContactPage() {
   return (
     <>
       <SubpageHero
+        surface="teal"
+        motif="ticket"
         label={`Contact · ${EVENT_META.name}`}
         title={"Talk to\nthe crew"}
         badgeText="'27"
@@ -23,19 +26,19 @@ export default function ContactPage() {
           <>
             <a
               href="#student-coordinators"
-              className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+              className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
             >
               Student coordinators ↓
             </a>
             <a
               href="#faculty-coordinator"
-              className="btn-ghost text-[var(--ink)]"
+              className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
             >
               Faculty coordinator
             </a>
             <TransitionLink
               href="/event#faq"
-              className="btn-ghost text-[var(--ink)]"
+              className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
             >
               Read FAQ →
             </TransitionLink>
@@ -43,8 +46,8 @@ export default function ContactPage() {
         }
       />
 
-      {/* Faculty Coordinator */}
-      <section id="faculty-coordinator" className="relative py-16 sm:py-24">
+      {/* Faculty Coordinator — Institutional Nameplate Signboard */}
+      <section id="faculty-coordinator" className="relative bg-[var(--paper)] py-16 sm:py-24">
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label="Faculty Guidance"
@@ -53,56 +56,63 @@ export default function ContactPage() {
           />
 
           <RevealBlock className="mt-10">
-            <div className="stk grid gap-8 bg-[var(--paper)] p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <SignboardPanel
+              bg="var(--cream)"
+              accentBar={FACULTY_COORDINATOR.accent}
+              className="grid gap-8 p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center"
+            >
               <div>
                 <span
-                  className="label inline-block rounded-full px-3.5 py-1 text-[11px] text-[var(--cream)]"
-                  style={{ background: FACULTY_COORDINATOR.accent }}
+                  className="desi-sticker"
+                  style={{ background: FACULTY_COORDINATOR.accent, color: "var(--cream)" }}
                 >
                   {FACULTY_COORDINATOR.role}
                 </span>
-                <h3 className="mt-5 font-display text-2xl !normal-case tracking-tight sm:text-4xl">
+                <h3 className="mt-5 font-display text-3xl !normal-case leading-none tracking-tight text-[var(--charcoal)] sm:text-5xl">
                   {FACULTY_COORDINATOR.name}
                 </h3>
-                <p className="mt-2 text-base font-medium text-[var(--ink)]/90 sm:text-lg">
+                <p className="mt-2.5 text-base font-bold text-[var(--charcoal)] sm:text-lg">
                   {FACULTY_COORDINATOR.designation}
                 </p>
-                <p className="mt-1 text-base font-medium text-[var(--ink)]/85">
+                <p className="mt-1 text-base font-medium text-[var(--ink-muted)]">
                   {EVENT_META.venue}
                 </p>
               </div>
 
-              <div className="space-y-4 border-t-2 border-[var(--ink)]/15 pt-6 lg:border-l-2 lg:border-t-0 lg:pl-8 lg:pt-0">
+              <div className="space-y-4 border-t-2 border-dashed border-[var(--charcoal)]/25 pt-6 lg:border-l-2 lg:border-t-0 lg:pl-8 lg:pt-0">
                 <div>
-                  <span className="label block text-xs text-[var(--crimson)]">
+                  <span className="label block text-xs text-[var(--vermilion)]">
                     Phone
                   </span>
                   <a
                     href={`tel:${FACULTY_COORDINATOR.phone.replace(/\s+/g, "")}`}
-                    className="mt-1 inline-block font-mono text-base font-bold text-[var(--ink)] transition-colors hover:text-[var(--crimson)]"
+                    className="mt-1 inline-block text-base font-extrabold text-[var(--charcoal)] transition-colors hover:text-[var(--vermilion)] sm:text-lg"
                   >
                     {FACULTY_COORDINATOR.phone}
                   </a>
                 </div>
                 <div>
-                  <span className="label block text-xs text-[var(--crimson)]">
+                  <span className="label block text-xs text-[var(--vermilion)]">
                     Email
                   </span>
                   <a
                     href={`mailto:${FACULTY_COORDINATOR.email}`}
-                    className="mt-1 inline-block break-all font-mono text-base font-bold text-[var(--ink)] transition-colors hover:text-[var(--crimson)]"
+                    className="mt-1 inline-block break-all text-base font-extrabold text-[var(--charcoal)] transition-colors hover:text-[var(--vermilion)]"
                   >
                     {FACULTY_COORDINATOR.email}
                   </a>
                 </div>
               </div>
-            </div>
+            </SignboardPanel>
           </RevealBlock>
         </div>
       </section>
 
-      {/* Three Student Coordinators */}
-      <section id="student-coordinators" className="relative py-16 sm:py-24">
+      {/* Three Student Coordinators — Street Desk Signboards */}
+      <section
+        id="student-coordinators"
+        className="relative border-t-2 border-[var(--charcoal)] bg-[var(--cream)] py-16 sm:py-24"
+      >
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label="Organizing Desk"
@@ -116,69 +126,71 @@ export default function ContactPage() {
             className="mt-12 grid gap-6 md:grid-cols-3"
           >
             {STUDENT_COORDINATORS.map((member, idx) => (
-              <div
+              <SignboardPanel
                 key={`${member.role}-${idx}`}
-                className="stk flex flex-col justify-between bg-[var(--paper)] p-7 transition-transform duration-300 hover:-translate-y-1.5"
+                bg="var(--paper)"
+                accentBar={member.accent}
+                className="flex flex-col justify-between p-7 transition-transform duration-200 hover:-translate-y-1"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <span
-                      className="label rounded-full px-3 py-1 text-[11px] text-[var(--ink)]"
-                      style={{ background: member.accent }}
+                      className="desi-sticker"
+                      style={{ background: member.accent, color: "var(--charcoal)" }}
                     >
                       {member.role}
                     </span>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--cream)] font-mono text-xs font-bold text-[var(--ink)]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-[var(--charcoal)] bg-[var(--mustard)] text-xs font-black text-[var(--charcoal)]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-display text-2xl !normal-case tracking-tight">
+                  <h3 className="mt-5 font-display text-3xl !normal-case leading-none tracking-tight text-[var(--charcoal)]">
                     {member.name}
                   </h3>
-                  <p className="mt-1.5 text-base font-medium text-[var(--ink)]/85">
+                  <p className="mt-2 text-sm font-semibold text-[var(--ink-muted)] sm:text-base">
                     {member.department}
                   </p>
                 </div>
 
-                <div className="mt-6 space-y-3 border-t-2 border-[var(--ink)]/15 pt-5">
+                <div className="mt-6 space-y-3 border-t-2 border-dashed border-[var(--charcoal)]/20 pt-5">
                   <div>
-                    <span className="label block text-[11px] text-[var(--crimson)]">
+                    <span className="label block text-[10px] text-[var(--vermilion)]">
                       Phone
                     </span>
                     <a
                       href={`tel:${member.phone.replace(/\s+/g, "")}`}
-                      className="mt-0.5 inline-block font-mono text-sm font-bold text-[var(--ink)] transition-colors hover:text-[var(--crimson)] sm:text-base"
+                      className="mt-0.5 inline-block text-sm font-extrabold text-[var(--charcoal)] transition-colors hover:text-[var(--vermilion)] sm:text-base"
                     >
                       {member.phone}
                     </a>
                   </div>
                   <div>
-                    <span className="label block text-[11px] text-[var(--crimson)]">
+                    <span className="label block text-[10px] text-[var(--vermilion)]">
                       Email
                     </span>
                     <a
                       href={`mailto:${member.email}`}
-                      className="mt-0.5 inline-block break-all font-mono text-sm font-bold text-[var(--ink)] transition-colors hover:text-[var(--crimson)] sm:text-[15px]"
+                      className="mt-0.5 inline-block break-all text-sm font-extrabold text-[var(--charcoal)] transition-colors hover:text-[var(--vermilion)] sm:text-[15px]"
                     >
                       {member.email}
                     </a>
                   </div>
                 </div>
-              </div>
+              </SignboardPanel>
             ))}
           </RevealBlock>
 
           {/* WhatsApp Community & Updates Strip */}
-          <div className="stk mt-12 flex flex-col justify-between gap-6 bg-[var(--navy)] p-7 text-[var(--cream)] sm:p-10 lg:flex-row lg:items-center">
+          <div className="stk mt-12 flex flex-col justify-between gap-6 bg-[var(--teal)] p-7 text-[var(--cream)] sm:p-10 lg:flex-row lg:items-center">
             <div>
-              <span className="label text-[var(--sun)]">
+              <span className="desi-sticker bg-[var(--mustard)] text-[var(--charcoal)]">
                 Official Participant Updates · {EVENT_META.venue}
               </span>
-              <h3 className="mt-2 font-display text-2xl sm:text-3xl">
+              <h3 className="mt-4 font-display text-3xl leading-none sm:text-4xl">
                 Registered? Join the WhatsApp group
               </h3>
-              <p className="mt-2 max-w-xl text-base font-medium text-[var(--cream)]/90">
+              <p className="mt-2.5 max-w-xl text-base font-medium text-[var(--cream)]/95">
                 All registered participants are required to join our official
                 WhatsApp group for Finale Lineup announcements, Round 01 notes,
                 and Jan 28 sprint updates.
@@ -189,7 +201,7 @@ export default function ContactPage() {
                 href={EVENT_META.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-chunky border-[var(--sun)] bg-[var(--sun)] text-[var(--ink)]"
+                className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
               >
                 {EVENT_META.whatsappLabel} ↗
               </a>
@@ -197,7 +209,7 @@ export default function ContactPage() {
                 href={EVENT_META.registerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost text-[var(--cream)]"
+                className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
               >
                 {EVENT_META.registerLabel} ↗
               </a>

@@ -69,3 +69,61 @@ export function isDebugPerfEnabled(): boolean {
     params.get("debugCulling") === "1"
   );
 }
+
+/** Development-only flag (?debugChars=1) showing live animation state, clip weights, and pose telemetry */
+export function isDebugCharsEnabled(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("debugChars") === "1";
+}
+
+export type AnimIsolationMode = "hybrid" | "rest" | "clips" | "procedural";
+
+/** Development-only isolation mode (?animMode=rest|clips|procedural|hybrid) for animation debugging */
+export function getAnimIsolationMode(): AnimIsolationMode {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return "hybrid";
+  const raw = new URLSearchParams(window.location.search).get("animMode");
+  if (raw === "rest" || raw === "clips" || raw === "procedural" || raw === "hybrid") {
+    return raw;
+  }
+  return "hybrid";
+}
+
+/** Development-only single-character filter (?debugChar=arjun|meera|karthik|rahul|nandini|all) */
+export function getDebugCharFilter(): string | null {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("debugChar")?.toLowerCase();
+  if (raw === "arjun" || raw === "meera" || raw === "karthik" || raw === "rahul" || raw === "nandini") {
+    return raw;
+  }
+  return null;
+}
+
+/** Development-only flag (?debugEnv=1) displaying environmental animation telemetry & toggle */
+export function isDebugEnvEnabled(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("debugEnv") === "1";
+}
+
+/** Development-only override (?envAnim=0) to establish clean baseline FPS comparison */
+export function isEnvAnimDisabledByUrl(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("envAnim") === "0";
+}
+
+/** Development-only flag (?debugGfx=1) displaying graphical quality, shadows, post-fx & polish toggle */
+export function isDebugGfxEnabled(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("debugGfx") === "1";
+}
+
+/** Development-only override (?gfxPolish=0) comparing baseline vs Phase 7 graphical polish */
+export function isGfxPolishDisabledByUrl(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("gfxPolish") === "0";
+}
+
+/** Development-only flag (?benchmark=1) running sequential 6-chapter FPS & draw-call sampling */
+export function isBenchmarkEnabled(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("benchmark") === "1";
+}

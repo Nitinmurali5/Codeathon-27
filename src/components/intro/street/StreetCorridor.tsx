@@ -23,6 +23,7 @@ import {
 } from "../textures/proceduralTextures";
 import { STREET_PALETTE } from "./streetPalette";
 import { inwardRoadYaw, isDebugCullingEnabled } from "./streetPlacement";
+import { envAnim } from "./streetEnvironmentAnim";
 
 function buildRibbonGeometry(
   strips: ReadonlyArray<readonly [number, number, number, number, number]>,
@@ -520,16 +521,16 @@ function CurbsDrainsAndPlants() {
     blossomMesh.computeBoundingSphere();
   }, [curbs, drains, plants]);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const bushMesh = bushRef.current;
-    if (!bushMesh || storyState.reduced) return;
+    if (!bushMesh || envAnim.tier === "low" || envAnim.tierBlend <= 0.005) return;
 
-    // Subtle wind sway on roadside potted foliage (zero per-frame allocations)
-    const t = clock.elapsedTime;
+    const t = envAnim.time;
+    const amp = 0.04 * envAnim.windStrength;
     for (let idx = 0; idx < plants.length; idx++) {
       const p = plants[idx];
-      const sway = Math.sin(t * 1.9 + p.phase) * 0.04;
-      dummy.position.set(p.basePos.x + sway, p.basePos.y + 0.72 * p.scale, p.basePos.z);
+      const sway = Math.sin(t * 1.9 + p.phase) * amp;
+      dummy.position.set(p.basePos.x + sway * envAnim.windDirX, p.basePos.y + 0.72 * p.scale, p.basePos.z + sway * envAnim.windDirZ);
       dummy.rotation.set(0, 0, -sway * 1.4);
       dummy.scale.set(1.05 * p.scale, 0.9 * p.scale, 1.05 * p.scale);
       dummy.updateMatrix();

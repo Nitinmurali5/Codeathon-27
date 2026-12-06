@@ -7,11 +7,14 @@ import { TransitionLink } from "@/components/PageTransition";
 import GalleryDomeSection from "@/components/sections/GalleryDomeSection";
 import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
 import { EVENT_META, HALL_OF_FAME, PAST_EDITIONS } from "@/lib/eventData";
+import { RetroTicket, SignboardPanel } from "@/components/desi/DesiMotifs";
 
 export default function PastEditionsPage() {
   return (
     <>
       <SubpageHero
+        surface="charcoal"
+        motif="sunburst"
         label={`Legacy · ${EVENT_META.name}`}
         title={"Built across\neditions"}
         badgeText="ARC"
@@ -20,13 +23,13 @@ export default function PastEditionsPage() {
           <>
             <TransitionLink
               href="/event"
-              className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+              className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
             >
               See &apos;27 rules →
             </TransitionLink>
             <TransitionLink
               href="/timeline"
-              className="btn-ghost text-[var(--ink)]"
+              className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
             >
               View timeline
             </TransitionLink>
@@ -34,8 +37,8 @@ export default function PastEditionsPage() {
         }
       />
 
-      {/* Past Editions Archive */}
-      <section className="relative py-20 sm:py-28">
+      {/* Past Editions Archive — Retro Cinema Tickets */}
+      <section className="relative bg-[var(--paper)] py-20 sm:py-28">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label="Archive"
@@ -43,45 +46,57 @@ export default function PastEditionsPage() {
           />
 
           <div className="mt-12 space-y-8">
-            {PAST_EDITIONS.map((ed) => (
-              <RevealBlock
-                key={ed.edition}
-                className="stk bg-[var(--paper)] p-7 sm:p-10"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--ink)]/15 pb-6">
-                  <div>
-                    <span className="label text-[var(--crimson)]">
-                      {ed.year}
-                    </span>
-                    <h3 className="mt-1 font-display text-3xl sm:text-4xl">
-                      {ed.edition}
-                    </h3>
-                  </div>
-                  <p className="font-mono text-sm font-semibold text-[var(--ink)]/85">
-                    {ed.tagline}
-                  </p>
-                </div>
-
-                <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
-                  {ed.stats.map((st) => (
-                    <div key={st.label}>
-                      <div className="font-display text-2xl text-[var(--ink)] sm:text-3xl">
-                        {st.value}
-                      </div>
-                      <div className="label mt-1 text-xs text-[var(--ink)]/80">
-                        {st.label}
-                      </div>
+            {PAST_EDITIONS.map((ed, idx) => (
+              <RevealBlock key={ed.edition}>
+                <RetroTicket
+                  stubBg={idx % 2 === 0 ? "var(--vermilion)" : "var(--teal)"}
+                  stubText="var(--cream)"
+                  stub={
+                    <div>
+                      <span className="label block text-[10px] text-[var(--mustard)]">
+                        {ed.year}
+                      </span>
+                      <span className="mt-1 block font-display text-3xl leading-none">
+                        {ed.edition}
+                      </span>
                     </div>
-                  ))}
-                </div>
+                  }
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-dashed border-[var(--charcoal)]/20 pb-5">
+                    <div>
+                      <span className="label text-[var(--vermilion)]">
+                        {ed.year}
+                      </span>
+                      <h3 className="mt-1 font-display text-4xl leading-none text-[var(--charcoal)] sm:text-5xl">
+                        {ed.edition}
+                      </h3>
+                    </div>
+                    <p className="text-sm font-bold text-[var(--ink-muted)] sm:text-base">
+                      {ed.tagline}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+                    {ed.stats.map((st) => (
+                      <div key={st.label}>
+                        <div className="font-display text-3xl leading-none text-[var(--charcoal)] sm:text-4xl">
+                          {st.value}
+                        </div>
+                        <div className="label mt-1.5 text-[10px] text-[var(--ink-muted)]">
+                          {st.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </RetroTicket>
               </RevealBlock>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Hall of Fame */}
-      <section className="relative py-16 sm:py-24">
+      {/* Hall of Fame — Retro Poster Cards */}
+      <section className="relative border-t-2 border-[var(--charcoal)] bg-[var(--cream)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label="Hall of Fame"
@@ -94,34 +109,36 @@ export default function PastEditionsPage() {
             className="mt-12 grid gap-6 md:grid-cols-2"
           >
             {HALL_OF_FAME.map((proj) => (
-              <div
+              <SignboardPanel
                 key={proj.name}
-                className="stk flex flex-col justify-between bg-[var(--paper)] p-7 sm:p-9"
+                bg="var(--paper)"
+                accentBar={proj.accent}
+                className="flex flex-col justify-between p-7 sm:p-9"
               >
                 <div>
                   <span
-                    className="label inline-block rounded-full px-3 py-1 text-[10px] text-[var(--cream)]"
-                    style={{ background: proj.accent }}
+                    className="desi-sticker"
+                    style={{ background: proj.accent, color: "var(--cream)" }}
                   >
                     {proj.edition}
                   </span>
-                  <h3 className="mt-5 font-display text-2xl !normal-case tracking-tight sm:text-3xl">
+                  <h3 className="mt-5 font-display text-3xl !normal-case leading-none tracking-tight text-[var(--charcoal)] sm:text-4xl">
                     {proj.name}
                   </h3>
-                  <p className="mt-3 text-base font-medium leading-relaxed text-[var(--ink)]/90">
+                  <p className="mt-3 text-base font-medium leading-relaxed text-[var(--ink-muted)]">
                     {proj.summary}
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-[var(--ink)]/15 pt-4">
-                  <span className="label text-xs text-[var(--ink)]/80">
+                <div className="mt-6 flex items-center justify-between border-t-2 border-dashed border-[var(--charcoal)]/20 pt-4">
+                  <span className="label text-xs text-[var(--charcoal)]">
                     {proj.team}
                   </span>
-                  <span className="font-mono text-xs text-[var(--crimson)]">
+                  <span className="text-xs font-extrabold tracking-wider text-[var(--vermilion)] uppercase">
                     [PROJECT LINK ↗]
                   </span>
                 </div>
-              </div>
+              </SignboardPanel>
             ))}
           </RevealBlock>
         </div>

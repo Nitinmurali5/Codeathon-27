@@ -1,24 +1,31 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Outlines, Trail } from "@react-three/drei";
+import { Outlines, Trail, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import {
   ENABLE_IMPORTED_CHARACTERS,
   HybridRunner,
-  type CharacterId,
+  preloadSecondaryCharacters,
+  type RunnerAnimDebugSnapshot,
 } from "./HybridRunner";
 import {
   CHAPTERS,
-  LANDMARKS,
   PALETTE,
   PROGRESS_CURVE,
   clamp,
-  rangeProgress,
   sampleCurve,
   storyState,
 } from "@/lib/storyState";
+import type { AnimIsolationMode } from "./street/streetPlacement";
+import {
+  SQUAD_MEMBERS,
+  computeSquadSnapshot,
+  createRunnerTargets,
+  sampleCinematicCamChannel,
+  type RunnerFallbackLook as RunnerLook,
+} from "./streetChoreography";
 import {
   TRACK_LENGTH,
   createTrackFrame,
@@ -28,14 +35,6 @@ import {
   seededRandom,
   trackShaderUniforms,
 } from "./RelayTrack";
-
-interface RunnerLook {
-  suit: string;
-  cape: string;
-  hair: "spiky" | "bun" | "cap" | "puff";
-  hairColor?: string;
-  eye?: string;
-}
 
 export interface RunnerRigHandle {
   root: THREE.Group;
@@ -47,62 +46,59 @@ export interface RunnerRigHandle {
     wave: number;
     lift: number;
     look: number;
+    headYaw?: number;
+    headTilt?: number;
+    greet?: number;
+    hop?: number;
+    reach?: number;
+    style?: number;
+    snap?: boolean;
   };
+  debug?: RunnerAnimDebugSnapshot;
 }
 
-const RUNNER_SQUAD: { id: CharacterId; name: string; look: RunnerLook }[] = [
-  {
-    id: "arjun",
-    name: "Arjun",
-    look: {
-      suit: "#24201E",
-      cape: "#F4B942",
-      hair: "spiky",
-      hairColor: "#18151B",
-    },
-  },
-  {
-    id: "meera",
-    name: "Meera",
-    look: {
-      suit: "#28558F",
-      cape: "#E83E8C",
-      hair: "bun",
-      hairColor: "#18151B",
-    },
-  },
-  {
-    id: "karthik",
-    name: "Karthik",
-    look: {
-      suit: "#24201E",
-      cape: "#087E83",
-      hair: "spiky",
-      hairColor: "#18151B",
-    },
-  },
-  {
-    id: "rahul",
-    name: "Rahul",
-    look: {
-      suit: "#D8C3A5",
-      cape: "#D93828",
-      hair: "spiky",
-      hairColor: "#18151B",
-      eye: "#2a0a14",
-    },
-  },
-  {
-    id: "nandini",
-    name: "Nandini",
-    look: {
-      suit: "#C76D45",
-      cape: "#2B5B84",
-      hair: "puff",
-      hairColor: "#18151B",
-    },
-  },
-];
+export interface CharDebugEntry {
+  name: string;
+  visible: boolean;
+  speedMps: number;
+  rootYawDeg: number;
+  anim?: RunnerAnimDebugSnapshot;
+}
+
+export interface CharAnomalyRecord {
+  frame: number;
+  p: number;
+  chapter: string;
+  name: string;
+  reason: string;
+  bodyUpY: number;
+  bodyEulerDeg: [number, number, number];
+  headEulerDeg: [number, number, number];
+  weights: string;
+  history: {
+    frame: number;
+    p: number;
+    dt: number;
+    mode: string;
+    wIdle: number;
+    wWalk: number;
+    wSprint: number;
+    wJump: number;
+    bodyUpY: number;
+    bodyEulerDeg: [number, number, number];
+  }[];
+}
+
+export interface CharDebugReport {
+  p: number;
+  chapter: string;
+  dtMs: number;
+  scrollVel: number;
+  animMode: AnimIsolationMode;
+  debugCharFilter: string | null;
+  entries: CharDebugEntry[];
+  anomalies: CharAnomalyRecord[];
+}
 
 const EYE_POS = new THREE.Vector3(-0.31, -0.03, 0.95).normalize().multiplyScalar(0.415);
 const EYE_YAW = Math.atan2(EYE_POS.x, EYE_POS.z);
@@ -556,48 +552,6 @@ function ProceduralRunner({
   );
 }
 
-const LANE_OFFSETS = [-0.36, 0.36, -1.08, 1.08, 0.0];
-const START_U = [
-  0,
-  LANDMARKS.pass + 0.002,
-  LANDMARKS.pass + 0.0005,
-  LANDMARKS.pass + 0.0035,
-  LANDMARKS.pass + 0.005,
-];
-const SQUAD_SPREAD = [-0.0012, 0.0016, -0.0004, 0.0004, -0.0028];
-
-/** [progress, camFwd, camUp, camRight, lookFwd, lookUp, lookRight, fov] */
-const CAMERA_KEYFRAMES: ReadonlyArray<readonly number[]> = [
-  [0, 6.2, 2.0, 2.1, -2.0, 1.7, 0.3, 42],
-  [0.06, 6.8, 2.2, 2.3, -1.5, 1.7, 0.2, 42],
-  [0.11, -5.8, 2.3, 2.0, 4.5, 1.3, -0.6, 44],
-  [0.18, -6.4, 2.6, -2.2, 5.5, 1.5, 0.8, 44],
-  [0.245, 7.8, 3.4, -5.8, -1.5, 2.0, 2.8, 44],
-  [0.3, -6.8, 3.2, 0.8, 10, 2.4, 0, 46],
-  [0.36, -6.4, 3.1, -1.5, 11, 2.6, 0, 48],
-  [0.425, 7.5, 3.4, 1.8, -4.5, 2.0, 0, 46],
-  [0.47, 5.8, 2.5, 3.6, 0, 1.5, 1.0, 42],
-  [0.525, 8.6, 5.2, 7.2, -2.5, 1.5, 0, 45],
-  [0.565, 4.8, 2.1, 5.4, 2.0, 1.4, 0, 42],
-  [0.6, 4.0, 2.1, 5.2, 1.8, 1.4, 0, 42],
-  [0.635, -6.4, 2.6, 2.2, 5, 1.4, -0.8, 42],
-  [0.7, -5.8, 1.8, -1.8, 9, 3.6, 2.2, 46],
-  [0.75, -3.4, 4.0, -8.8, 2.2, 4.2, 4.6, 44],
-  [0.8, 6.8, 2.6, -2.4, -2.5, 1.8, 1.2, 44],
-  [0.86, -6.2, 2.5, -1.6, 4.5, 1.5, -0.6, 42],
-  [0.915, -5.8, 2.3, 0.8, 5.5, 2.0, -0.2, 44],
-  [0.955, -4.8, 2.7, 1.8, 6.0, 2.8, -0.2, 46],
-  [0.985, -4.8, 3.1, 2.1, 6.5, 3.0, -0.2, 47],
-  [1, -5.0, 3.3, 2.2, 7.0, 3.1, -0.2, 48],
-];
-
-function sampleCamChannel(p: number, col: number): number {
-  return sampleCurve(
-    CAMERA_KEYFRAMES.map((row) => [row[0], row[col]] as const),
-    p
-  );
-}
-
 function lerpAngle(current: number, target: number, alpha: number): number {
   let diff = target - current;
   while (diff > Math.PI) diff -= Math.PI * 2;
@@ -610,11 +564,20 @@ const vecB = new THREE.Vector3();
 const quatA = new THREE.Quaternion();
 const quatB = new THREE.Quaternion();
 const runnerFrame = createTrackFrame();
+const runnerTargets = createRunnerTargets();
+
+const RING_BUFFER_SIZE = 90;
 
 export default function RelayRunners({
   qualityTier = "high",
+  animMode = "hybrid",
+  debugCharFilter = null,
+  onCharDebug,
 }: {
   qualityTier?: "high" | "low";
+  animMode?: AnimIsolationMode;
+  debugCharFilter?: string | null;
+  onCharDebug?: (report: CharDebugReport) => void;
 } = {}) {
   const rig0 = useRef<RunnerRigHandle | null>(null);
   const rig1 = useRef<RunnerRigHandle | null>(null);
@@ -635,28 +598,62 @@ export default function RelayRunners({
     []
   );
   const trailColor = useMemo(() => new THREE.Color(PALETTE.sun).multiplyScalar(2.2), []);
+  const [secondaryMounted, setSecondaryMounted] = useState(
+    () => !ENABLE_IMPORTED_CHARACTERS || storyState.target > 0.05
+  );
+
+  useEffect(() => {
+    return () => {
+      batonBodyMat.dispose();
+      batonCapMat.dispose();
+    };
+  }, [batonBodyMat, batonCapMat]);
+
+  useEffect(() => {
+    if (secondaryMounted || !ENABLE_IMPORTED_CHARACTERS) return;
+    const t = window.setTimeout(() => {
+      preloadSecondaryCharacters();
+      setSecondaryMounted(true);
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [secondaryMounted]);
 
   const { camera, size } = useThree();
   const camState = useRef({
-    pos: new THREE.Vector3(5, 2, 12),
-    look: new THREE.Vector3(0, 1.2, 0),
-    fwd: 6.2,
-    up: 2.0,
-    right: 2.1,
-    lookFwd: -2.0,
-    lookUp: 1.7,
-    lookRight: 0.3,
+    pos: new THREE.Vector3(3.6, 3.5, 15.8),
+    look: new THREE.Vector3(-0.3, 2.3, -1.5),
+    fwd: -7.8,
+    up: 3.5,
+    right: 3.6,
+    lookFwd: 9.5,
+    lookUp: 2.3,
+    lookRight: -0.3,
     init: false,
     liftKey: -1,
   });
   const runnerState = useRef({
-    u: [0, START_U[1], START_U[2], START_U[3], START_U[4]],
-    yaw: [0, 0, 0, 0, 0],
-    lane: [0, LANE_OFFSETS[1], LANE_OFFSETS[2], LANE_OFFSETS[3], LANE_OFFSETS[4]],
+    u: SQUAD_MEMBERS.map((m) => m.waitU),
+    yaw: SQUAD_MEMBERS.map(() => 0),
+    lane: SQUAD_MEMBERS.map((m) => m.waitLane),
+    groundY: SQUAD_MEMBERS.map((m): number => (Math.abs(m.waitLane) >= 3.22 ? 0.16 : 0)),
+    scrollVel: 0,
+    debugAcc: 0,
+    frameCount: 0,
+    lastP: 0,
+    init: false,
+    dt: 1 / 60,
+    batonPassT: 0,
+    batonGlow: 0,
+    shouldSnapRigs: true,
+    speeds: SQUAD_MEMBERS.map(() => 0),
   });
-
-  const passChapter = CHAPTERS.find((c) => c.id === "pass")!;
-  const ideaChapter = CHAPTERS.find((c) => c.id === "idea")!;
+  const ringRef = useRef<{
+    history: CharAnomalyRecord["history"][];
+    anomalies: CharAnomalyRecord[];
+  }>({
+    history: SQUAD_MEMBERS.map(() => []),
+    anomalies: [],
+  });
 
   useEffect(() => {
     return () => {
@@ -668,72 +665,96 @@ export default function RelayRunners({
     };
   }, [batonBodyMat, batonCapMat, camera]);
 
+  // Phase 1 (priority -2): compute deterministic scroll targets and update root poses BEFORE HybridRunner (-1)
   useFrame((_, delta) => {
     const dt = Math.max(Math.min(delta, 0.05), 0.0001);
     let snapped = false;
     if (storyState.snap) {
       storyState.p = storyState.target;
       camState.current.init = false;
+      runnerState.current.init = false;
       storyState.snap = false;
       snapped = true;
     }
     if (storyState.reduced || snapped) {
       storyState.p = storyState.target;
     } else {
-      storyState.p += (storyState.target - storyState.p) * (1 - Math.exp(-3.2 * dt));
+      storyState.p += (storyState.target - storyState.p) * (1 - Math.exp(-3.4 * dt));
       if (Math.abs(storyState.target - storyState.p) < 1e-5) {
         storyState.p = storyState.target;
       }
     }
 
     const p = storyState.p;
+    if (!secondaryMounted && (p > 0.05 || storyState.target > 0.05)) {
+      preloadSecondaryCharacters();
+      setSecondaryMounted(true);
+    }
     const h = sampleCurve(PROGRESS_CURVE, p);
     trackShaderUniforms.uLit.value = h;
 
     const now = performance.now() / 1000;
-    const cheer = rangeProgress(p, 0.93, 0.95);
-    const squadJoin = rangeProgress(p, passChapter.from + 0.06, passChapter.from + 0.13);
+    const { batonPassT, batonGlow } = computeSquadSnapshot(p, h, runnerTargets);
+    const shouldSnapRigs = !runnerState.current.init || snapped || storyState.reduced;
+    runnerState.current.init = true;
+    runnerState.current.dt = dt;
+    runnerState.current.batonPassT = batonPassT;
+    runnerState.current.batonGlow = batonGlow;
+    runnerState.current.shouldSnapRigs = shouldSnapRigs;
+    runnerState.current.frameCount += 1;
 
-    for (let i = 0; i < RUNNER_SQUAD.length; i++) {
+    if (shouldSnapRigs) {
+      runnerState.current.scrollVel = 0;
+    } else {
+      const rawVel = Math.abs(p - runnerState.current.lastP) / dt;
+      runnerState.current.scrollVel +=
+        (rawVel - runnerState.current.scrollVel) * (1 - Math.exp(-10 * dt));
+    }
+    runnerState.current.lastP = p;
+    const effectiveVel =
+      runnerState.current.scrollVel < 0.004 ? 0 : runnerState.current.scrollVel;
+    const scrollMotion = clamp(effectiveVel * 12, 0, 1);
+
+    for (let i = 0; i < SQUAD_MEMBERS.length; i++) {
       const rig = rigRefs[i].current;
       if (!rig) continue;
 
-      let u: number;
-      let targetLane: number;
-      let wave = 0;
-      if (i === 0) {
-        u = h + SQUAD_SPREAD[0] * squadJoin;
-        targetLane = LANE_OFFSETS[0] * squadJoin;
-      } else {
-        u = Math.max(START_U[i], h + SQUAD_SPREAD[i]);
-        targetLane = LANE_OFFSETS[i];
-      }
+      const tgt = runnerTargets[i];
+      const matchesFilter = !debugCharFilter || SQUAD_MEMBERS[i].id === debugCharFilter;
+      rig.root.visible = tgt.visible && matchesFilter;
 
-      const du = u - runnerState.current.u[i];
+      const prevU = runnerState.current.u[i];
+      const u = shouldSnapRigs
+        ? tgt.u
+        : prevU + (tgt.u - prevU) * (1 - Math.exp(-10 * dt));
       runnerState.current.u[i] = u;
-      const dist = Math.abs(du) * TRACK_LENGTH;
-      const speed = dist / dt;
-      const runAmt = clamp((speed - 0.4) / 3);
+
+      const dist = shouldSnapRigs ? 0 : Math.abs(u - prevU) * TRACK_LENGTH;
+      const speed = shouldSnapRigs ? 0 : dist / dt;
+      runnerState.current.speeds[i] = speed;
+      const rawMotion = Math.max(clamp((speed - 0.18) / 1.5), scrollMotion * 0.85);
+      const motionAlpha = rawMotion < 0.04 ? 0 : rawMotion;
+      const runAmt = tgt.gaitCap * motionAlpha * (1 - tgt.cheer);
 
       sampleTrackFrame(u, runnerFrame);
       const fwdYaw = Math.atan2(runnerFrame.fwd.x, runnerFrame.fwd.z);
+      const targetYaw = fwdYaw + tgt.yawOffset;
 
-      let targetYaw: number;
-      if (i > 0 && u <= START_U[i] + 1e-6) {
-        const gap = START_U[i] - h;
-        targetYaw = fwdYaw + (gap < 0.01 ? 0 : Math.PI);
-        wave = i === 1 ? clamp(1 - gap / 0.05) * (gap > 0.004 ? 1 : 0) : 0;
+      if (shouldSnapRigs) {
+        runnerState.current.yaw[i] = targetYaw;
+        runnerState.current.lane[i] = tgt.lane;
+        runnerState.current.groundY[i] = tgt.groundY;
       } else {
-        targetYaw = du < 0 ? fwdYaw + Math.PI : fwdYaw;
+        runnerState.current.yaw[i] = lerpAngle(
+          runnerState.current.yaw[i],
+          targetYaw,
+          1 - Math.exp(-7.5 * dt)
+        );
+        runnerState.current.lane[i] +=
+          (tgt.lane - runnerState.current.lane[i]) * (1 - Math.exp(-6.5 * dt));
+        runnerState.current.groundY[i] +=
+          (tgt.groundY - runnerState.current.groundY[i]) * (1 - Math.exp(-8 * dt));
       }
-
-      runnerState.current.yaw[i] = lerpAngle(
-        runnerState.current.yaw[i],
-        targetYaw,
-        1 - Math.exp(-8 * dt)
-      );
-      runnerState.current.lane[i] +=
-        (targetLane - runnerState.current.lane[i]) * (1 - Math.exp(-4 * dt));
 
       let jumpY = 0;
       if (i === 0) {
@@ -744,15 +765,123 @@ export default function RelayRunners({
       rig.root.position
         .copy(runnerFrame.pos)
         .addScaledVector(runnerFrame.right, runnerState.current.lane[i]);
-      rig.root.position.y += jumpY;
+      rig.root.position.y += runnerState.current.groundY[i] + jumpY;
       rig.root.rotation.y = runnerState.current.yaw[i];
-      rig.pose.run = runAmt * (1 - cheer);
+
+      rig.pose.run = runAmt;
       rig.pose.stride = dist;
-      rig.pose.cheer = cheer;
-      rig.pose.wave = wave;
+      rig.pose.cheer = tgt.cheer;
+      rig.pose.wave = tgt.wave;
       rig.pose.lift = ENABLE_IMPORTED_CHARACTERS ? jumpY : 0;
-      rig.pose.look = i === 0 ? 1 : 0.4;
-      rig.root.visible = i === 0 || p > passChapter.from - 0.1;
+      rig.pose.look = tgt.look;
+      rig.pose.headYaw = tgt.headYaw;
+      rig.pose.headTilt = tgt.headTilt;
+      rig.pose.greet = tgt.greet;
+      rig.pose.hop = tgt.hop;
+      rig.pose.reach = tgt.reach;
+      rig.pose.style = SQUAD_MEMBERS[i].styleIndex;
+      rig.pose.snap = shouldSnapRigs;
+    }
+  }, -2);
+
+  // Phase 2 (priority 0): after HybridRunner (-1) updates skeletons, sync baton, camera, & debug telemetry
+  useFrame(() => {
+    const dt = runnerState.current.dt;
+    const p = storyState.p;
+    if (!secondaryMounted && (p > 0.05 || storyState.target > 0.05)) {
+      preloadSecondaryCharacters();
+      setSecondaryMounted(true);
+    }
+    const h = sampleCurve(PROGRESS_CURVE, p);
+    const now = performance.now() / 1000;
+    const batonPassT = runnerState.current.batonPassT;
+    const batonGlow = runnerState.current.batonGlow;
+    const effectiveVel =
+      runnerState.current.scrollVel < 0.004 ? 0 : runnerState.current.scrollVel;
+
+    if (onCharDebug) {
+      const activeChapter =
+        CHAPTERS.find((c) => p >= c.from && p < c.to)?.name ?? CHAPTERS[0].name;
+
+      // Record bounded diagnostic ring buffer & anomaly log ONLY when ?debugChars=1 is enabled
+      for (let i = 0; i < SQUAD_MEMBERS.length; i++) {
+        const rig = rigRefs[i].current;
+        const dbg = rig?.debug;
+        if (!rig || !rig.root.visible || !dbg) continue;
+
+        const buf = ringRef.current.history[i];
+        buf.push({
+          frame: runnerState.current.frameCount,
+          p,
+          dt: dbg.dt,
+          mode: dbg.mode,
+          wIdle: dbg.wIdle,
+          wWalk: dbg.wWalk,
+          wSprint: dbg.wSprint,
+          wJump: dbg.wJump,
+          bodyUpY: dbg.bodyUpY,
+          bodyEulerDeg: [...dbg.bodyEulerDeg] as [number, number, number],
+        });
+        if (buf.length > RING_BUFFER_SIZE) buf.shift();
+
+        if (dbg.invalidTransform || !dbg.running) {
+          const reason = !dbg.running && animMode !== "rest" && animMode !== "procedural"
+            ? "mixer_not_running"
+            : dbg.nonNormQuat
+              ? "non_norm_quat"
+              : dbg.scaleDev > 0.05
+                ? "scale_dev"
+                : dbg.bodyUpY < 0.72
+                  ? "excessive_tilt"
+                  : "non_finite_root";
+          const last = ringRef.current.anomalies[ringRef.current.anomalies.length - 1];
+          if (!last || last.name !== SQUAD_MEMBERS[i].name || runnerState.current.frameCount - last.frame > 12) {
+            ringRef.current.anomalies.push({
+              frame: runnerState.current.frameCount,
+              p,
+              chapter: activeChapter,
+              name: SQUAD_MEMBERS[i].name,
+              reason,
+              bodyUpY: dbg.bodyUpY,
+              bodyEulerDeg: [...dbg.bodyEulerDeg] as [number, number, number],
+              headEulerDeg: [...dbg.headEulerDeg] as [number, number, number],
+              weights: `I:${dbg.wIdle.toFixed(2)} W:${dbg.wWalk.toFixed(2)} S:${dbg.wSprint.toFixed(2)} J:${dbg.wJump.toFixed(2)}`,
+              history: buf.slice(-15),
+            });
+            if (ringRef.current.anomalies.length > 24) {
+              ringRef.current.anomalies.shift();
+            }
+          }
+        }
+      }
+
+      runnerState.current.debugAcc += dt;
+      if (runnerState.current.debugAcc >= 0.12) {
+        runnerState.current.debugAcc = 0;
+        const report: CharDebugReport = {
+          p,
+          chapter: activeChapter,
+          dtMs: Math.round(dt * 10000) / 10,
+          scrollVel: effectiveVel,
+          animMode,
+          debugCharFilter,
+          entries: SQUAD_MEMBERS.map((m, i) => {
+            const rig = rigRefs[i].current;
+            return {
+              name: m.name,
+              visible: Boolean(rig?.root.visible),
+              speedMps: runnerState.current.speeds[i],
+              rootYawDeg: Math.round(((runnerState.current.yaw[i] * 180) / Math.PI) * 10) / 10,
+              anim: rig?.debug ? { ...rig.debug } : undefined,
+            };
+          }),
+          anomalies: [...ringRef.current.anomalies],
+        };
+        onCharDebug(report);
+        if (typeof window !== "undefined") {
+          (window as unknown as Record<string, unknown>).__CODEATHON_ANIM_DEBUG__ = report;
+        }
+      }
     }
 
     const r0 = rigRefs[0].current;
@@ -765,18 +894,15 @@ export default function RelayRunners({
       r0.hand.getWorldQuaternion(quatA);
       r1.hand.getWorldQuaternion(quatB);
 
-      const tPass = rangeProgress(p, 0.578, 0.594);
-      const smoothPass = tPass * tPass * (3 - 2 * tPass);
-      batonRef.current.position.lerpVectors(vecA, vecB, smoothPass);
-      batonRef.current.position.y += 0.35 * Math.sin(smoothPass * Math.PI);
-      batonRef.current.quaternion.slerpQuaternions(quatA, quatB, smoothPass);
+      batonRef.current.position.lerpVectors(vecA, vecB, batonPassT);
+      batonRef.current.position.y += 0.24 * Math.sin(batonPassT * Math.PI);
+      batonRef.current.quaternion.slerpQuaternions(quatA, quatB, batonPassT);
       storyState.baton.copy(batonRef.current.position);
 
-      const charge = rangeProgress(p, ideaChapter.from, ideaChapter.to - 0.03);
-      const pulse = 1 + 0.08 * Math.sin(6 * now) * charge;
-      batonBodyMat.color.set(PALETTE.sun).multiplyScalar((0.35 + 3.2 * charge) * pulse);
+      const pulse = 1 + 0.08 * Math.sin(6 * now) * batonGlow;
+      batonBodyMat.color.set(PALETTE.sun).multiplyScalar((0.35 + 3.2 * batonGlow) * pulse);
       if (batonLightRef.current) {
-        batonLightRef.current.intensity = (1.2 + 9 * charge) * pulse;
+        batonLightRef.current.intensity = (1.2 + 9 * batonGlow) * pulse;
       }
     }
 
@@ -784,17 +910,17 @@ export default function RelayRunners({
     storyState.focus.copy(runnerFrame.pos);
 
     const narrow = size.width < 820 || size.width / size.height < 0.85;
-    const distScale = narrow ? 1.15 : 1;
-    const targetFwd = sampleCamChannel(p, 1) * distScale;
-    const targetUp = sampleCamChannel(p, 2) * (narrow ? 1.2 : 1) + 0.3 * storyState.pointer.y;
-    const targetRight = sampleCamChannel(p, 3) * distScale - 0.5 * storyState.pointer.x;
-    const targetLookFwd = sampleCamChannel(p, 4);
-    const targetLookUp = sampleCamChannel(p, 5);
-    const targetLookRight = sampleCamChannel(p, 6) * (narrow ? 0 : 1);
+    const distScale = narrow ? 1.12 : 1;
+    const targetFwd = sampleCinematicCamChannel(p, 1) * distScale;
+    const targetUp =
+      sampleCinematicCamChannel(p, 2) * (narrow ? 1.15 : 1) + 0.25 * storyState.pointer.y;
+    const targetRight =
+      sampleCinematicCamChannel(p, 3) * (narrow ? 0.9 : 1) - 0.45 * storyState.pointer.x;
+    const targetLookFwd = sampleCinematicCamChannel(p, 4);
+    const targetLookUp = sampleCinematicCamChannel(p, 5);
+    const targetLookRight = sampleCinematicCamChannel(p, 6) * (narrow ? 0.25 : 1);
 
-    // Smooth camera offsets in track-frame space so forward/reverse fast scrolling
-    // follows the curved street corridor instead of cutting through roadside buildings.
-    const camAlpha = !camState.current.init || storyState.reduced ? 1 : 1 - Math.exp(-5.5 * dt);
+    const camAlpha = !camState.current.init || storyState.reduced ? 1 : 1 - Math.exp(-5.2 * dt);
     camState.current.fwd += (targetFwd - camState.current.fwd) * camAlpha;
     camState.current.up += (targetUp - camState.current.up) * camAlpha;
     camState.current.right += (targetRight - camState.current.right) * camAlpha;
@@ -832,7 +958,7 @@ export default function RelayRunners({
         }
       }
 
-      const targetFov = sampleCamChannel(p, 7) + (narrow ? 12 : 0);
+      const targetFov = sampleCinematicCamChannel(p, 7) + (narrow ? 11 : 0);
       if (Math.abs(camera.fov - targetFov) > 0.01) {
         camera.fov += (targetFov - camera.fov) * camAlpha;
         camera.updateProjectionMatrix();
@@ -842,8 +968,8 @@ export default function RelayRunners({
 
   return (
     <>
-      {RUNNER_SQUAD.map((runner, idx) =>
-        ENABLE_IMPORTED_CHARACTERS ? (
+      {SQUAD_MEMBERS.map((runner, idx) =>
+        ENABLE_IMPORTED_CHARACTERS && (idx === 0 || secondaryMounted) ? (
           <Suspense
             key={runner.id}
             fallback={<ProceduralRunner look={runner.look} rigRef={rigRefs[idx]} />}
@@ -852,6 +978,7 @@ export default function RelayRunners({
               characterId={runner.id}
               rigRef={rigRefs[idx]}
               qualityTier={qualityTier}
+              animMode={animMode}
             />
           </Suspense>
         ) : (

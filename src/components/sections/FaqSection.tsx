@@ -10,18 +10,19 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id={id} className="relative py-24 sm:py-32">
-      <div className="mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-10 lg:grid-cols-[1fr_1.6fr] lg:px-16">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+    <section id={id} className="band-cream band-pad relative">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-5 sm:px-10 lg:grid-cols-[1fr_1.6fr] lg:px-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
+            variant="editorial"
             label="FAQ"
             title={"Got\nquestions?"}
             sub={`Everything you need before you start building at ${EVENT_META.name}.`}
           />
 
-          <div className="mt-10 hidden items-center gap-4 lg:flex">
-            <div className="grid h-20 w-20 place-items-center rounded-2xl border-2 border-[var(--ink)] bg-[var(--sun)] shadow-[0_5px_0_0_var(--ink)] transition-transform duration-300 hover:-rotate-6">
-              <span className="font-display text-2xl text-[var(--ink)]">?</span>
+          <div className="mt-7 hidden items-center gap-4 border-t-2 border-[var(--charcoal)]/20 pt-5 lg:flex">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[5px] border-2 border-[var(--charcoal)] bg-[var(--mustard)]">
+              <span className="font-display text-2xl leading-none text-[var(--charcoal)]">?</span>
             </div>
             <div>
               <p className="label text-[var(--crimson)]">Need more help?</p>
@@ -80,13 +81,13 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
 
                   <span
                     aria-hidden="true"
-                    className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[var(--ink)] transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+                    className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-[5px] border-2 border-[var(--charcoal)] transition-all duration-300 ${
                       expanded
-                        ? "rotate-[135deg] bg-[var(--crimson)] text-[var(--cream)]"
-                        : "bg-[var(--paper)] text-[var(--ink)]"
+                        ? "rotate-45 bg-[var(--rani)] text-[var(--cream)]"
+                        : "bg-[var(--paper)] text-[var(--charcoal)]"
                     }`}
                   >
-                    <span className="font-mono text-lg leading-none">+</span>
+                    <span className="text-lg font-black leading-none">+</span>
                   </span>
                 </button>
 

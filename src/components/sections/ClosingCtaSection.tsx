@@ -41,15 +41,19 @@ export default function ClosingCtaSection({
   }, [title]);
 
   return (
-    <section className="relative flex flex-col justify-end overflow-hidden py-24 sm:py-32">
+    <section className="band-cream band-pad relative flex flex-col justify-end overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="desi-halftone pointer-events-none absolute inset-x-0 top-0 h-44 opacity-35"
+      />
       <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
-        <span className="label rounded-full border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-[var(--ink)]">
-          {EVENT_META.name} · {EVENT_META.hashtag}
+        <span className="desi-sticker bg-[var(--mustard)] text-[var(--charcoal)]">
+          ◆ {EVENT_META.name} · {EVENT_META.hashtag}
         </span>
 
         <h2
           ref={headingRef}
-          className="mt-8 font-display text-[clamp(36px,7vw,108px)] leading-[0.96] tracking-[-0.04em]"
+          className="mt-5 font-display text-[clamp(48px,8.5vw,132px)] leading-[0.84] tracking-[0.01em] text-[var(--charcoal)]"
         >
           {title.split(" ").map((word, idx) => (
             <span
@@ -58,7 +62,7 @@ export default function ClosingCtaSection({
             >
               <span
                 className={`fc-word inline-block ${
-                  idx === 2 ? "text-[var(--crimson)]" : ""
+                  idx === 2 ? "text-[var(--vermilion)]" : ""
                 }`}
               >
                 {word}
@@ -67,36 +71,39 @@ export default function ClosingCtaSection({
           ))}
         </h2>
 
-        <p className="mt-8 max-w-xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-xl">
-          Round 01 runs online {EVENT_META.date} (Finale Lineup {EVENT_META.shortlistDate}).
-          Teams of {EVENT_META.teamSize} meet at {EVENT_META.venue} on{" "}
-          {EVENT_META.finaleDate} for an {EVENT_META.hours}-hour sprint.
+        <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-[var(--ink-muted)] sm:text-xl">
+          Round 01 runs online {EVENT_META.date} (Finale Lineup{" "}
+          {EVENT_META.shortlistDate}). Teams of {EVENT_META.teamSize} meet at{" "}
+          {EVENT_META.venue} on {EVENT_META.finaleDate} for an{" "}
+          {EVENT_META.hours}-hour sprint.
         </p>
 
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={EVENT_META.registerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+            className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
           >
             {EVENT_META.registerLabel} ↗
           </a>
           <TransitionLink
             href="/event"
-            className="btn-ghost text-[var(--ink)]"
+            className="btn-ghost border-[var(--charcoal)] bg-[var(--paper)] text-[var(--charcoal)]"
           >
             Read the rules →
           </TransitionLink>
         </div>
 
-        <RevealBlock variant="pop" delay={0.1} className="mt-12 w-full max-w-4xl">
-          <div className="overflow-hidden rounded-[28px] border-[3px] border-[var(--ink)] bg-[var(--paper)] p-2 shadow-[0_12px_0_0_var(--ink)] sm:p-3">
-            <img
-              src="/images/poster.jpg"
-              alt={`${EVENT_META.name} official event poster`}
-              className="block h-auto w-full rounded-[20px]"
-            />
+        <RevealBlock variant="pop" delay={0.1} className="mt-9 w-full max-w-4xl">
+          <div className="overflow-hidden rounded-[8px] border-2 border-[var(--charcoal)] bg-[var(--vermilion)] p-2.5 sm:p-3.5">
+            <div className="overflow-hidden rounded-[4px] border-2 border-[var(--charcoal)] bg-[var(--paper)]">
+              <img
+                src="/images/poster.jpg"
+                alt={`${EVENT_META.name} official event poster`}
+                className="block h-auto w-full"
+              />
+            </div>
           </div>
         </RevealBlock>
       </div>

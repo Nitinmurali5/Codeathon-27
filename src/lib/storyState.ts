@@ -23,12 +23,12 @@ export interface StoryChapter {
 }
 
 export const CHAPTERS: StoryChapter[] = [
-  { id: "start", name: "Start", from: 0, to: 0.1 },
-  { id: "idea", name: "Ideate", from: 0.1, to: 0.29 },
-  { id: "tracks", name: "Tracks", from: 0.29, to: 0.47 },
-  { id: "pass", name: "Handoff", from: 0.47, to: 0.64 },
-  { id: "sprint", name: "Sprint", from: 0.64, to: 0.84 },
-  { id: "finish", name: "Finish", from: 0.84, to: 1.0001 },
+  { id: "start", name: "Start", from: 0, to: 0.15 },
+  { id: "idea", name: "Ideate", from: 0.15, to: 0.33 },
+  { id: "tracks", name: "Tracks", from: 0.33, to: 0.5 },
+  { id: "pass", name: "Handoff", from: 0.5, to: 0.68 },
+  { id: "sprint", name: "Sprint", from: 0.68, to: 0.86 },
+  { id: "finish", name: "Finish", from: 0.86, to: 1.0001 },
 ];
 
 export const LANDMARKS = {
@@ -39,17 +39,27 @@ export const LANDMARKS = {
   finish: 0.955,
 } as const;
 
-/** Piecewise scroll -> normalized runner progress so start & finish hold cleanly */
+/** Piecewise scroll -> normalized squad track progress aligned to all six story chapters */
 export const PROGRESS_CURVE: ReadonlyArray<readonly [number, number]> = [
-  [0, 0],
-  [0.075, 0],
-  [0.29, 0.25],
-  [0.47, 0.455],
-  [0.555, 0.565],
-  [0.6, 0.6],
-  [0.84, 0.855],
-  [0.93, 0.963],
-  [1, 0.966],
+  [0, 0.003],
+  [0.072, 0.003],
+  [0.112, 0.038],
+  [0.15, 0.115],
+  [0.206, 0.197],
+  [0.256, 0.203],
+  [0.33, 0.315],
+  [0.366, 0.367],
+  [0.412, 0.374],
+  [0.5, 0.51],
+  [0.556, 0.568],
+  [0.62, 0.576],
+  [0.68, 0.685],
+  [0.745, 0.757],
+  [0.788, 0.765],
+  [0.86, 0.885],
+  [0.916, 0.955],
+  [0.94, 0.962],
+  [1, 0.962],
 ];
 
 /** Mutable shared state updated by scroll & read in R3F useFrame at 60fps */

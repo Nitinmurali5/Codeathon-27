@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { storyState } from "@/lib/storyState";
+import { sampleCurve, storyState } from "@/lib/storyState";
 import {
   getToonMaterial,
   rimUniforms,
@@ -33,9 +33,41 @@ import {
   ChaiApproachHybridBuildings,
   ENABLE_CHAI_CORNER_HYBRID,
 } from "./HybridChaiCornerAssets";
+import {
+  envAnim,
+  gfxPolish,
+  recordEnvMetric,
+  stepEnvironmentController,
+  type EnvQualityTier,
+} from "./streetEnvironmentAnim";
 
 const fogBaseColor = new THREE.Color(STREET_PALETTE.fogWarm);
+const fogPolishColor = new THREE.Color("#EAE3D6");
+const sunHighlightColor = new THREE.Color("#FFF2DC");
+const sunBaseColor = new THREE.Color("#FFF5E0");
 const lightOffset = new THREE.Vector3();
+
+// Smooth chapter-progressive afternoon sun intensity [0..1] (subtle emphasis, zero abrupt jumps)
+const CHAPTER_SUN_CURVE: ReadonlyArray<readonly [number, number]> = [
+  [0.0, 2.22],   // Ch1 Entrance: crisp welcoming light
+  [0.21, 2.15],  // Ch2 Chai Corner: warm inviting stall feel
+  [0.39, 2.18],  // Ch3 Market: vibrant rich colors
+  [0.58, 2.16],  // Ch4 Courtyard: balanced clear handoff
+  [0.77, 2.06],  // Ch5 Cinema Square: slightly deeper contrast so marquee pops
+  [0.95, 2.26],  // Ch6 Finale: celebratory golden key light
+  [1.0, 2.26],
+];
+
+// Subtle chapter sky fill intensity [0..1]
+const CHAPTER_HEMI_CURVE: ReadonlyArray<readonly [number, number]> = [
+  [0.0, 1.04],
+  [0.21, 1.06],
+  [0.39, 1.03],
+  [0.58, 1.05],
+  [0.77, 0.96],
+  [0.95, 1.08],
+  [1.0, 1.08],
+];
 
 function updateDaytimeAtmosphere() {
   skyState.top.set(STREET_PALETTE.skyBlue);
@@ -57,12 +89,12 @@ function DaytimeSkyDome() {
     canvas.height = 256;
     const ctx = canvas.getContext("2d")!;
     const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, "#1E5FAF"); // Deep clear zenith
-    grad.addColorStop(0.28, "#3B86DA"); // Mid-upper azure
-    grad.addColorStop(0.46, "#86C4F4"); // Lower sky blue
-    grad.addColorStop(0.54, "#CFE7FB"); // Crisp bright horizon
-    grad.addColorStop(0.68, "#D6E3EB"); // Below-horizon atmospheric haze
-    grad.addColorStop(1.0, "#B8A98A");
+    grad.addColorStop(0.0, "#1D5FB2"); // Crisp upper afternoon zenith
+    grad.addColorStop(0.28, "#478FE0"); // Vibrant mid-sky azure
+    grad.addColorStop(0.46, "#96CEF5"); // Soft pastel lower sky
+    grad.addColorStop(0.54, "#F3E8D2"); // Subtle warm sunlit horizon veil
+    grad.addColorStop(0.68, "#DFD9CE"); // Soft desaturated below-horizon mist
+    grad.addColorStop(1.0, "#C4B294");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 4, 256);
 
@@ -91,7 +123,7 @@ function DaytimeSkyDome() {
     const sunTex = new THREE.CanvasTexture(sunCanvas);
     sunTex.colorSpace = THREE.SRGBColorSpace;
 
-    const sMat = new THREE.MeshBasicMaterial({
+    const sMat = new THREE.SpriteMaterial({
       map: sunTex,
       transparent: true,
       depthWrite: false,
@@ -193,12 +225,14 @@ function ProceduralClouds() {
     if (inst.boundingSphere) inst.boundingSphere.radius += 8;
   }, [clouds, dummy]);
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const inst = meshRef.current;
-    if (!inst || storyState.reduced) return;
+    if (!inst || envAnim.tierBlend <= 0.005) return;
 
-    const t = clock.elapsedTime;
-    clouds.forEach((p, idx) => {
+    const t = envAnim.time;
+    const count = envAnim.tier === "low" ? Math.min(clouds.length, 40) : clouds.length;
+    for (let idx = 0; idx < count; idx++) {
+      const p = clouds[idx];
       dummy.position.set(
         p.basePos.x + Math.sin(t * 0.04 * p.drift + p.phase) * 6.5,
         p.basePos.y + Math.cos(t * 0.12 + p.phase) * 0.35,
@@ -207,8 +241,9 @@ function ProceduralClouds() {
       dummy.scale.copy(p.scale);
       dummy.updateMatrix();
       inst.setMatrixAt(idx, dummy.matrix);
-    });
+    }
     inst.instanceMatrix.needsUpdate = true;
+    recordEnvMetric("clouds", count, 0, 0);
   });
 
   return (
@@ -527,6 +562,45 @@ function BackgroundNeighbourhoodsAndTrees() {
   const whiteMat = getToonMaterial("#ffffff", { rim: false });
   const trunkMat = getToonMaterial(STREET_PALETTE.woodTeak, { rim: false });
 
+  // Dedicated GPU vertex-shader wind material for all 402 instanced background tree canopies (1 draw call!)
+  const canopyWindMat = useMemo(() => {
+    const mat = whiteMat.clone();
+    mat.customProgramCacheKey = () => "envCanopyWindToonV1";
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uEnvTime = envAnim.shaderUniforms.uEnvTime;
+      shader.uniforms.uEnvWind = envAnim.shaderUniforms.uEnvWind;
+      shader.uniforms.uEnvStrength = envAnim.shaderUniforms.uEnvStrength;
+      shader.vertexShader =
+        `
+        uniform float uEnvTime;
+        uniform vec3 uEnvWind;
+        uniform float uEnvStrength;
+      \n` + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 instW = vec3(instanceMatrix[3].xyz);
+          float wPhase = dot(instW.xz, uEnvWind.xz) * 0.28 + instW.x * 0.13;
+          float topMask = max(transformed.y + 0.35, 0.0);
+          float wWave = sin(uEnvTime * 1.4 + wPhase) + 0.28 * cos(uEnvTime * 2.9 + wPhase * 1.3);
+          transformed.x += wWave * 0.08 * uEnvStrength * uEnvWind.x * topMask;
+          transformed.z += wWave * 0.08 * uEnvStrength * uEnvWind.z * topMask;
+        #endif
+        `
+      );
+    };
+    return mat;
+  }, [whiteMat]);
+
+  useEffect(() => () => canopyWindMat.dispose(), [canopyWindMat]);
+
+  useFrame(() => {
+    if (envAnim.tier !== "low" && envAnim.tierBlend > 0.005) {
+      recordEnvMetric("bg-tree-shader", canopies.length, 0, 0);
+    }
+  });
+
   return (
     <group>
       <instancedMesh ref={houseRef} args={[undefined, whiteMat, houses.length]} frustumCulled={!debugCulling}>
@@ -541,7 +615,7 @@ function BackgroundNeighbourhoodsAndTrees() {
       <instancedMesh ref={trunkRef} args={[undefined, trunkMat, trunks.length]} frustumCulled={!debugCulling}>
         <cylinderGeometry args={[0.7, 1, 1, 6]} />
       </instancedMesh>
-      <instancedMesh ref={canopyRef} args={[undefined, whiteMat, canopies.length]} frustumCulled={!debugCulling}>
+      <instancedMesh ref={canopyRef} args={[undefined, canopyWindMat, canopies.length]} frustumCulled={!debugCulling}>
         <dodecahedronGeometry args={[1, 0]} />
       </instancedMesh>
       <instancedMesh ref={hillRef} args={[undefined, whiteMat, hills.length]} frustumCulled={!debugCulling}>
@@ -807,46 +881,155 @@ function StreetBuildingsAlleyPropsAndBunting() {
   );
 }
 
+/** Optional high-tier distant birds soaring softly high above the bazaar skyline (1 draw call) */
+function DistantBirds() {
+  const instRef = useRef<THREE.InstancedMesh>(null);
+  const birdCount = 10;
+  const birds = useMemo(() => {
+    const rand = seededRandom(505);
+    return Array.from({ length: birdCount }, (_, i) => ({
+      cx: (rand() - 0.5) * 80,
+      cy: 26 + rand() * 14,
+      cz: -20 - i * 26 - rand() * 14,
+      radius: 10 + rand() * 14,
+      speed: 0.22 + rand() * 0.16,
+      phase: rand() * 6.28,
+    }));
+  }, []);
+
+  const birdGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    const verts = new Float32Array([
+      -0.45, 0.12, -0.08, 0, 0, 0.18, 0, 0, -0.1,
+      0, 0, 0.18, 0.45, 0.12, -0.08, 0, 0, -0.1,
+    ]);
+    g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  const birdMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: STREET_PALETTE.charcoal, side: THREE.DoubleSide }),
+    []
+  );
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  useEffect(() => {
+    return () => {
+      birdGeo.dispose();
+      birdMat.dispose();
+    };
+  }, [birdGeo, birdMat]);
+
+  useFrame(() => {
+    const inst = instRef.current;
+    if (!inst) return;
+    const show = envAnim.tier === "high" && envAnim.enabled;
+    inst.visible = show;
+    if (!show) return;
+
+    const t = envAnim.time;
+    birds.forEach((b, i) => {
+      const a = t * b.speed + b.phase;
+      const x = b.cx + Math.cos(a) * b.radius;
+      const z = b.cz + Math.sin(a) * b.radius;
+      const flap = 0.65 + 0.45 * Math.sin(t * 7.5 + b.phase);
+      dummy.position.set(x, b.cy + Math.sin(a * 2) * 0.8, z);
+      dummy.rotation.set(0, -a, Math.sin(a) * 0.12);
+      dummy.scale.set(1, flap, 1);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    recordEnvMetric("distant-birds", birdCount, 0, 1);
+  });
+
+  return <instancedMesh ref={instRef} args={[birdGeo, birdMat, birdCount]} frustumCulled={false} />;
+}
+
 export default function IndianStreetWorld({
   qualityTier = "high",
+  envTier,
+  gfxPolishEnabled = true,
 }: {
   qualityTier?: "high" | "low";
+  envTier?: EnvQualityTier;
+  gfxPolishEnabled?: boolean;
 }) {
+  const resolvedEnvTier: EnvQualityTier = envTier ?? (qualityTier === "low" ? "low" : "high");
   const scene = useThree((s) => s.scene);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
   const dirRef = useRef<THREE.DirectionalLight>(null);
-  const fog = useMemo(() => new THREE.Fog(STREET_PALETTE.fogWarm, 105, 300), []);
+  const fog = useMemo(() => new THREE.Fog("#EAE3D6", 72, 252), []);
+  const [pageVisible, setPageVisible] = useState(true);
 
-  useFrame(({ clock }) => {
+  useEffect(() => {
+    const onVis = () => setPageVisible(!document.hidden);
+    setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useFrame(({ camera, clock }, delta) => {
+    stepEnvironmentController(camera, delta, resolvedEnvTier, pageVisible);
     updateDaytimeAtmosphere();
+
+    gfxPolish.enabled = gfxPolishEnabled;
+    gfxPolish.charRimUniforms.uCharRimStrength.value = gfxPolishEnabled ? 0.22 : 0.0;
+    rimUniforms.uRimStrength.value = gfxPolishEnabled ? 0.2 : 0.16;
+
     scene.fog = fog;
-    fog.color.copy(fogBaseColor);
+    if (gfxPolishEnabled) {
+      fog.color.copy(fogPolishColor);
+      fog.near = 74;
+      fog.far = 252;
+    } else {
+      fog.color.copy(fogBaseColor);
+      fog.near = 105;
+      fog.far = 300;
+    }
     trackShaderUniforms.uTime.value = clock.elapsedTime;
 
+    const p = storyState.p;
     if (hemiRef.current) {
-      hemiRef.current.color.set("#D6ECFF");
-      hemiRef.current.groundColor.set("#9C866E");
-      hemiRef.current.intensity = 0.95;
+      if (gfxPolishEnabled) {
+        hemiRef.current.color.set("#BBE2FF");
+        hemiRef.current.groundColor.set("#B69374");
+        hemiRef.current.intensity = sampleCurve(CHAPTER_HEMI_CURVE, p);
+      } else {
+        hemiRef.current.color.set("#D6ECFF");
+        hemiRef.current.groundColor.set("#9C866E");
+        hemiRef.current.intensity = 0.95;
+      }
     }
 
     if (dirRef.current) {
-      dirRef.current.color.set("#FFF5E0");
-      dirRef.current.intensity = 2.05;
-      dirRef.current.position.copy(storyState.focus).add(lightOffset.set(24, 34, 18));
+      if (gfxPolishEnabled) {
+        dirRef.current.color.copy(sunHighlightColor);
+        dirRef.current.intensity = sampleCurve(CHAPTER_SUN_CURVE, p);
+        dirRef.current.position.copy(storyState.focus).add(lightOffset.set(22, 29, 14));
+      } else {
+        dirRef.current.color.copy(sunBaseColor);
+        dirRef.current.intensity = 2.05;
+        dirRef.current.position.copy(storyState.focus).add(lightOffset.set(24, 34, 18));
+      }
       dirRef.current.target.position.copy(storyState.focus);
       dirRef.current.target.updateMatrixWorld();
     }
   });
 
+  const shadowMapSize = resolvedEnvTier === "high" ? 1536 : 1024;
+  const castShadows = gfxPolishEnabled ? resolvedEnvTier !== "low" : qualityTier === "high";
+
   return (
     <>
-      <hemisphereLight ref={hemiRef} intensity={0.95} />
+      <hemisphereLight ref={hemiRef} intensity={1.04} />
       <directionalLight
         ref={dirRef}
-        intensity={2.05}
-        castShadow={qualityTier === "high"}
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0006}
+        intensity={2.18}
+        castShadow={castShadows}
+        shadow-mapSize={[shadowMapSize, shadowMapSize]}
+        shadow-bias={gfxPolishEnabled ? -0.00035 : -0.0006}
+        shadow-normalBias={gfxPolishEnabled ? 0.024 : 0}
         shadow-camera-left={-26}
         shadow-camera-right={26}
         shadow-camera-top={26}
@@ -854,10 +1037,11 @@ export default function IndianStreetWorld({
         shadow-camera-near={2}
         shadow-camera-far={95}
       />
-      <ambientLight intensity={0.22} color="#F4F8FF" />
+      <ambientLight intensity={gfxPolishEnabled ? 0.24 : 0.22} color="#F4F8FF" />
 
       <DaytimeSkyDome />
       <ProceduralClouds />
+      <DistantBirds />
       <AfternoonDustMotes />
       <StreetCorridor />
       <CompoundWalls />

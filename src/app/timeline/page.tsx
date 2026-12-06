@@ -55,6 +55,8 @@ export default function TimelinePage() {
   return (
     <>
       <SubpageHero
+        surface="teal"
+        motif="truck"
         label={`Timeline · ${EVENT_META.name}`}
         title={"Every stage\nof the run"}
         badgeText="'27"
@@ -65,16 +67,16 @@ export default function TimelinePage() {
               href={EVENT_META.registerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
+              className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
             >
               {EVENT_META.registerLabel} ↗
             </a>
-            <a href="#run-sheet" className="btn-ghost text-[var(--ink)]">
+            <a href="#run-sheet" className="btn-ghost border-[var(--cream)] text-[var(--cream)]">
               8-hour run sheet
             </a>
             <TransitionLink
               href="/event"
-              className="btn-ghost text-[var(--ink)]"
+              className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
             >
               Event rules →
             </TransitionLink>
@@ -97,7 +99,7 @@ export default function TimelinePage() {
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous round"
-                className="grid h-12 w-12 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] font-mono text-base font-bold text-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                className="grid h-12 w-12 place-items-center rounded-xl border-2 border-[var(--charcoal)] bg-[var(--paper)] text-base font-black text-[var(--charcoal)] shadow-[3px_3px_0_0_var(--charcoal)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 ←
               </button>
@@ -105,14 +107,14 @@ export default function TimelinePage() {
                 type="button"
                 onClick={goNext}
                 aria-label="Next round"
-                className="grid h-12 w-12 place-items-center rounded-full border-2 border-[var(--ink)] bg-[var(--sun)] font-mono text-base font-bold text-[var(--ink)] shadow-[0_4px_0_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                className="grid h-12 w-12 place-items-center rounded-xl border-2 border-[var(--charcoal)] bg-[var(--mustard)] text-base font-black text-[var(--charcoal)] shadow-[3px_3px_0_0_var(--charcoal)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 →
               </button>
             </div>
           </div>
 
-          {/* Interactive Phase Selector Tabs */}
+          {/* Railway Route Selector Tabs */}
           <div className="mt-10 flex flex-wrap items-center gap-3">
             {TIMELINE_MILESTONES.map((item, idx) => {
               const active = idx === activeIdx;
@@ -122,18 +124,18 @@ export default function TimelinePage() {
                   type="button"
                   onClick={() => setActiveIdx(idx)}
                   aria-current={active ? "step" : undefined}
-                  className={`flex items-center gap-2.5 rounded-full border-2 border-[var(--ink)] px-4 py-2 transition-all duration-300 ${
+                  className={`flex items-center gap-2.5 rounded-xl border-2 border-[var(--charcoal)] px-4 py-2 transition-all duration-200 ${
                     active
-                      ? "bg-[var(--ink)] text-[var(--cream)] shadow-[0_4px_0_0_var(--crimson)]"
-                      : "bg-[var(--paper)] text-[var(--ink)] hover:-translate-y-0.5"
+                      ? "bg-[var(--charcoal)] text-[var(--cream)] shadow-[4px_4px_0_0_var(--vermilion)]"
+                      : "bg-[var(--paper)] text-[var(--charcoal)] shadow-[2px_2px_0_0_var(--charcoal)] hover:-translate-y-0.5"
                   }`}
                 >
                   <span
-                    className="h-2.5 w-2.5 rounded-full border border-[var(--ink)]"
+                    className="h-2.5 w-2.5 rounded-full border border-[var(--charcoal)]"
                     style={{ background: item.accent }}
                   />
                   <span className="label text-[11px]">{item.phase}</span>
-                  <span className="font-mono text-xs font-bold opacity-80">
+                  <span className="text-xs font-extrabold opacity-85">
                     · {item.date}
                   </span>
                 </button>
@@ -251,37 +253,40 @@ export default function TimelinePage() {
         </div>
       </section>
 
-      {/* Detailed On-Site Run Sheet */}
-      <section id="run-sheet" className="relative py-20 sm:py-28">
+      {/* Detailed On-Site Run Sheet — Railway Timetable Board */}
+      <section
+        id="run-sheet"
+        className="relative border-y-2 border-[var(--charcoal)] bg-[var(--paper)] py-20 sm:py-28"
+      >
         <div className="mx-auto max-w-[1300px] px-5 sm:px-10 lg:px-16">
           <SectionHeading
             label={`Round 02 · ${EVENT_META.venue}`}
             title={"The 8-hour\nrun sheet"}
           />
 
-          <div className="mt-8 inline-block rounded-2xl border-2 border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-[var(--cream)]">
-            <span className="label block text-[11px] text-[var(--sun)]">
+          <div className="mt-8 inline-block rounded-2xl border-[2.5px] border-[var(--charcoal)] bg-[var(--teal)] px-6 py-3.5 text-[var(--cream)] shadow-[5px_5px_0_0_var(--charcoal)]">
+            <span className="label block text-[11px] text-[var(--mustard)]">
               {sprintDay.date}
             </span>
-            <span className="mt-1 block font-display text-lg">
+            <span className="mt-1 block font-display text-3xl leading-none">
               {sprintDay.tab}
             </span>
           </div>
 
-          <div className="mt-8 border-b-2 border-[var(--ink)]/15">
+          <div className="mt-8 overflow-hidden rounded-[22px] border-[2.5px] border-[var(--charcoal)] bg-[var(--cream)] shadow-[6px_6px_0_0_var(--charcoal)]">
             {sprintDay.events.map((ev) => (
               <div
                 key={ev.title}
-                className="row-flood group grid gap-3 px-3 py-5 sm:grid-cols-[120px_0.85fr_1.4fr] sm:items-baseline"
-                style={{ "--flood": "var(--navy)" } as CSSProperties}
+                className="row-flood group grid gap-3 px-5 py-5 sm:grid-cols-[120px_0.85fr_1.4fr] sm:items-baseline"
+                style={{ "--flood": "#087E83" } as CSSProperties}
               >
-                <span className="font-mono text-sm font-bold text-[var(--crimson)] group-hover:text-[var(--sun)]">
+                <span className="text-sm font-extrabold text-[var(--vermilion)] group-hover:text-[var(--mustard)]">
                   {ev.step}
                 </span>
-                <h4 className="font-display text-lg !normal-case tracking-tight sm:text-xl">
+                <h4 className="font-display text-2xl !normal-case leading-none tracking-tight">
                   {ev.title}
                 </h4>
-                <p className="text-base font-medium leading-relaxed text-[var(--ink)]/90 group-hover:text-[var(--cream)]">
+                <p className="text-base font-medium leading-relaxed text-[var(--ink-muted)] group-hover:text-[var(--cream)]">
                   {ev.desc}
                 </p>
               </div>
