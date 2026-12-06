@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RevealBlock } from "@/components/MotionPrimitives";
+import { TransitionLink } from "@/components/PageTransition";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, FAQ_ITEMS } from "@/lib/eventData";
 
@@ -15,7 +16,7 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
           <SectionHeading
             label="FAQ"
             title={"Got\nquestions?"}
-            sub={`Everything you need before grabbing the baton at ${EVENT_META.name}.`}
+            sub={`Everything you need before you start building at ${EVENT_META.name}.`}
           />
 
           <div className="mt-10 hidden items-center gap-4 lg:flex">
@@ -24,9 +25,25 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
             </div>
             <div>
               <p className="label text-[var(--crimson)]">Need more help?</p>
-              <p className="mt-1 text-sm text-[var(--ink)]/70">
-                Reach us at [EMAIL]
+              <p className="mt-1 text-base font-medium text-[var(--ink)]/85">
+                Join WhatsApp after registering for updates
               </p>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <a
+                  href={EVENT_META.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="label inline-block text-xs text-[var(--crimson)] hover:underline"
+                >
+                  {EVENT_META.whatsappLabel} ↗
+                </a>
+                <TransitionLink
+                  href="/contact"
+                  className="label inline-block text-xs text-[var(--ink)] hover:text-[var(--crimson)] hover:underline"
+                >
+                  Contact coordinators →
+                </TransitionLink>
+              </div>
             </div>
           </div>
         </div>
@@ -85,7 +102,7 @@ export default function FaqSection({ id = "faq" }: { id?: string }) {
                   }}
                 >
                   <div className="overflow-hidden">
-                    <p className="pb-6 pl-10 pr-4 text-[15px] leading-relaxed text-[var(--ink)]/75 sm:pl-12">
+                    <p className="pb-6 pl-10 pr-4 text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:pl-12">
                       {item.a}
                     </p>
                   </div>

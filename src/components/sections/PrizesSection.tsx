@@ -5,9 +5,9 @@ import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, PRIZE_COINS } from "@/lib/eventData";
 
-const COIN_BG = ["var(--crimson)", "var(--navy)", "var(--sun)"];
-const COIN_TEXT = ["var(--cream)", "var(--cream)", "var(--ink)"];
-const COIN_RIM = ["#620821", "#06102e", "#b88400"];
+const COIN_BG = ["var(--sun)", "var(--crimson)", "var(--teal)"];
+const COIN_TEXT = ["var(--ink)", "var(--cream)", "var(--ink)"];
+const COIN_RIM = ["#b88400", "#620821", "#2d6d6d"];
 
 export default function PrizesSection({ id = "prizes" }: { id?: string }) {
   const [flipped, setFlipped] = useState<number | null>(null);
@@ -26,28 +26,18 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
           group
           variant="pop"
           stagger={0.14}
-          className="mt-12 grid justify-items-center gap-8 sm:mt-16 sm:gap-12 md:grid-cols-3"
+          className="mx-auto mt-12 grid max-w-5xl justify-items-center gap-8 sm:mt-16 md:grid-cols-3 md:gap-10"
         >
           {PRIZE_COINS.map((coin, idx) => {
             const isFlipped = flipped === idx;
             return (
               <div
                 key={coin.id}
-                className={`@container relative flex w-full items-start justify-center ${
-                  idx === 1 ? "" : "md:mt-12"
+                className={`relative flex w-full items-start justify-center ${
+                  idx === 1 ? "md:mt-10" : ""
                 }`}
               >
-                <div className="relative mt-[20cqw] aspect-square w-full max-w-[260px] sm:max-w-[320px]">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-[90%] left-1/2 -translate-x-1/2 select-none whitespace-pre text-center font-display text-[15cqw] leading-[0.86] text-[var(--cream)]"
-                    style={{
-                      textShadow:
-                        "-1px -1px 0 rgba(255,255,255,0.9), 1px 1px 0 rgba(21,6,11,0.14), 3px 3px 6px rgba(21,6,11,0.14)",
-                    }}
-                  >
-                    {coin.title}
-                  </span>
+                <div className="relative aspect-square w-full max-w-[270px] sm:max-w-[300px]">
 
                   <button
                     type="button"
@@ -80,13 +70,13 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
                         }}
                       >
                         <span className="absolute inset-3 rounded-full border-2 border-dashed border-current/25" />
-                        <span className="label text-[10px] opacity-75">
+                        <span className="label text-[11px] opacity-85">
                           {EVENT_META.name} · {coin.tag}
                         </span>
                         <span className="mt-3 font-display text-[clamp(24px,3.2vw,38px)] leading-none tracking-tight">
                           {coin.amount}
                         </span>
-                        <span className="mt-3 max-w-[190px] text-xs opacity-75">
+                        <span className="mt-3 max-w-[200px] text-sm font-medium opacity-90">
                           {coin.note}
                         </span>
                         <span className="label mt-5 rounded-full border border-current/30 px-3 py-1 text-[9px]">
@@ -106,16 +96,16 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
                         <span className="label text-[10px] text-[var(--crimson)]">
                           {coin.tag} breakdown
                         </span>
-                        <ul className="mt-4 w-full max-w-[210px] space-y-2.5 text-sm">
+                        <ul className="mt-4 w-full max-w-[215px] space-y-2.5 text-[15px]">
                           {coin.breakdown.map((row) => (
                             <li
                               key={row.place}
                               className="flex items-center justify-between border-b border-[var(--ink)]/15 pb-1.5"
                             >
-                              <span className="font-medium opacity-75">
+                              <span className="font-semibold opacity-90">
                                 {row.place}
                               </span>
-                              <span className="font-mono text-xs font-bold">
+                              <span className="font-mono text-sm font-bold">
                                 {row.value}
                               </span>
                             </li>
@@ -129,6 +119,15 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
             );
           })}
         </RevealBlock>
+
+        <div className="mx-auto mt-14 max-w-xl">
+          <div className="stk flex flex-wrap items-center justify-between gap-4 bg-[var(--paper)] px-6 py-4">
+            <span className="label text-[var(--crimson)]">Total Prize Pool</span>
+            <span className="font-display text-2xl text-[var(--ink)] sm:text-3xl">
+              [TOTAL PRIZE POOL]
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

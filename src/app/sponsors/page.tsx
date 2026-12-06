@@ -18,7 +18,7 @@ export default function SponsorsPage() {
       <SubpageHero
         label={`Partner with ${EVENT_META.name}`}
         title={"Fuel\nthe relay"}
-        badgeText="2.7"
+        badgeText="'27"
         sub={`Put your developer tools, APIs, and hiring pipeline in front of high-agency builders across ${EVENT_META.hours} hours.`}
         actions={
           <>
@@ -62,7 +62,7 @@ export default function SponsorsPage() {
                 <div className="font-display text-3xl text-[var(--crimson)] sm:text-4xl">
                   {r.value}
                 </div>
-                <div className="label mt-3 text-[10px] text-[var(--ink)]/65">
+                <div className="label mt-3 text-xs text-[var(--ink)]/85">
                   {r.label}
                 </div>
               </div>
@@ -91,7 +91,7 @@ export default function SponsorsPage() {
               >
                 <div>
                   <span
-                    className="label inline-block rounded-full px-3 py-1 text-[10px] text-[var(--ink)]"
+                    className="label inline-block rounded-full px-3 py-1 text-[11px] text-[var(--ink)]"
                     style={{ background: tier.accent }}
                   >
                     {tier.tier}
@@ -99,7 +99,7 @@ export default function SponsorsPage() {
                   <div className="mt-5 font-display text-2xl">
                     {tier.amount}
                   </div>
-                  <ul className="mt-6 space-y-2.5 text-sm text-[var(--ink)]/75">
+                  <ul className="mt-6 space-y-2.5 text-base font-medium text-[var(--ink)]/90">
                     {tier.perks.map((perk) => (
                       <li key={perk} className="flex items-start gap-2">
                         <span className="text-[var(--crimson)]">✦</span>
@@ -154,7 +154,7 @@ export default function SponsorsPage() {
             <h2 className="mt-4 font-display text-[clamp(36px,5vw,76px)] leading-[0.9]">
               Let&apos;s talk.
             </h2>
-            <p className="mt-4 max-w-xl text-base text-[var(--cream)]/75">
+            <p className="mt-4 max-w-xl text-base font-medium text-[var(--cream)]/90 sm:text-lg">
               Reach out to customize a track, API bounty, food partnership, or
               hiring booth for {EVENT_META.name}.
             </p>
@@ -167,7 +167,7 @@ export default function SponsorsPage() {
                 [PARTNER EMAIL] ↗
               </a>
               <span className="btn-ghost text-[var(--cream)]">
-                [ORGANIZER CONTACT NAME] · [PHONE]
+                Department of Computer and Communication Engineering · [PHONE]
               </span>
             </div>
           </div>

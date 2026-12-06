@@ -6,7 +6,7 @@ export default function SubpageHero({
   title,
   sub,
   actions,
-  badgeText = "2.7",
+  badgeText = "'27",
 }: {
   label: string;
   title: string;
@@ -29,10 +29,10 @@ export default function SubpageHero({
             as="h1"
             text={title}
             delay={0.05}
-            className="mt-6 font-display text-[clamp(44px,8vw,124px)] leading-[0.88] tracking-[-0.04em] text-[var(--ink)]"
+            className="mt-6 font-display text-[clamp(38px,6.2vw,96px)] leading-[0.9] tracking-[-0.04em] text-[var(--ink)]"
           />
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--ink)]/75 sm:text-lg">
+          <p className="mt-6 max-w-xl text-base font-medium leading-relaxed text-[var(--ink)]/90 sm:text-[19px]">
             {sub}
           </p>
 

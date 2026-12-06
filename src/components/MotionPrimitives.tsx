@@ -45,24 +45,36 @@ export function SplitHeading({
       return;
     }
 
+    const play = () => {
+      gsap.to(chars, {
+        yPercent: 0,
+        rotate: 0,
+        duration: 1,
+        ease: "expo.out",
+        stagger,
+        delay,
+        clearProps: "transform",
+      });
+    };
+
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+      gsap.set(chars, { yPercent: 115, rotate: 8, opacity: 1 });
+      play();
+      return () => gsap.killTweensOf(chars);
+    }
+
     gsap.set(chars, { yPercent: 115, rotate: 8, opacity: 1 });
     const trigger = ScrollTrigger.create({
       trigger: el,
-      start: "top 88%",
+      start: "top 92%",
       once: true,
-      onEnter: () => {
-        gsap.to(chars, {
-          yPercent: 0,
-          rotate: 0,
-          duration: 1,
-          ease: "expo.out",
-          stagger,
-          delay,
-        });
-      },
+      onEnter: play,
     });
 
-    return () => trigger.kill();
+    return () => {
+      trigger.kill();
+      gsap.killTweensOf(chars);
+    };
   }, [text, delay, stagger]);
 
   return (
@@ -122,27 +134,38 @@ export function RevealBlock({
     if (variant === "left") Object.assign(fromVars, { x: -80, rotate: -2 });
     if (variant === "right") Object.assign(fromVars, { x: 80, rotate: 2 });
 
+    const play = () => {
+      gsap.to(targets, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotate: 0,
+        duration: variant === "pop" ? 0.8 : 1.0,
+        ease: variant === "pop" ? "back.out(1.2)" : "expo.out",
+        stagger,
+        delay,
+        clearProps: "transform",
+      });
+    };
+
     gsap.set(targets, fromVars);
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+      play();
+      return () => gsap.killTweensOf(targets);
+    }
+
     const trigger = ScrollTrigger.create({
       trigger: el,
-      start: "top 90%",
+      start: "top 92%",
       once: true,
-      onEnter: () => {
-        gsap.to(targets, {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          rotate: 0,
-          duration: variant === "pop" ? 0.8 : 1.05,
-          ease: variant === "pop" ? "back.out(1.2)" : "expo.out",
-          stagger,
-          delay,
-        });
-      },
+      onEnter: play,
     });
 
-    return () => trigger.kill();
+    return () => {
+      trigger.kill();
+      gsap.killTweensOf(targets);
+    };
   }, [variant, delay, stagger, group]);
 
   return (

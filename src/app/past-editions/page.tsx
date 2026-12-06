@@ -5,7 +5,6 @@ import SectionHeading from "@/components/SectionHeading";
 import { RevealBlock } from "@/components/MotionPrimitives";
 import { TransitionLink } from "@/components/PageTransition";
 import GalleryDomeSection from "@/components/sections/GalleryDomeSection";
-import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
 import { EVENT_META, HALL_OF_FAME, PAST_EDITIONS } from "@/lib/eventData";
 
@@ -20,16 +19,16 @@ export default function PastEditionsPage() {
         actions={
           <>
             <TransitionLink
-              href="/problem-statements"
+              href="/event"
               className="btn-chunky bg-[var(--sun)] text-[var(--ink)]"
             >
-              Browse PS Vault →
+              See &apos;27 rules →
             </TransitionLink>
             <TransitionLink
-              href="/event"
+              href="/timeline"
               className="btn-ghost text-[var(--ink)]"
             >
-              See 2.7 rules
+              View timeline
             </TransitionLink>
           </>
         }
@@ -58,7 +57,7 @@ export default function PastEditionsPage() {
                       {ed.edition}
                     </h3>
                   </div>
-                  <p className="font-mono text-xs text-[var(--ink)]/65">
+                  <p className="font-mono text-sm font-semibold text-[var(--ink)]/85">
                     {ed.tagline}
                   </p>
                 </div>
@@ -69,7 +68,7 @@ export default function PastEditionsPage() {
                       <div className="font-display text-2xl text-[var(--ink)] sm:text-3xl">
                         {st.value}
                       </div>
-                      <div className="label mt-1 text-[10px] text-[var(--ink)]/60">
+                      <div className="label mt-1 text-xs text-[var(--ink)]/80">
                         {st.label}
                       </div>
                     </div>
@@ -109,13 +108,13 @@ export default function PastEditionsPage() {
                   <h3 className="mt-5 font-display text-2xl !normal-case tracking-tight sm:text-3xl">
                     {proj.name}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]/75">
+                  <p className="mt-3 text-base font-medium leading-relaxed text-[var(--ink)]/90">
                     {proj.summary}
                   </p>
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-[var(--ink)]/15 pt-4">
-                  <span className="label text-[10px] text-[var(--ink)]/60">
+                  <span className="label text-xs text-[var(--ink)]/80">
                     {proj.team}
                   </span>
                   <span className="font-mono text-xs text-[var(--crimson)]">
@@ -129,7 +128,6 @@ export default function PastEditionsPage() {
       </section>
 
       <GalleryDomeSection />
-      <TestimonialsSection />
       <ClosingCtaSection />
     </>
   );

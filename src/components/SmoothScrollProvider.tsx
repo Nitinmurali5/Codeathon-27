@@ -65,16 +65,23 @@ export default function SmoothScrollProvider({
     setLenis(instance);
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-    const onResize = () => {
+    const refreshDebounced = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 180);
+      resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 140);
     };
-    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", refreshDebounced, { passive: true });
+
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(refreshDebounced);
+      ro.observe(document.body);
+    }
     void document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
       clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
+      window.removeEventListener("resize", refreshDebounced);
       gsap.ticker.remove(tick);
       instance.destroy();
       setLenis(null);
@@ -93,8 +100,12 @@ export default function SmoothScrollProvider({
         window.scrollTo(0, 0);
       }
     }
-    const timer = setTimeout(() => ScrollTrigger.refresh(), 350);
-    return () => clearTimeout(timer);
+    const t1 = setTimeout(() => ScrollTrigger.refresh(), 350);
+    const t2 = setTimeout(() => ScrollTrigger.refresh(), 750);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [pathname, lenis]);
 
   return (
