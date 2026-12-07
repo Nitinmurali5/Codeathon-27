@@ -18,11 +18,26 @@ export async function GET(
   _req: Request,
   context: { params: Promise<{ name: string }> }
 ) {
+  const { name } = await context.params;
+
+  if (name === "status") {
+    if (process.env.NODE_ENV !== "development") {
+      return NextResponse.json({ available: false }, { status: 200 });
+    }
+    const dir = path.join(process.cwd(), "reference", "dev-sampler");
+    const available = Object.values(ALLOWED_SAMPLER_FILES).every((file) =>
+      fs.existsSync(path.join(dir, file))
+    );
+    return NextResponse.json(
+      { available },
+      { status: 200, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const { name } = await context.params;
   const filename = ALLOWED_SAMPLER_FILES[name];
   if (!filename) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

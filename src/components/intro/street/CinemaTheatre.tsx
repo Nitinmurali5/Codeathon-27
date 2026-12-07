@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import { CHAPTERS, rangeProgress, storyState } from "@/lib/storyState";
 import { getGlowMaterial, getToonMaterial } from "../RelayTrack";
 import {
   getAwningTexture,
+  getCachedStandardMaterial,
   getHandPaintedSignTexture,
   getPlasterTexture,
   getRetroCinemaPosterTexture,
@@ -41,64 +42,79 @@ export function CinemaTheatre({
 
   const sprint = useMemo(() => CHAPTERS.find((c) => c.id === "sprint")!, []);
 
-  const wallMat = useMemo(() => {
-    const tex = getPlasterTexture(STREET_PALETTE.cream, STREET_PALETTE.vermilion);
-    return new THREE.MeshToonMaterial({ map: tex, color: "#ffffff" });
-  }, []);
+  const wallMat = useMemo(
+    () =>
+      getCachedStandardMaterial("cinema:wallMat", () => {
+        const tex = getPlasterTexture(STREET_PALETTE.cream, STREET_PALETTE.vermilion);
+        return new THREE.MeshToonMaterial({ map: tex, color: "#ffffff" });
+      }),
+    []
+  );
 
-  const marqueeSignMat = useMemo(() => {
-    const tex = getHandPaintedSignTexture({
-      title: "CODEATHON TALKIES",
-      tamil: "கொண்டாட்டம் தியேட்டர்",
-      subtitle: "30-HOUR MARATHON · HOUSEFULL",
-      bg: STREET_PALETTE.vermilion,
-      fg: STREET_PALETTE.cream,
-      border: STREET_PALETTE.mustard,
-      accent: STREET_PALETTE.mustard,
-    });
-    return new THREE.MeshBasicMaterial({ map: tex });
-  }, []);
+  const marqueeSignMat = useMemo(
+    () =>
+      getCachedStandardMaterial("cinema:marqueeSignMat", () => {
+        const tex = getHandPaintedSignTexture({
+          title: "CODEATHON TALKIES",
+          tamil: "கொண்டாட்டம் தியேட்டர்",
+          subtitle: "30-HOUR MARATHON · HOUSEFULL",
+          bg: STREET_PALETTE.vermilion,
+          fg: STREET_PALETTE.cream,
+          border: STREET_PALETTE.mustard,
+          accent: STREET_PALETTE.mustard,
+        });
+        return new THREE.MeshBasicMaterial({ map: tex });
+      }) as THREE.MeshBasicMaterial,
+    []
+  );
 
-  const ticketSignMat = useMemo(() => {
-    const tex = getHandPaintedSignTexture({
-      title: "TICKETS",
-      subtitle: "BALCONY & STALL",
-      bg: STREET_PALETTE.mustard,
-      fg: STREET_PALETTE.charcoal,
-      border: STREET_PALETTE.teal,
-    });
-    return new THREE.MeshBasicMaterial({ map: tex });
-  }, []);
+  const ticketSignMat = useMemo(
+    () =>
+      getCachedStandardMaterial("cinema:ticketSignMat", () => {
+        const tex = getHandPaintedSignTexture({
+          title: "TICKETS",
+          subtitle: "BALCONY & STALL",
+          bg: STREET_PALETTE.mustard,
+          fg: STREET_PALETTE.charcoal,
+          border: STREET_PALETTE.teal,
+        });
+        return new THREE.MeshBasicMaterial({ map: tex });
+      }) as THREE.MeshBasicMaterial,
+    []
+  );
 
-  const canopyMat = useMemo(() => {
-    const tex = getAwningTexture(STREET_PALETTE.raniPink, STREET_PALETTE.mustard);
-    return new THREE.MeshToonMaterial({ map: tex, color: "#ffffff", side: THREE.DoubleSide });
-  }, []);
+  const canopyMat = useMemo(
+    () =>
+      getCachedStandardMaterial("cinema:canopyMat", () => {
+        const tex = getAwningTexture(STREET_PALETTE.raniPink, STREET_PALETTE.mustard);
+        return new THREE.MeshToonMaterial({ map: tex, color: "#ffffff", side: THREE.DoubleSide });
+      }),
+    []
+  );
 
   const posterMats = useMemo(
     () =>
-      [0, 1, 2, 3].map(
-        (v) => new THREE.MeshBasicMaterial({ map: getRetroCinemaPosterTexture(v) })
+      [0, 1, 2, 3].map((v) =>
+        getCachedStandardMaterial(
+          `cinema:poster:${v}`,
+          () => new THREE.MeshBasicMaterial({ map: getRetroCinemaPosterTexture(v) })
+        )
       ),
     []
   );
 
-  const tickMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
+  const tickMat = useMemo(
+    () =>
+      getCachedStandardMaterial(
+        "cinema:tickMat",
+        () => new THREE.MeshBasicMaterial({ toneMapped: false })
+      ),
+    []
+  );
   const onColor = useMemo(() => new THREE.Color(STREET_PALETTE.mustard).multiplyScalar(1.45), []);
   const offColor = useMemo(() => new THREE.Color("#4A3A35"), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const debugCulling = useMemo(() => isDebugCullingEnabled(), []);
-
-  useEffect(() => {
-    return () => {
-      wallMat.dispose();
-      marqueeSignMat.dispose();
-      ticketSignMat.dispose();
-      canopyMat.dispose();
-      posterMats.forEach((m) => m.dispose());
-      tickMat.dispose();
-    };
-  }, [wallMat, marqueeSignMat, ticketSignMat, canopyMat, posterMats, tickMat]);
 
   useLayoutEffect(() => {
     const ticks = ticksRef.current;
@@ -190,10 +206,13 @@ export function CinemaTheatre({
   const creamMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
   const stepMat = getToonMaterial(STREET_PALETTE.curbStone, { rim: false });
   const bulbInstMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
+    () =>
+      getCachedStandardMaterial(
+        "cinema:bulbInstMat",
+        () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })
+      ),
     []
   );
-  useEffect(() => () => bulbInstMat.dispose(), [bulbInstMat]);
 
   return (
     <group position={position} rotation-y={rotationY}>

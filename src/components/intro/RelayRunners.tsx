@@ -26,6 +26,7 @@ import {
   sampleCinematicCamChannel,
   type RunnerFallbackLook as RunnerLook,
 } from "./streetChoreography";
+import { getCachedStandardMaterial } from "./textures/proceduralTextures";
 import {
   TRACK_LENGTH,
   createTrackFrame,
@@ -590,24 +591,25 @@ export default function RelayRunners({
   const batonLightRef = useRef<THREE.PointLight>(null);
 
   const batonBodyMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.sun), toneMapped: false }),
+    () =>
+      getCachedStandardMaterial(
+        "relay:batonBodyMat",
+        () => new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.sun), toneMapped: false })
+      ) as THREE.MeshBasicMaterial,
     []
   );
   const batonCapMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.cream), toneMapped: false }),
+    () =>
+      getCachedStandardMaterial(
+        "relay:batonCapMat",
+        () => new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.cream), toneMapped: false })
+      ) as THREE.MeshBasicMaterial,
     []
   );
   const trailColor = useMemo(() => new THREE.Color(PALETTE.sun).multiplyScalar(2.2), []);
   const [secondaryMounted, setSecondaryMounted] = useState(
     () => !ENABLE_IMPORTED_CHARACTERS || storyState.target > 0.05
   );
-
-  useEffect(() => {
-    return () => {
-      batonBodyMat.dispose();
-      batonCapMat.dispose();
-    };
-  }, [batonBodyMat, batonCapMat]);
 
   useEffect(() => {
     if (secondaryMounted || !ENABLE_IMPORTED_CHARACTERS) return;
@@ -657,13 +659,11 @@ export default function RelayRunners({
 
   useEffect(() => {
     return () => {
-      batonBodyMat.dispose();
-      batonCapMat.dispose();
       if (camera instanceof THREE.PerspectiveCamera) {
         camera.clearViewOffset();
       }
     };
-  }, [batonBodyMat, batonCapMat, camera]);
+  }, [camera]);
 
   // Phase 1 (priority -2): compute deterministic scroll targets and update root poses BEFORE HybridRunner (-1)
   useFrame((_, delta) => {

@@ -2,13 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  Bloom,
-  EffectComposer,
-  ToneMapping,
-  Vignette,
-} from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { CHAPTERS, storyState } from "@/lib/storyState";
 import IndianStreetWorld from "./street/IndianStreetWorld";
@@ -36,8 +29,8 @@ import {
 import RelayRunners, { type CharDebugReport } from "./RelayRunners";
 
 const DPR_TIERS: Record<EnvQualityTier, [number, number]> = {
-  high: [1, 1.75],
-  medium: [1, 1.3],
+  high: [1, 1.5],
+  medium: [1, 1.25],
   low: [1, 1.05],
 };
 
@@ -357,11 +350,11 @@ export default function StoryCanvas({
   onReady?: () => void;
   onContextLost?: (lost: boolean) => void;
 }) {
-  const [contextOk, setContextOk] = useState(false);
   const [gl, setGl] = useState<THREE.WebGLRenderer | null>(null);
   const onContextLostRef = useRef(onContextLost);
   onContextLostRef.current = onContextLost;
-  const [envTier, setEnvTier] = useState<EnvQualityTier>(detectInitialTier);
+  const [initialTier] = useState<EnvQualityTier>(detectInitialTier);
+  const [envTier, setEnvTier] = useState<EnvQualityTier>(initialTier);
   const [tierLocked, setTierLocked] = useState(false);
   const [transitions, setTransitions] = useState<TierTransitionRecord[]>([]);
   const [perfEnabled, setPerfEnabled] = useState(false);
@@ -409,33 +402,36 @@ export default function StoryCanvas({
   // Cleanly attach/detach WebGL context lifecycle listeners and update tone mapping
   useEffect(() => {
     if (!gl) return;
+    let disposed = false;
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = gfxPolishOn ? 1.06 : 1.0;
 
     const dom = gl.domElement;
     const handleLost = (e: Event) => {
       e.preventDefault();
-      setContextOk(false);
+      if (disposed) return;
       onContextLostRef.current?.(true);
     };
     const handleRestored = () => {
+      if (disposed) return;
       const ok = hasLiveContext(gl);
-      setContextOk(ok);
       onContextLostRef.current?.(!ok);
     };
     dom.addEventListener("webglcontextlost", handleLost);
     dom.addEventListener("webglcontextrestored", handleRestored);
     return () => {
+      disposed = true;
       dom.removeEventListener("webglcontextlost", handleLost);
       dom.removeEventListener("webglcontextrestored", handleRestored);
     };
   }, [gl, gfxPolishOn]);
 
-  const charQualityTier: "high" | "low" = envTier === "low" ? "low" : "high";
-  const dpr = DPR_TIERS[envTier];
-  const useShadows = gfxPolishOn ? envTier !== "low" : charQualityTier === "high";
-  const usePostFx =
-    envTier === "high" && gfxPolishOn && contextOk && gl && hasLiveContext(gl);
+  // Keep Canvas DPR, shadow map, and tone mapping fixed from initialTier so adaptive
+  // envTier transitions never resize the WebGL buffer, recompile shaders, or flash black.
+  const charQualityTier: "high" | "low" = initialTier === "low" ? "low" : "high";
+  const dpr = DPR_TIERS[initialTier];
+  const useShadows = initialTier !== "low";
+  const usePostFx = false;
 
   const handleManualTier = (t: EnvQualityTier) => {
     setTierLocked(true);
@@ -449,7 +445,11 @@ export default function StoryCanvas({
         shadows={useShadows ? "soft" : false}
         dpr={dpr}
         camera={{ position: [5, 2, 12], fov: 34, near: 0.1, far: 2000 }}
-        gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+        gl={{
+          antialias: initialTier !== "low",
+          powerPreference: "high-performance",
+          stencil: false,
+        }}
         style={{ touchAction: "pan-y" }}
         onCreated={({ gl: renderer }) => {
           setGl(renderer);
@@ -457,7 +457,6 @@ export default function StoryCanvas({
           renderer.toneMappingExposure = gfxPolishOn ? 1.06 : 1.0;
           renderer.outputColorSpace = THREE.SRGBColorSpace;
           const ok = hasLiveContext(renderer);
-          setContextOk(ok);
           onContextLost?.(!ok);
           requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
         }}
@@ -489,21 +488,17 @@ export default function StoryCanvas({
           debugCharFilter={debugCharFilter}
           onCharDebug={debugChars ? setCharDebug : undefined}
         />
-
-        {usePostFx && (
-          <EffectComposer multisampling={0}>
-            <Bloom
-              mipmapBlur
-              luminanceThreshold={1.28}
-              luminanceSmoothing={0.28}
-              intensity={0.2}
-              radius={0.36}
-            />
-            <Vignette offset={0.42} darkness={0.11} />
-            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-          </EffectComposer>
-        )}
       </Canvas>
+      {gfxPolishOn && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, transparent 58%, rgba(20, 14, 12, 0.16) 100%)",
+          }}
+        />
+      )}
 
       {(perfEnabled || debugEnv || debugGfx) && (
         <div className="fixed left-4 top-20 z-50 flex flex-col gap-2">

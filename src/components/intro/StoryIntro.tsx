@@ -13,9 +13,6 @@ import { TransitionLink } from "@/components/PageTransition";
 import { CHAPTERS, clamp, rangeProgress, storyState } from "@/lib/storyState";
 import { EVENT_META } from "@/lib/eventData";
 import { StoryAudioEngine } from "@/lib/storyAudio";
-import { disposeSharedTrackResources } from "./RelayTrack";
-import { disposeStreetTextures } from "./textures/proceduralTextures";
-import { disposeStreetGeometries } from "./street/streetGeometry";
 
 const StoryCanvas = dynamic(() => import("./StoryCanvas"), {
   ssr: false,
@@ -240,6 +237,14 @@ export default function StoryIntro() {
       }
     };
 
+    if (!window.location.hash) {
+      storyState.target = 0;
+      storyState.p = 0;
+      storyState.snap = true;
+    } else {
+      storyState.snap = true;
+    }
+
     syncScroll();
     storyState.p = storyState.target;
 
@@ -354,9 +359,6 @@ export default function StoryIntro() {
   useEffect(() => {
     return () => {
       audioRef.current?.stop();
-      disposeSharedTrackResources();
-      disposeStreetTextures();
-      disposeStreetGeometries();
     };
   }, []);
 
@@ -405,8 +407,8 @@ export default function StoryIntro() {
 
         {/* 3D Canvas */}
         <div
-          className="absolute inset-0 transition-opacity duration-[1200ms]"
-          style={{ opacity: ready ? 1 : 0 }}
+          className="absolute inset-0 transition-opacity duration-500"
+          style={{ opacity: ready && !contextLost && !webglFailed ? 1 : 0 }}
           onClick={() => {
             storyState.jumpAt = performance.now() / 1000;
           }}

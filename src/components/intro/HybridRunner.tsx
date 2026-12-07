@@ -9,6 +9,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { PALETTE, storyState } from "@/lib/storyState";
 import { getToonGradient, getToonMaterial, seededRandom } from "./RelayTrack";
 import { getCachedStandardMaterial } from "./textures/proceduralTextures";
+import { getCachedStreetGeometry } from "./street/streetGeometry";
 import { gfxPolish } from "./street/streetEnvironmentAnim";
 import type { AnimIsolationMode } from "./street/streetPlacement";
 
@@ -344,7 +345,10 @@ export function HybridRunner({
   const mixerRef = useRef<MixerLifecycle | null>(null);
   const blinkBarRef = useRef<THREE.Group | null>(null);
 
-  const shadowGeo = useMemo(() => new THREE.CircleGeometry(0.58, 22), []);
+  const shadowGeo = useMemo(
+    () => getCachedStreetGeometry("hybridChar:shadowGeo", () => new THREE.CircleGeometry(0.58, 22)),
+    []
+  );
   const shadowMat = useMemo(
     () =>
       getCachedStandardMaterial("hybridChar:shadowMat2", () => {
@@ -509,13 +513,6 @@ export function HybridRunner({
       }
     });
   }, [clone, qualityTier]);
-
-  // Dispose shadowGeo only when shadowGeo itself is replaced/unmounted (not in StrictMode re-runs)
-  useEffect(() => {
-    return () => {
-      shadowGeo.dispose();
-    };
-  }, [shadowGeo]);
 
   // Own AnimationMixer + procedural accessories inside one symmetric StrictMode-safe useEffect
   useEffect(() => {

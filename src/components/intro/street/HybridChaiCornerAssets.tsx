@@ -26,6 +26,42 @@ export const ENABLE_CHAI_CORNER_HYBRID = true;
 const BUILDING_GLB_BASE = "/models/buildings";
 const SAMPLER_DEV_BASE = "/api/dev-sampler";
 
+let devSamplerCheckPromise: Promise<boolean> | null = null;
+let devSamplerAvailableCache: boolean | null =
+  process.env.NODE_ENV === "development" ? null : false;
+
+function useDevSamplerAvailable(): boolean {
+  const [available, setAvailable] = useState<boolean>(
+    () => devSamplerAvailableCache === true
+  );
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    if (devSamplerAvailableCache !== null) {
+      setAvailable(devSamplerAvailableCache);
+      return;
+    }
+    let cancelled = false;
+    if (!devSamplerCheckPromise) {
+      devSamplerCheckPromise = fetch(`${SAMPLER_DEV_BASE}/status`, {
+        cache: "no-store",
+      })
+        .then((res) => (res.ok ? res.json() : { available: false }))
+        .then((data: { available?: boolean }) => Boolean(data?.available))
+        .catch(() => false);
+    }
+    devSamplerCheckPromise.then((ok) => {
+      devSamplerAvailableCache = ok;
+      if (!cancelled) setAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return available;
+}
+
 const COMMERCIAL_MODELS = {
   whiteAmber: `${BUILDING_GLB_BASE}/white_amber_block.glb`,
   redBrickCorner: `${BUILDING_GLB_BASE}/red_brick_corner_block.glb`,
@@ -526,7 +562,7 @@ function ChaiCornerHybridPlazaContent({
   const stall = useMemo(() => streetSidePlacement(u + 0.005, 1, 8.7, 0.16), [u]);
   const bench = useMemo(() => streetSidePlacement(u + 0.006, -1, 5.8, 0.16), [u]);
 
-  const useDevSampler = process.env.NODE_ENV === "development";
+  const useDevSampler = useDevSamplerAvailable();
 
   return (
     <group>

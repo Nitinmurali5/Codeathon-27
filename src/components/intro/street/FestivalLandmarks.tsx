@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
@@ -17,6 +17,7 @@ import {
   getFloralMotifTexture,
   getHandPaintedSignTexture,
 } from "../textures/proceduralTextures";
+import { getCachedStreetGeometry } from "./streetGeometry";
 import { STREET_PALETTE } from "./streetPalette";
 import { FestivalArch } from "./FestivalArch";
 import { ChaiStall } from "./ChaiStall";
@@ -590,14 +591,19 @@ function FestivalConfettiBurst() {
   }, []);
 
   const origin = useMemo(() => trackPoint(LANDMARKS.finish, 0, 6.2), []);
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), []);
+  const mat = useMemo(
+    () =>
+      getCachedStandardMaterial(
+        "finale:confettiMat",
+        () => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+      ),
+    []
+  );
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const colored = useRef(false);
   const hidden = useRef(false);
   const finish = useMemo(() => CHAPTERS.find((c) => c.id === "finish")!, []);
   const debugCulling = useMemo(() => isDebugCullingEnabled(), []);
-
-  useEffect(() => () => mat.dispose(), [mat]);
 
   useLayoutEffect(() => {
     const inst = ref.current;
@@ -668,24 +674,27 @@ function FestivalConfettiBurst() {
 }
 
 function GoldenKalashTrophy() {
-  const latheGeo = useMemo(() => {
-    const profile = [
-      [0, 0],
-      [0.88, 0],
-      [0.88, 0.25],
-      [0.34, 0.36],
-      [0.22, 0.88],
-      [0.34, 1.2],
-      [0.92, 1.6],
-      [1.02, 2.48],
-      [0.92, 2.52],
-      [0, 2.52],
-    ].map(([x, y]) => new THREE.Vector2(x, y));
-    return new THREE.LatheGeometry(profile, 22);
-  }, []);
+  const latheGeo = useMemo(
+    () =>
+      getCachedStreetGeometry("finale:kalashLatheGeo", () => {
+        const profile = [
+          [0, 0],
+          [0.88, 0],
+          [0.88, 0.25],
+          [0.34, 0.36],
+          [0.22, 0.88],
+          [0.34, 1.2],
+          [0.92, 1.6],
+          [1.02, 2.48],
+          [0.92, 2.52],
+          [0, 2.52],
+        ].map(([x, y]) => new THREE.Vector2(x, y));
+        return new THREE.LatheGeometry(profile, 22);
+      }),
+    []
+  );
 
   const ref = useRef<THREE.Group>(null);
-  useEffect(() => () => latheGeo.dispose(), [latheGeo]);
 
   useFrame(({ clock }) => {
     if (ref.current && !storyState.reduced) {

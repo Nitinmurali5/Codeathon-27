@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { LANDMARKS, storyState } from "@/lib/storyState";
@@ -22,6 +22,7 @@ import {
   getTilePavementTexture,
 } from "../textures/proceduralTextures";
 import { STREET_PALETTE } from "./streetPalette";
+import { getCachedStreetGeometry } from "./streetGeometry";
 import { inwardRoadYaw, isDebugCullingEnabled } from "./streetPlacement";
 import { envAnim } from "./streetEnvironmentAnim";
 
@@ -77,68 +78,72 @@ export function isPlazaZone(u: number): boolean {
 
 /** Continuous terrain plane seamlessly matching track elevation so there is never a floating edge */
 function GroundedCityTerrain() {
-  const geo = useMemo(() => {
-    const width = 760;
-    const depth = 680;
-    const segX = 76;
-    const segZ = 84;
-    const g = new THREE.PlaneGeometry(width, depth, segX, segZ);
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, 0, -140);
+  const geo = useMemo(
+    () =>
+      getCachedStreetGeometry("corridor:terrainV1", () => {
+        const width = 760;
+        const depth = 680;
+        const segX = 76;
+        const segZ = 84;
+        const g = new THREE.PlaneGeometry(width, depth, segX, segZ);
+        g.rotateX(-Math.PI / 2);
+        g.translate(0, 0, -140);
 
-    // Pre-sample 64 coarse points along trackCurve for fast nearest-height lookup
-    const samples: { x: number; y: number; z: number }[] = [];
-    const f = createTrackFrame();
-    for (let i = 0; i <= 64; i++) {
-      sampleTrackFrame(i / 64, f);
-      samples.push({ x: f.pos.x, y: f.pos.y, z: f.pos.z });
-    }
-
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const colors = new Float32Array(pos.count * 3);
-    const earthCol = new THREE.Color(STREET_PALETTE.earthGround);
-    const grassCol = new THREE.Color(STREET_PALETTE.earthGrass);
-    const tmpCol = new THREE.Color();
-
-    for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i);
-      const vz = pos.getZ(i);
-
-      let minD2 = Infinity;
-      let nearestY = 0;
-      for (let s = 0; s < samples.length; s++) {
-        const dx = vx - samples[s].x;
-        const dz = vz - samples[s].z;
-        const d2 = dx * dx + dz * dz;
-        if (d2 < minD2) {
-          minD2 = d2;
-          nearestY = samples[s].y;
+        // Pre-sample 64 coarse points along trackCurve for fast nearest-height lookup
+        const samples: { x: number; y: number; z: number }[] = [];
+        const f = createTrackFrame();
+        for (let i = 0; i <= 64; i++) {
+          sampleTrackFrame(i / 64, f);
+          samples.push({ x: f.pos.x, y: f.pos.y, z: f.pos.z });
         }
-      }
 
-      const dist = Math.sqrt(minD2);
-      const urbanBlend = Math.max(0, 1 - Math.max(dist - 75, 0) / 85);
-      const gentleRoll =
-        dist > 115
-          ? (Math.sin(vx * 0.024) * Math.cos(vz * 0.022) * 3.5 + 1.8) *
-            Math.min((dist - 115) / 90, 1)
-          : 0;
-      pos.setY(i, nearestY * urbanBlend - 0.08 + gentleRoll);
+        const pos = g.attributes.position as THREE.BufferAttribute;
+        const colors = new Float32Array(pos.count * 3);
+        const earthCol = new THREE.Color(STREET_PALETTE.earthGround);
+        const grassCol = new THREE.Color(STREET_PALETTE.earthGrass);
+        const tmpCol = new THREE.Color();
 
-      const patch = 0.5 + 0.5 * Math.sin(vx * 0.045) * Math.cos(vz * 0.045);
-      const grassMix = dist > 22 ? Math.min((dist - 22) / 55, 0.72) * patch : 0;
-      tmpCol.copy(earthCol).lerp(grassCol, grassMix);
-      colors[i * 3] = tmpCol.r;
-      colors[i * 3 + 1] = tmpCol.g;
-      colors[i * 3 + 2] = tmpCol.b;
-    }
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vz = pos.getZ(i);
 
-    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    g.computeVertexNormals();
-    g.computeBoundingBox();
-    g.computeBoundingSphere();
-    return g;
-  }, []);
+          let minD2 = Infinity;
+          let nearestY = 0;
+          for (let s = 0; s < samples.length; s++) {
+            const dx = vx - samples[s].x;
+            const dz = vz - samples[s].z;
+            const d2 = dx * dx + dz * dz;
+            if (d2 < minD2) {
+              minD2 = d2;
+              nearestY = samples[s].y;
+            }
+          }
+
+          const dist = Math.sqrt(minD2);
+          const urbanBlend = Math.max(0, 1 - Math.max(dist - 75, 0) / 85);
+          const gentleRoll =
+            dist > 115
+              ? (Math.sin(vx * 0.024) * Math.cos(vz * 0.022) * 3.5 + 1.8) *
+                Math.min((dist - 115) / 90, 1)
+              : 0;
+          pos.setY(i, nearestY * urbanBlend - 0.08 + gentleRoll);
+
+          const patch = 0.5 + 0.5 * Math.sin(vx * 0.045) * Math.cos(vz * 0.045);
+          const grassMix = dist > 22 ? Math.min((dist - 22) / 55, 0.72) * patch : 0;
+          tmpCol.copy(earthCol).lerp(grassCol, grassMix);
+          colors[i * 3] = tmpCol.r;
+          colors[i * 3 + 1] = tmpCol.g;
+          colors[i * 3 + 2] = tmpCol.b;
+        }
+
+        g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        g.computeVertexNormals();
+        g.computeBoundingBox();
+        g.computeBoundingSphere();
+        return g;
+      }),
+    []
+  );
 
   const mat = useMemo(
     () =>
@@ -147,8 +152,6 @@ function GroundedCityTerrain() {
       ),
     []
   );
-
-  useEffect(() => () => geo.dispose(), [geo]);
 
   return <mesh geometry={geo} material={mat} receiveShadow />;
 }
@@ -254,54 +257,68 @@ function StreetLightsAndUtilityPoles() {
     }
 
     const geos: THREE.BufferGeometry[] = [];
+    let wireIdx = 0;
     for (const anchors of [wireAnchorL, wireAnchorR]) {
       for (let i = 0; i < anchors.length - 1; i++) {
         const a = anchors[i];
         const b = anchors[i + 1];
         if (a.distanceTo(b) > 55) continue;
-        const mid = a.clone().lerp(b, 0.5);
-        mid.y -= 0.9;
-        const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-        geos.push(new THREE.TubeGeometry(curve, 10, 0.022, 4, false));
+        const idx = wireIdx++;
+        geos.push(
+          getCachedStreetGeometry(`corridor:wire:${idx}`, () => {
+            const mid = a.clone().lerp(b, 0.5);
+            mid.y -= 0.9;
+            const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+            return new THREE.TubeGeometry(curve, 10, 0.022, 4, false);
+          })
+        );
       }
     }
 
     return { lamps: lampArr, elecPoles: elecArr, wireGeos: geos };
   }, [lampCount]);
 
-  const poleGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.06, 0.1, 4.2, 8);
-    g.translate(0, 2.1, 0);
-    return g;
-  }, []);
+  const poleGeo = useMemo(
+    () =>
+      getCachedStreetGeometry("corridor:poleGeo", () => {
+        const g = new THREE.CylinderGeometry(0.06, 0.1, 4.2, 8);
+        g.translate(0, 2.1, 0);
+        return g;
+      }),
+    []
+  );
 
-  const elecPoleGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.08, 0.13, 7.2, 7);
-    g.translate(0, 3.6, 0);
-    return g;
-  }, []);
+  const elecPoleGeo = useMemo(
+    () =>
+      getCachedStreetGeometry("corridor:elecPoleGeo", () => {
+        const g = new THREE.CylinderGeometry(0.08, 0.13, 7.2, 7);
+        g.translate(0, 3.6, 0);
+        return g;
+      }),
+    []
+  );
 
-  const armGeo = useMemo(() => {
-    const g = new THREE.BoxGeometry(0.09, 0.09, 0.85);
-    g.translate(0, 0, 0.35);
-    return g;
-  }, []);
+  const armGeo = useMemo(
+    () =>
+      getCachedStreetGeometry("corridor:armGeo", () => {
+        const g = new THREE.BoxGeometry(0.09, 0.09, 0.85);
+        g.translate(0, 0, 0.35);
+        return g;
+      }),
+    []
+  );
 
-  const lanternMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
+  const lanternMat = useMemo(
+    () =>
+      getCachedStandardMaterial("corridor:lanternMat", () =>
+        new THREE.MeshBasicMaterial({ toneMapped: false })
+      ),
+    []
+  );
   const litCache = useMemo(() => new Uint8Array(lamps.length).fill(2), [lamps.length]);
   const warmLit = useMemo(() => new THREE.Color("#FFE299").multiplyScalar(1.35), []);
   const warmIdle = useMemo(() => new THREE.Color("#F6D49A").multiplyScalar(1.05), []);
   const debugCulling = useMemo(() => isDebugCullingEnabled(), []);
-
-  useEffect(() => {
-    return () => {
-      poleGeo.dispose();
-      elecPoleGeo.dispose();
-      armGeo.dispose();
-      wireGeos.forEach((g) => g.dispose());
-      lanternMat.dispose();
-    };
-  }, [poleGeo, elecPoleGeo, armGeo, wireGeos, lanternMat]);
 
   useLayoutEffect(() => {
     const poles = poleRef.current;
@@ -725,32 +742,39 @@ function SecondaryTownStreets({ roadMat }: { roadMat: THREE.Material }) {
 
 export default function StreetCorridor() {
   const roadGeo = useMemo(
-    () => buildRibbonGeometry([[-3.25, 0, 3.25, 0, 1]], 640, 1, 0.14),
+    () =>
+      getCachedStreetGeometry("corridor:roadGeo", () =>
+        buildRibbonGeometry([[-3.25, 0, 3.25, 0, 1]], 640, 1, 0.14)
+      ),
     []
   );
   const pavementGeo = useMemo(
     () =>
-      buildRibbonGeometry(
-        [
-          [-6.8, 0.16, -3.25, 0.16, 1],
-          [3.25, 0.16, 6.8, 0.16, 1],
-        ],
-        640,
-        1,
-        0.18
+      getCachedStreetGeometry("corridor:pavementGeo", () =>
+        buildRibbonGeometry(
+          [
+            [-6.8, 0.16, -3.25, 0.16, 1],
+            [3.25, 0.16, 6.8, 0.16, 1],
+          ],
+          640,
+          1,
+          0.18
+        )
       ),
     []
   );
   const vergeGeo = useMemo(
     () =>
-      buildRibbonGeometry(
-        [
-          [-18, 0.05, -6.8, 0.14, 1],
-          [6.8, 0.14, 18, 0.05, 1],
-        ],
-        320,
-        1,
-        0.1
+      getCachedStreetGeometry("corridor:vergeGeo", () =>
+        buildRibbonGeometry(
+          [
+            [-18, 0.05, -6.8, 0.14, 1],
+            [6.8, 0.14, 18, 0.05, 1],
+          ],
+          320,
+          1,
+          0.1
+        )
       ),
     []
   );
@@ -774,14 +798,6 @@ export default function StreetCorridor() {
   );
 
   const vergeMat = getToonMaterial(STREET_PALETTE.earthGround, { rim: false });
-
-  useEffect(() => {
-    return () => {
-      roadGeo.dispose();
-      pavementGeo.dispose();
-      vergeGeo.dispose();
-    };
-  }, [roadGeo, pavementGeo, vergeGeo]);
 
   return (
     <group>

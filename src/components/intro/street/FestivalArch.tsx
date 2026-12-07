@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
@@ -77,10 +77,13 @@ export function FestivalArch({
   const secMat = getToonMaterial(secondaryColor, { rim: false });
   const creamMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
   const bulbInstMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
+    () =>
+      getCachedStandardMaterial(
+        "arch:bulbInstMat",
+        () => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })
+      ),
     []
   );
-  useEffect(() => () => bulbInstMat.dispose(), [bulbInstMat]);
 
   useLayoutEffect(() => {
     const bulbs = bulbsRef.current;

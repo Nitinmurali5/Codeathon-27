@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getToonMaterial, seededRandom } from "../RelayTrack";
@@ -8,6 +8,7 @@ import {
   getCachedStandardMaterial,
   getRangoliTexture,
 } from "../textures/proceduralTextures";
+import { getCachedStreetGeometry } from "./streetGeometry";
 import { STREET_PALETTE } from "./streetPalette";
 import { isDebugCullingEnabled } from "./streetPlacement";
 import {
@@ -75,7 +76,8 @@ export function BuntingString({
     const mid = a.clone().lerp(b, 0.5);
     mid.y -= sag;
     const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    const cg = new THREE.TubeGeometry(curve, 16, 0.02, 5, false);
+    const cordKey = `buntingCord:${start[0].toFixed(2)},${start[1].toFixed(2)},${start[2].toFixed(2)}:${end[0].toFixed(2)},${end[1].toFixed(2)},${end[2].toFixed(2)}:${sag}`;
+    const cg = getCachedStreetGeometry(cordKey, () => new THREE.TubeGeometry(curve, 16, 0.02, 5, false));
 
     const tangent = b.clone().sub(a).normalize();
     const yaw = Math.atan2(tangent.x, tangent.z) + Math.PI / 2;
@@ -97,8 +99,6 @@ export function BuntingString({
     const radius = Math.max(a.distanceTo(b) * 0.65, 6);
     return { cordGeo: cg, midPoint: mid, spanRadius: radius, flags: list };
   }, [start, end, sag, count, phase]);
-
-  useEffect(() => () => cordGeo.dispose(), [cordGeo]);
 
   useLayoutEffect(() => {
     const inst = instRef.current;
@@ -516,25 +516,29 @@ export function SteamPlume({ position = [0, 0, 0] }: { position?: [number, numbe
 export function AfternoonDustMotes() {
   const pointsRef = useRef<THREE.Points>(null);
   const { geo, mat } = useMemo(() => {
-    const rand = seededRandom(303);
-    const count = 360;
-    const pos = new Float32Array(count * 3);
-    const seeds = new Float32Array(count);
+    const g = getCachedStreetGeometry("env:dustMotesGeo", () => {
+      const rand = seededRandom(303);
+      const count = 360;
+      const pos = new Float32Array(count * 3);
+      const seeds = new Float32Array(count);
 
-    for (let i = 0; i < count; i++) {
-      pos.set([(rand() - 0.5) * 44, 0.8 + rand() * 8, 12 - rand() * 310], i * 3);
-      seeds[i] = rand();
-    }
+      for (let i = 0; i < count; i++) {
+        pos.set([(rand() - 0.5) * 44, 0.8 + rand() * 8, 12 - rand() * 310], i * 3);
+        seeds[i] = rand();
+      }
 
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+      const buf = new THREE.BufferGeometry();
+      buf.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      buf.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+      return buf;
+    });
 
-    const m = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uAlphaScale: { value: 1 } },
-      vertexShader: `
+    const m = getCachedStandardMaterial("env:dustMotesMat", () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uTime: { value: 0 }, uAlphaScale: { value: 1 } },
+        vertexShader: `
         attribute float aSeed;
         uniform float uTime;
         varying float vA;
@@ -548,7 +552,7 @@ export function AfternoonDustMotes() {
           vA = 0.24 + 0.18 * sin(uTime * 1.2 + aSeed * 30.0);
         }
       `,
-      fragmentShader: `
+        fragmentShader: `
         uniform float uAlphaScale;
         varying float vA;
         void main() {
@@ -557,17 +561,11 @@ export function AfternoonDustMotes() {
           gl_FragColor = vec4(1.0, 0.94, 0.78, a * vA * uAlphaScale);
         }
       `,
-    });
+      })
+    ) as THREE.ShaderMaterial;
 
     return { geo: g, mat: m };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      geo.dispose();
-      mat.dispose();
-    };
-  }, [geo, mat]);
 
   useFrame(() => {
     const pts = pointsRef.current;

@@ -484,6 +484,17 @@ export function getCuspedArchGeo(
   return geo;
 }
 
+export function getCachedStreetGeometry(
+  key: string,
+  factory: () => THREE.BufferGeometry
+): THREE.BufferGeometry {
+  const cached = geometryCache.get(key);
+  if (cached) return cached;
+  const geo = factory();
+  geometryCache.set(key, geo);
+  return geo;
+}
+
 export function disposeStreetGeometries(): void {
   geometryCache.forEach((g) => g.dispose());
   geometryCache.clear();

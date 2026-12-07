@@ -255,6 +255,14 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     }
   }, [pathname, phase]);
 
+  useEffect(() => {
+    if (phase !== "cover") return;
+    const watchdog = setTimeout(() => {
+      setPhase("reveal");
+    }, 1800);
+    return () => clearTimeout(watchdog);
+  }, [phase]);
+
   const handleRevealed = useCallback(() => {
     pendingHref.current = null;
     setPhase("idle");

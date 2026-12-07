@@ -14,6 +14,8 @@ import {
   trackYaw,
 } from "../RelayTrack";
 import { BUILDING_PALETTES, STREET_PALETTE } from "./streetPalette";
+import { getCachedStandardMaterial } from "../textures/proceduralTextures";
+import { getCachedStreetGeometry } from "./streetGeometry";
 import StreetCorridor, { isPlazaZone } from "./StreetCorridor";
 import {
   StreetBuilding,
@@ -84,66 +86,61 @@ function updateDaytimeAtmosphere() {
 /** Crisp procedural daytime sky dome (CanvasTexture gradient prevents double tone-mapping greying) */
 function DaytimeSkyDome() {
   const { mat, sunMat } = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 4;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d")!;
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, "#1D5FB2"); // Crisp upper afternoon zenith
-    grad.addColorStop(0.28, "#478FE0"); // Vibrant mid-sky azure
-    grad.addColorStop(0.46, "#96CEF5"); // Soft pastel lower sky
-    grad.addColorStop(0.54, "#F3E8D2"); // Subtle warm sunlit horizon veil
-    grad.addColorStop(0.68, "#DFD9CE"); // Soft desaturated below-horizon mist
-    grad.addColorStop(1.0, "#C4B294");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 4, 256);
+    const skyM = getCachedStandardMaterial("world:skyDomeMat", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 4;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d")!;
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, "#1D5FB2"); // Crisp upper afternoon zenith
+      grad.addColorStop(0.28, "#478FE0"); // Vibrant mid-sky azure
+      grad.addColorStop(0.46, "#96CEF5"); // Soft pastel lower sky
+      grad.addColorStop(0.54, "#F3E8D2"); // Subtle warm sunlit horizon veil
+      grad.addColorStop(0.68, "#DFD9CE"); // Soft desaturated below-horizon mist
+      grad.addColorStop(1.0, "#C4B294");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 4, 256);
 
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
 
-    const skyM = new THREE.MeshBasicMaterial({
-      map: tex,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-      toneMapped: false,
-    });
+      return new THREE.MeshBasicMaterial({
+        map: tex,
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+      });
+    }) as THREE.MeshBasicMaterial;
 
-    const sunCanvas = document.createElement("canvas");
-    sunCanvas.width = 128;
-    sunCanvas.height = 128;
-    const sctx = sunCanvas.getContext("2d")!;
-    const sgrad = sctx.createRadialGradient(64, 64, 6, 64, 64, 62);
-    sgrad.addColorStop(0, "rgba(255,252,235,1)");
-    sgrad.addColorStop(0.25, "rgba(255,242,200,0.65)");
-    sgrad.addColorStop(1, "rgba(255,242,200,0)");
-    sctx.fillStyle = sgrad;
-    sctx.fillRect(0, 0, 128, 128);
-    const sunTex = new THREE.CanvasTexture(sunCanvas);
-    sunTex.colorSpace = THREE.SRGBColorSpace;
+    const sMat = getCachedStandardMaterial("world:sunSpriteMat", () => {
+      const sunCanvas = document.createElement("canvas");
+      sunCanvas.width = 128;
+      sunCanvas.height = 128;
+      const sctx = sunCanvas.getContext("2d")!;
+      const sgrad = sctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+      sgrad.addColorStop(0, "rgba(255,252,235,1)");
+      sgrad.addColorStop(0.25, "rgba(255,242,200,0.65)");
+      sgrad.addColorStop(1, "rgba(255,242,200,0)");
+      sctx.fillStyle = sgrad;
+      sctx.fillRect(0, 0, 128, 128);
+      const sunTex = new THREE.CanvasTexture(sunCanvas);
+      sunTex.colorSpace = THREE.SRGBColorSpace;
 
-    const sMat = new THREE.SpriteMaterial({
-      map: sunTex,
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-      toneMapped: false,
-    });
+      return new THREE.SpriteMaterial({
+        map: sunTex,
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+      });
+    }) as THREE.SpriteMaterial;
 
     return { mat: skyM, sunMat: sMat };
   }, []);
 
   const groupRef = useRef<THREE.Group>(null);
-
-  useEffect(() => {
-    return () => {
-      mat.map?.dispose();
-      mat.dispose();
-      sunMat.map?.dispose();
-      sunMat.dispose();
-    };
-  }, [mat, sunMat]);
 
   useFrame(({ camera }) => {
     groupRef.current?.position.copy(camera.position);
@@ -196,18 +193,18 @@ function ProceduralClouds() {
 
   const mat = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
-        color: "#FFFFFF",
-        transparent: true,
-        opacity: 0.88,
-        fog: false,
-        toneMapped: false,
-      }),
+      getCachedStandardMaterial("world:cloudMat", () =>
+        new THREE.MeshBasicMaterial({
+          color: "#FFFFFF",
+          transparent: true,
+          opacity: 0.88,
+          fog: false,
+          toneMapped: false,
+        })
+      ),
     []
   );
   const dummy = useMemo(() => new THREE.Object3D(), []);
-
-  useEffect(() => () => mat.dispose(), [mat]);
 
   useLayoutEffect(() => {
     const inst = meshRef.current;
@@ -563,22 +560,24 @@ function BackgroundNeighbourhoodsAndTrees() {
   const trunkMat = getToonMaterial(STREET_PALETTE.woodTeak, { rim: false });
 
   // Dedicated GPU vertex-shader wind material for all 402 instanced background tree canopies (1 draw call!)
-  const canopyWindMat = useMemo(() => {
-    const mat = whiteMat.clone();
-    mat.customProgramCacheKey = () => "envCanopyWindToonV1";
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uEnvTime = envAnim.shaderUniforms.uEnvTime;
-      shader.uniforms.uEnvWind = envAnim.shaderUniforms.uEnvWind;
-      shader.uniforms.uEnvStrength = envAnim.shaderUniforms.uEnvStrength;
-      shader.vertexShader =
-        `
+  const canopyWindMat = useMemo(
+    () =>
+      getCachedStandardMaterial("world:canopyWindMatV1", () => {
+        const mat = whiteMat.clone();
+        mat.customProgramCacheKey = () => "envCanopyWindToonV1";
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uEnvTime = envAnim.shaderUniforms.uEnvTime;
+          shader.uniforms.uEnvWind = envAnim.shaderUniforms.uEnvWind;
+          shader.uniforms.uEnvStrength = envAnim.shaderUniforms.uEnvStrength;
+          shader.vertexShader =
+            `
         uniform float uEnvTime;
         uniform vec3 uEnvWind;
         uniform float uEnvStrength;
       \n` + shader.vertexShader;
-      shader.vertexShader = shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
+          shader.vertexShader = shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec3 instW = vec3(instanceMatrix[3].xyz);
           float wPhase = dot(instW.xz, uEnvWind.xz) * 0.28 + instW.x * 0.13;
@@ -588,12 +587,12 @@ function BackgroundNeighbourhoodsAndTrees() {
           transformed.z += wWave * 0.08 * uEnvStrength * uEnvWind.z * topMask;
         #endif
         `
-      );
-    };
-    return mat;
-  }, [whiteMat]);
-
-  useEffect(() => () => canopyWindMat.dispose(), [canopyWindMat]);
+          );
+        };
+        return mat;
+      }),
+    [whiteMat]
+  );
 
   useFrame(() => {
     if (envAnim.tier !== "low" && envAnim.tierBlend > 0.005) {
@@ -897,28 +896,28 @@ function DistantBirds() {
     }));
   }, []);
 
-  const birdGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    const verts = new Float32Array([
-      -0.45, 0.12, -0.08, 0, 0, 0.18, 0, 0, -0.1,
-      0, 0, 0.18, 0.45, 0.12, -0.08, 0, 0, -0.1,
-    ]);
-    g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
-    g.computeVertexNormals();
-    return g;
-  }, []);
+  const birdGeo = useMemo(
+    () =>
+      getCachedStreetGeometry("world:birdGeo", () => {
+        const g = new THREE.BufferGeometry();
+        const verts = new Float32Array([
+          -0.45, 0.12, -0.08, 0, 0, 0.18, 0, 0, -0.1,
+          0, 0, 0.18, 0.45, 0.12, -0.08, 0, 0, -0.1,
+        ]);
+        g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+        g.computeVertexNormals();
+        return g;
+      }),
+    []
+  );
   const birdMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: STREET_PALETTE.charcoal, side: THREE.DoubleSide }),
+    () =>
+      getCachedStandardMaterial("world:birdMat", () =>
+        new THREE.MeshBasicMaterial({ color: STREET_PALETTE.charcoal, side: THREE.DoubleSide })
+      ),
     []
   );
   const dummy = useMemo(() => new THREE.Object3D(), []);
-
-  useEffect(() => {
-    return () => {
-      birdGeo.dispose();
-      birdMat.dispose();
-    };
-  }, [birdGeo, birdMat]);
 
   useFrame(() => {
     const inst = instRef.current;
@@ -1017,8 +1016,8 @@ export default function IndianStreetWorld({
     }
   });
 
-  const shadowMapSize = resolvedEnvTier === "high" ? 1536 : 1024;
-  const castShadows = gfxPolishEnabled ? resolvedEnvTier !== "low" : qualityTier === "high";
+  const shadowMapSize = 1024;
+  const castShadows = qualityTier === "high";
 
   return (
     <>
