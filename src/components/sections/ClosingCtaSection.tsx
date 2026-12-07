@@ -71,11 +71,15 @@ export default function ClosingCtaSection({
           ))}
         </h2>
 
-        <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-[var(--ink-muted)] sm:text-xl">
+        <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-[var(--ink-muted)] sm:text-xl">
           Round 01 runs online {EVENT_META.date} (Finale Lineup{" "}
-          {EVENT_META.shortlistDate}). Teams of {EVENT_META.teamSize} meet at{" "}
+          {EVENT_META.shortlistDate}). Teams of {EVENT_META.teamSizeDetail} meet at{" "}
           {EVENT_META.venue} on {EVENT_META.finaleDate} for an{" "}
           {EVENT_META.hours}-hour sprint.
+        </p>
+
+        <p className="mt-3 max-w-2xl rounded-lg border border-[var(--vermilion)]/35 bg-[var(--vermilion)]/10 px-4 py-2 text-xs font-extrabold text-[var(--vermilion-deep)] sm:text-sm">
+          Important: {EVENT_META.thiranPassRule}
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -88,10 +92,16 @@ export default function ClosingCtaSection({
             {EVENT_META.registerLabel} ↗
           </a>
           <TransitionLink
-            href="/event"
+            href={EVENT_META.ticketUrl}
+            className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
+          >
+            {EVENT_META.ticketLabel}
+          </TransitionLink>
+          <TransitionLink
+            href={EVENT_META.guidelinesUrl}
             className="btn-ghost border-[var(--charcoal)] bg-[var(--paper)] text-[var(--charcoal)]"
           >
-            Read the rules →
+            {EVENT_META.guidelinesLabel} →
           </TransitionLink>
         </div>
 

@@ -71,14 +71,20 @@ export default function TimelinePage() {
             >
               {EVENT_META.registerLabel} ↗
             </a>
+            <TransitionLink
+              href={EVENT_META.ticketUrl}
+              className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
+            >
+              {EVENT_META.ticketLabel}
+            </TransitionLink>
             <a href="#run-sheet" className="btn-ghost border-[var(--cream)] text-[var(--cream)]">
               8-hour run sheet
             </a>
             <TransitionLink
-              href="/event"
+              href={EVENT_META.guidelinesUrl}
               className="btn-ghost border-[var(--cream)] text-[var(--cream)]"
             >
-              Event rules →
+              {EVENT_META.guidelinesLabel} →
             </TransitionLink>
           </>
         }

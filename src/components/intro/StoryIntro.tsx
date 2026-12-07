@@ -527,6 +527,18 @@ export default function StoryIntro() {
                 >
                   {EVENT_META.registerLabel} ↗
                 </a>
+                <TransitionLink
+                  href={EVENT_META.ticketUrl}
+                  className="btn-chunky bg-[#D93828] text-[#FFF1D0] hover:bg-[#F4B942] hover:text-[#24201E]"
+                >
+                  {EVENT_META.ticketLabel}
+                </TransitionLink>
+                <TransitionLink
+                  href={EVENT_META.guidelinesUrl}
+                  className="btn-ghost border-[#F4B942] text-[#F4B942] hover:bg-[#F4B942] hover:text-[#24201E]"
+                >
+                  {EVENT_META.guidelinesLabel} →
+                </TransitionLink>
                 <button
                   type="button"
                   onClick={() => jumpToChapter(1)}
@@ -557,8 +569,8 @@ export default function StoryIntro() {
                   <span className="text-[#D93828]">every campus</span>.
                 </h2>
                 <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#554C47] sm:text-[15px]">
-                  Submit your PDF pitch deck (repo optional) in teams of up to 5.
-                  Every idea pushes the sprint forward.
+                  Submit your PDF pitch deck (repo optional) in teams of 4 to 6
+                  (1 leader + 3 to 5 members). Every idea pushes the sprint forward.
                 </p>
               </div>
             </div>
@@ -628,7 +640,7 @@ export default function StoryIntro() {
               </div>
               <p className="mt-2 text-xs font-semibold leading-relaxed text-[#554C47] sm:text-sm">
                 Evaluated Round 01 squads advance to the live finale. Nobody builds
-                this alone: squads of up to 5.
+                this alone: squads of 4 to 6 (1 leader + 3 to 5 members).
               </p>
 
               {/* Collectible Streetwear Character Cards (5 accepted characters) */}
@@ -706,7 +718,10 @@ export default function StoryIntro() {
               </h2>
               <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#554C47]">
                 Round 01 runs {EVENT_META.date}, followed by the{" "}
-                {EVENT_META.finaleDate} sprint at {EVENT_META.venue}.
+                {EVENT_META.finaleDate} sprint at {EVENT_META.venue}.{" "}
+                <span className="font-extrabold text-[#D93828]">
+                  {EVENT_META.thiranPassRule}
+                </span>
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <a
@@ -718,10 +733,16 @@ export default function StoryIntro() {
                   {EVENT_META.registerLabel} ↗
                 </a>
                 <TransitionLink
-                  href="/event"
+                  href={EVENT_META.ticketUrl}
+                  className="btn-chunky bg-[#D93828] text-[#FFF1D0]"
+                >
+                  {EVENT_META.ticketLabel}
+                </TransitionLink>
+                <TransitionLink
+                  href={EVENT_META.guidelinesUrl}
                   className="btn-ghost border-[#24201E] bg-[#087E83] text-[#FFF1D0] hover:bg-[#24201E]"
                 >
-                  Read the rules →
+                  {EVENT_META.guidelinesLabel} →
                 </TransitionLink>
               </div>
             </div>

@@ -187,8 +187,8 @@ const FOOTER_STATS = [
     color: "#E83E8C",
   },
   {
-    value: "[TOTAL PRIZE POOL]",
-    label: "cash & partner rewards",
+    value: `${EVENT_META.totalPrizePool}+`,
+    label: "cash, trophies & certificates",
     color: "#F4B942",
   },
 ];
@@ -253,7 +253,7 @@ export default function Footer() {
             </h2>
             <p className="mt-3 max-w-lg text-base font-medium leading-relaxed text-[var(--cream)]/95 sm:text-[17px]">
               {EVENT_META.name} at {EVENT_META.venue}. Round 01 opens{" "}
-              {EVENT_META.date} for teams of {EVENT_META.teamSize}.
+              {EVENT_META.date} for teams of {EVENT_META.teamSizeDetail}.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
@@ -264,6 +264,18 @@ export default function Footer() {
               >
                 {EVENT_META.registerLabel} ↗
               </a>
+              <TransitionLink
+                href={EVENT_META.ticketUrl}
+                className="btn-chunky bg-[var(--charcoal)] text-[var(--mustard)]"
+              >
+                {EVENT_META.ticketLabel}
+              </TransitionLink>
+              <TransitionLink
+                href={EVENT_META.guidelinesUrl}
+                className="btn-ghost border-[var(--cream)] text-[var(--cream)] hover:bg-[var(--charcoal)]/35"
+              >
+                {EVENT_META.guidelinesLabel} →
+              </TransitionLink>
               <TransitionLink
                 href="/sponsors"
                 className="btn-ghost border-[var(--cream)] text-[var(--cream)] hover:bg-[var(--charcoal)]/35"

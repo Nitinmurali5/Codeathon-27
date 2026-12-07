@@ -7,11 +7,19 @@ export const EVENT_META = {
   date: "Jan 2 – Jan 6",
   shortlistDate: "Jan 19",
   finaleDate: "Jan 28",
-  teamSize: "up to 5",
+  teamSize: "4–6 members",
+  teamSizeDetail: "4 to 6 members (1 leader + 3 to 5 team members)",
   hours: 8,
-  registerLabel: "Register Now",
+  registerLabel: "Register Team",
   registerUrl:
     "https://codeathon-2-7.devpost.com/?preview_token=733tWzpeS415E4cyarwwj3Rk370K71OtvTJReSbUQrs%3D",
+  ticketLabel: "Get Ticket",
+  ticketUrl: "/event#thiran-pass",
+  guidelinesLabel: "Get Guidelines",
+  guidelinesUrl: "/event#guidelines",
+  thiranPassRule:
+    "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+  totalPrizePool: "₹35,000",
   whatsappLabel: "Join WhatsApp Group",
   whatsappUrl: "https://chat.whatsapp.com/Fh9v5mUNMXAJvUOOxJkKgk",
 } as const;
@@ -147,39 +155,48 @@ export const PRIZE_COINS: PrizeCoin[] = [
     id: "first-place",
     tag: "1st Place",
     title: "1st Place",
-    amount: "[PRIZE 01]",
-    note: "[Winner · Cash Prize & Perks]",
+    amount: "₹20,000",
+    note: "Winner · Cash Prize, Trophy & Certificates",
     breakdown: [
-      { place: "Cash Prize", value: "[AMOUNT]" },
-      { place: "Trophy", value: "Gold" },
-      { place: "Perks", value: "[PERKS]" },
+      { place: "Cash Prize", value: "₹20,000" },
+      { place: "Trophy", value: "Winner Trophy" },
+      { place: "Certificates", value: "Official Certificates" },
     ],
   },
   {
     id: "second-place",
     tag: "2nd Place",
     title: "2nd Place",
-    amount: "[PRIZE 02]",
-    note: "[Runner-Up · Cash Prize & Perks]",
+    amount: "₹10,000",
+    note: "1st Runner-Up · Cash Prize, Trophy & Certificates",
     breakdown: [
-      { place: "Cash Prize", value: "[AMOUNT]" },
-      { place: "Trophy", value: "Silver" },
-      { place: "Perks", value: "[PERKS]" },
+      { place: "Cash Prize", value: "₹10,000" },
+      { place: "Trophy", value: "Runner-Up Trophy" },
+      { place: "Certificates", value: "Official Certificates" },
     ],
   },
   {
     id: "third-place",
     tag: "3rd Place",
     title: "3rd Place",
-    amount: "[PRIZE 03]",
-    note: "[Second Runner-Up · Cash Prize & Perks]",
+    amount: "₹5,000",
+    note: "2nd Runner-Up · Cash Prize, Trophy & Certificates",
     breakdown: [
-      { place: "Cash Prize", value: "[AMOUNT]" },
-      { place: "Trophy", value: "Bronze" },
-      { place: "Perks", value: "[PERKS]" },
+      { place: "Cash Prize", value: "₹5,000" },
+      { place: "Trophy", value: "2nd Runner-Up Trophy" },
+      { place: "Certificates", value: "Official Certificates" },
     ],
   },
 ];
+
+export const TRACK_TOP_PERFORMER_AWARD = {
+  badge: "Special Track Recognition",
+  title: "Top Performers from Each Track",
+  subtitle: "Apart from the Top 3 overall winners",
+  reward: "Certificates & Trophies",
+  description:
+    "Outstanding teams finishing at the top of each individual track (outside the Top 3 overall podium) will be honored with official Certificates and Track Winner Trophies.",
+} as const;
 
 export interface GalleryItem {
   id: string;
@@ -345,11 +362,11 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Who is eligible to participate in CODEATHON'27?",
-    a: "All college students irrespective of year of study are eligible. Inter-college teams of up to 5 members are accepted.",
+    a: "All college students irrespective of year of study are eligible. Inter-college teams of 4 to 6 members (1 team leader + 3 to 5 team members) are accepted.",
   },
   {
     q: "Is there any registration or entry fee?",
-    a: "A one-day pass of Thiran is required to participate.",
+    a: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
   },
   {
     q: "What is the event format, schedule, and venue?",
@@ -423,7 +440,7 @@ export const GUIDELINES_DATA = {
     {
       num: "04",
       title: "Thiran One-Day Pass & Eligibility",
-      body: "Open to all college students across any year (inter-college teams up to 5 allowed). A one-day pass of Thiran is required.",
+      body: "Open to all college students across any year (teams of 4 to 6 members: 1 leader + 3 to 5 members; inter-college teams allowed). Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate.",
       tag: "COMPULSORY",
     },
   ],
@@ -439,6 +456,153 @@ export const GUIDELINES_DATA = {
   ],
 };
 
+export interface GuidelineSectionItem {
+  id: string;
+  code: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  points: string[];
+  callout?: {
+    title: string;
+    body: string;
+    tone: "vermilion" | "mustard" | "teal";
+  };
+}
+
+export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
+  {
+    id: "sec-01-overview",
+    code: "01",
+    eyebrow: "SECTION 01",
+    title: "Event Overview",
+    subtitle: "CODEATHON'27 · Collegiate Build Relay at Sri Eshwar College Of Engineering",
+    points: [
+      "Hosted by the Department of Computer and Communication Engineering at Sri Eshwar College Of Engineering.",
+      "Two-stage format: Round 01 Online Idea Submission (Jan 2 – Jan 6), Finale Lineup Shortlist (Jan 19), and Round 02 8-Hour On-Site Final Sprint (Jan 28).",
+      "Designed for student builders to take bold ideas from structured pitch decks to live working software prototypes.",
+    ],
+  },
+  {
+    id: "sec-02-eligibility",
+    code: "02",
+    eyebrow: "SECTION 02",
+    title: "Eligibility and Team Formation",
+    subtitle: "Squad size: 4 to 6 members (1 leader + 3 to 5 team members)",
+    points: [
+      "Open to all college students irrespective of year of study, with a valid college ID card.",
+      "Team composition must be 4 to 6 members in total: 1 Team Leader and 3 to 5 Team Members.",
+      "Inter-college and cross-department squads are welcome to team up and compete.",
+    ],
+    callout: {
+      title: "Mandatory Thiran Pass Requirement",
+      body: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+      tone: "vermilion",
+    },
+  },
+  {
+    id: "sec-03-domains",
+    code: "03",
+    eyebrow: "SECTION 03",
+    title: "Project Domains",
+    subtitle: "Choose one primary domain for your build",
+    points: [
+      "01 · AI & Intelligent Automation — Autonomous agents, intelligent workflows, copilots, and applied ML systems.",
+      "02 · Blockchain, Cybersecurity & FinTech — Decentralized protocols, digital trust, threat defense, and financial tooling.",
+      "03 · Smart Solutions & Sustainable Technology — Climate-aware engineering, smart campus/city tooling, and civic impact.",
+      "04 · Open Innovation — Ambitious builds across developer tools, healthcare, education, hardware, or consumer apps.",
+    ],
+  },
+  {
+    id: "sec-04-general",
+    code: "04",
+    eyebrow: "SECTION 04",
+    title: "General Participation Guidelines",
+    subtitle: "Registration, passes, and official communication",
+    points: [
+      "Register your team via the official Devpost portal (Register Team) and ensure all 4 to 6 member details are accurate.",
+      "Purchase a Jan 28 one-day Thiran pass (Get Ticket) for every single member of the team.",
+      "Join the official WhatsApp group right after registration for Round 01 updates, Jan 19 shortlist results, and Jan 28 reporting schedules.",
+      "Carry valid college IDs and Jan 28 Thiran pass confirmations for on-site verification.",
+    ],
+  },
+  {
+    id: "sec-05-technical",
+    code: "05",
+    eyebrow: "SECTION 05",
+    title: "Technical Guidelines",
+    subtitle: "Fresh-build standard & development tooling",
+    points: [
+      "Zero pre-existing code is allowed: all project source code for the Round 02 finale must be written fresh during the 8-hour sprint.",
+      "Standard open-source packages, frameworks, and public APIs/SDKs may be used, provided core application logic is built on site.",
+      "Teams must bring their own laptops, power adapters, and local development environments.",
+    ],
+  },
+  {
+    id: "sec-06-submission",
+    code: "06",
+    eyebrow: "SECTION 06",
+    title: "Submission Requirements",
+    subtitle: "What every team must submit in Round 01 & Round 02",
+    points: [
+      "Round 01 (Jan 2 – Jan 6 · Online): Compulsory PDF Pitch Deck outlining problem statement, solution, architecture, and chosen track. Code repository is optional.",
+      "Round 02 (Jan 28 · 8-Hour On-Site Sprint): Updated PDF Pitch Deck and a live working prototype demonstration before the jury.",
+      "Verify that your PDF pitch deck is accessible and clearly states your team name, leader, members (4–6), and domain.",
+    ],
+  },
+  {
+    id: "sec-07-rules",
+    code: "07",
+    eyebrow: "SECTION 07",
+    title: "Event Rules and Regulations",
+    subtitle: "Fair play, team integrity, and judging authority",
+    points: [
+      "Each participant may belong to only one team across CODEATHON'27.",
+      "Roster changes after shortlisting are not permitted without prior coordinator approval.",
+      "Plagiarism, pre-built codebases, or falsified credentials will result in immediate disqualification.",
+      "Decisions of the judging panel and organizing committee are final and binding.",
+    ],
+  },
+  {
+    id: "sec-08-evaluation",
+    code: "08",
+    eyebrow: "SECTION 08",
+    title: "Evaluation Stages",
+    subtitle: "How ideas advance from shortlist to podium",
+    points: [
+      "Stage 1 · Round 01 Idea Screening (Jan 2 – Jan 6): Evaluation of problem relevance, technical approach, feasibility, and domain fit.",
+      "Stage 2 · Finale Lineup Announcement (Jan 19): Shortlisted squads invited to the Jan 28 on-site sprint.",
+      "Stage 3 · Mid-Sprint Mentor Checkpoint (Jan 28): Architecture and progress review during the 8-hour build.",
+      "Stage 4 · Final Jury Pitch & Live Demo (Jan 28): Evaluation on innovation, working implementation, impact, and presentation.",
+    ],
+  },
+  {
+    id: "sec-09-awards",
+    code: "09",
+    eyebrow: "SECTION 09",
+    title: "Awards and Recognition",
+    subtitle: "₹35,000 total cash pool + trophies & certificates",
+    points: [
+      "1st Place: ₹20,000 cash prize + Trophy + Official Certificates.",
+      "2nd Place: ₹10,000 cash prize + Trophy + Official Certificates.",
+      "3rd Place: ₹5,000 cash prize + Trophy + Official Certificates.",
+      "Top Performers from Each Track (apart from the Top 3 overall winners): Awarded Official Certificates & Trophies.",
+    ],
+  },
+  {
+    id: "sec-10-instructions",
+    code: "10",
+    eyebrow: "SECTION 10",
+    title: "Important Instructions",
+    subtitle: "Checklist before reporting on Jan 28",
+    points: [
+      "Every member of the team must buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+      "Keep college ID cards and Jan 28 Thiran one-day pass receipts ready at the Sri Eshwar College Of Engineering check-in desk.",
+      "Stay active in the official WhatsApp group and reach out to Student or Faculty Coordinators for any clarifications.",
+    ],
+  },
+];
+
 export const RUN_SHEET_DAYS = [
   {
     day: "Final Sprint: 8-Hour Build Day",
@@ -448,7 +612,7 @@ export const RUN_SHEET_DAYS = [
       {
         step: "STEP 01",
         title: "Registration & Check-In",
-        desc: "Thiran one-day pass & college ID verification for teams of up to 5 (inter-college squads welcome), badging, and seating.",
+        desc: "Thiran one-day pass (Jan 28) & college ID verification for every member in teams of 4 to 6 (1 leader + 3 to 5 members), badging, and seating.",
       },
       {
         step: "STEP 02",
@@ -477,8 +641,8 @@ export const RUN_SHEET_DAYS = [
 export const ELIGIBILITY_RULES = [
   {
     tag: "Team Dynamics",
-    title: "Up to 5 Members Per Team",
-    body: "Collaborate in squads of up to 5 builders. Inter-college teams and mixed-year teams are welcome.",
+    title: "4 to 6 Members Per Team",
+    body: "Collaborate in squads of 4 to 6 members (1 team leader + 3 to 5 team members). Inter-college and mixed-year teams are welcome.",
   },
   {
     tag: "Eligibility",
@@ -486,9 +650,9 @@ export const ELIGIBILITY_RULES = [
     body: "Open to all college students irrespective of year of study, with valid college ID.",
   },
   {
-    tag: "Entry Pass",
-    title: "Thiran One-Day Pass Required",
-    body: "A one-day pass of Thiran is required for participating in CODEATHON'27.",
+    tag: "Entry Pass · Mandatory",
+    title: "Jan 28 One-Day Thiran Pass",
+    body: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
   },
   {
     tag: "Build Rules",
@@ -639,11 +803,11 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     date: "Jan 2 – Jan 6",
     mode: "Online",
     title: "Round 01 · Idea Submission",
-    desc: "Form teams of up to 5 (inter-college teams accepted; Thiran one-day pass required) and submit your PDF pitch deck (repo optional) between Jan 2 and Jan 6.",
+    desc: "Form teams of 4 to 6 (1 leader + 3 to 5 members; every member needs a Jan 28 one-day Thiran pass) and submit your PDF pitch deck (repo optional) between Jan 2 and Jan 6.",
     accent: "var(--crimson)",
     backTitle: "Phase 01 · Key Deliverables",
     checklist: [
-      "Teams of up to 5 (inter-college squads welcome)",
+      "Teams of 4 to 6 (1 leader + 3 to 5 members)",
       "Compulsory PDF pitch deck (code repository optional)",
       "Select 1 primary domain from the 4 tracks",
     ],
@@ -659,7 +823,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     checklist: [
       "Shortlisted squads announced officially on Jan 19",
       "Confirm team attendance for the Jan 28 campus finale",
-      "Keep college IDs & Thiran one-day passes ready",
+      "Every member must have a Jan 28 one-day Thiran pass & college ID",
     ],
   },
   {

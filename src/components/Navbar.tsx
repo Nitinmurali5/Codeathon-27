@@ -99,8 +99,14 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Strong Registration Ticket CTA + Mobile Trigger */}
-          <div className="flex items-center gap-2.5">
+          {/* Strong Registration + Ticket CTA + Mobile Trigger */}
+          <div className="flex items-center gap-2">
+            <TransitionLink
+              href={EVENT_META.ticketUrl}
+              className="hidden min-h-[42px] items-center gap-1.5 rounded-[5px] border-2 border-[var(--mustard)] bg-transparent px-3.5 py-1.5 text-[12px] font-extrabold tracking-[0.09em] text-[var(--mustard)] uppercase transition-colors hover:bg-[var(--mustard)] hover:text-[var(--charcoal)] sm:inline-flex"
+            >
+              <span>{EVENT_META.ticketLabel}</span>
+            </TransitionLink>
             <a
               href={EVENT_META.registerUrl}
               target="_blank"
@@ -171,6 +177,13 @@ export default function Navbar() {
                 </TransitionLink>
               );
             })}
+            <TransitionLink
+              href={EVENT_META.ticketUrl}
+              className="mt-2 flex min-h-[46px] items-center justify-between rounded-[5px] border border-[var(--mustard)]/60 px-3 py-2.5 text-sm font-extrabold tracking-[0.09em] text-[var(--mustard)] uppercase transition-colors hover:bg-[var(--mustard)] hover:text-[var(--charcoal)] sm:hidden"
+            >
+              <span>{EVENT_META.ticketLabel} · Jan 28 Thiran Pass</span>
+              <span aria-hidden="true">→</span>
+            </TransitionLink>
           </div>
         </div>
       )}

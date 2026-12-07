@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
-import { EVENT_META, PRIZE_COINS } from "@/lib/eventData";
+import { EVENT_META, PRIZE_COINS, TRACK_TOP_PERFORMER_AWARD } from "@/lib/eventData";
 
 const COIN_BG = ["#FFF8E7", "#D93828", "#087E83"];
 const COIN_TEXT = ["#24201E", "#FFF1D0", "#FFF1D0"];
@@ -125,12 +125,34 @@ export default function PrizesSection({ id = "prizes" }: { id?: string }) {
           })}
         </RevealBlock>
 
-        <div className="mx-auto mt-10 max-w-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--charcoal)] px-6 py-4 text-[var(--cream)]">
-            <span className="label text-[var(--mustard)]">◆ Total Prize Pool</span>
+        <div className="mx-auto mt-10 max-w-3xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border-2 border-[var(--charcoal)] bg-[var(--charcoal)] px-6 py-4 text-[var(--cream)] shadow-[4px_4px_0_0_var(--vermilion)]">
+            <span className="label text-[var(--mustard)]">◆ Total Cash Prize Pool</span>
             <span className="font-display text-3xl leading-none text-[var(--cream)] sm:text-4xl">
-              [TOTAL PRIZE POOL]
+              {EVENT_META.totalPrizePool} + Trophies &amp; Certificates
             </span>
+          </div>
+
+          <div className="rounded-[12px] border-2 border-[var(--charcoal)] bg-[var(--paper)] p-5 text-[var(--charcoal)] shadow-[4px_4px_0_0_var(--charcoal)] sm:p-6">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <span className="desi-sticker border-[var(--charcoal)] bg-[var(--teal)] text-[var(--cream)]">
+                  ★ {TRACK_TOP_PERFORMER_AWARD.badge}
+                </span>
+                <h3 className="mt-2.5 font-display text-2xl leading-none text-[var(--charcoal)] sm:text-3xl">
+                  {TRACK_TOP_PERFORMER_AWARD.title}{" "}
+                  <span className="text-[var(--vermilion)]">
+                    ({TRACK_TOP_PERFORMER_AWARD.subtitle})
+                  </span>
+                </h3>
+                <p className="mt-1.5 text-sm font-semibold text-[var(--ink-muted)]">
+                  {TRACK_TOP_PERFORMER_AWARD.description}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-xl border-2 border-[var(--charcoal)] bg-[var(--mustard)] px-4 py-2 text-center text-xs font-extrabold tracking-wider text-[var(--charcoal)] uppercase">
+                {TRACK_TOP_PERFORMER_AWARD.reward}
+              </span>
+            </div>
           </div>
         </div>
       </div>

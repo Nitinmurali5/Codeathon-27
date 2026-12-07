@@ -8,6 +8,7 @@ import {
   RevealBlock,
   prefersReducedMotion,
 } from "@/components/MotionPrimitives";
+import { TransitionLink } from "@/components/PageTransition";
 import { ABOUT_COPY, EVENT_META } from "@/lib/eventData";
 import { DESI_SQUAD_CARDS } from "@/components/intro/StoryIntro";
 import {
@@ -202,7 +203,39 @@ export default function AboutSection() {
             <div className="mt-6 flex flex-wrap gap-3">
               <StreetMetaChip label="Round 01" value={EVENT_META.date} accent="var(--vermilion)" />
               <StreetMetaChip label="Sprint Finale" value={EVENT_META.finaleDate} accent="var(--teal)" />
-              <StreetMetaChip label="Squad Limit" value={EVENT_META.teamSize} accent="var(--mustard)" />
+              <StreetMetaChip label="Team Size" value={EVENT_META.teamSize} accent="var(--mustard)" />
+            </div>
+
+            <div className="mt-6 rounded-xl border-2 border-[var(--charcoal)] bg-[var(--vermilion)] p-4 text-[var(--cream)] shadow-[4px_4px_0_0_var(--charcoal)]">
+              <span className="label text-[10px] text-[var(--mustard)]">
+                ◆ Important Entry Requirement
+              </span>
+              <p className="mt-1 text-sm font-extrabold leading-snug sm:text-base">
+                {EVENT_META.thiranPassRule}
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={EVENT_META.registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
+              >
+                {EVENT_META.registerLabel} ↗
+              </a>
+              <TransitionLink
+                href={EVENT_META.ticketUrl}
+                className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
+              >
+                {EVENT_META.ticketLabel}
+              </TransitionLink>
+              <TransitionLink
+                href={EVENT_META.guidelinesUrl}
+                className="btn-ghost border-[var(--charcoal)] bg-[var(--paper)] text-[var(--charcoal)]"
+              >
+                {EVENT_META.guidelinesLabel} →
+              </TransitionLink>
             </div>
           </div>
 
