@@ -710,14 +710,14 @@ const STREET_SHOP_PROFILES: ReadonlyArray<{
   category: ShopCategory;
   style: BuildingStyle;
 }> = [
-  { title: "BOMBAY BAKERY", subtitle: "FRESH BUN & PUFFS", category: "bakery", style: "market" },
+  { title: "PREETHI BAKES", subtitle: "FRESH BUN & PUFFS", category: "bakery", style: "market" },
   { title: "DEVI FLOWERS", subtitle: "GARLANDS & PETALS", tamil: "பூக்கடை", category: "flowers", style: "traditional" },
   { title: "MURUGAN KIRANA", subtitle: "SPICES & PROVISIONS", tamil: "மளிகை கடை", category: "kirana", style: "market" },
-  { title: "KALA TEXTILES", subtitle: "SILK & COTTON", tamil: "ஜவுளி கடை", category: "textiles", style: "heritage" },
-  { title: "CHAAT & TIFFIN", subtitle: "HOT DOSA & CHAAT", tamil: "சுவை உணவகம்", category: "streetfood", style: "market" },
+  { title: "MEGALA TEXTILES", subtitle: "SILK & COTTON", tamil: "ஜவுளி கடை", category: "textiles", style: "heritage" },
+  { title: "MASALA CAFÉ", subtitle: "HOT DOSA & CHAAT", tamil: "சுவை உணவகம்", category: "streetfood", style: "market" },
   { title: "ANNA BOOK DEPOT", subtitle: "NOTES & ZINES", category: "books", style: "commercial" },
-  { title: "SANGEET RECORDS", subtitle: "CASSETTES & VINYL", category: "records", style: "market" },
-  { title: "FRESH JUICE BAR", subtitle: "MANGO & LIME", category: "juice", style: "commercial" },
+  { title: "PAAPPA SOUND SERVICE", subtitle: "CASSETTES & VINYL", category: "records", style: "market" },
+  { title: "MOORTHY ANNA PALA KADAI", subtitle: "MANGO & LIME", category: "juice", style: "commercial" },
   { title: "NAVRANG SWEETS", subtitle: "JALEBI & LADDU", category: "bakery", style: "heritage" },
   { title: "DESI GENERAL", subtitle: "OPEN DAILY", category: "shutter", style: "commercial" },
 ];

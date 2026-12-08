@@ -42,8 +42,8 @@ export function ChaiStall({
     () =>
       getCachedStandardMaterial("chai:sign2", () => {
         const tex = getHandPaintedSignTexture({
-          title: "SHARMA CHAI KADAI",
-          tamil: "தேநீர் கடை · சூடான டீ",
+          title: "RAJINIMURUGAN TEA STALL",
+          tamil: "ரஜினிமுருகன் டீ ஸ்டால்",
           subtitle: "IDEAS BREWING HERE",
           bg: STREET_PALETTE.mustard,
           fg: STREET_PALETTE.charcoal,

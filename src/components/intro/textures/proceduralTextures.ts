@@ -324,7 +324,7 @@ export function getHandPaintedSignTexture(opts: {
     ctx.fillText(tamil, 256, 48, 390);
   }
 
-  const fontSize = title.length > 16 ? 34 : title.length > 12 ? 40 : 48;
+  const fontSize = title.length > 20 ? 28 : title.length > 16 ? 34 : title.length > 12 ? 40 : 48;
   ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
 
   const mainY = tamil ? 96 : subtitle ? 82 : 98;
@@ -345,7 +345,7 @@ export function getHandPaintedSignTexture(opts: {
 /** Hand-painted retro Indian cinema poster */
 export function getRetroCinemaPosterTexture(variant: number): THREE.CanvasTexture {
   const posters = [
-    { title: "CODEATHON 2.7", tag: "30 HRS NON-STOP", bg: STREET_PALETTE.vermilion, rays: STREET_PALETTE.mustard, accent: STREET_PALETTE.teal },
+    { title: "CODEATHON 27", tag: "8 HRS NON-STOP", bg: STREET_PALETTE.vermilion, rays: STREET_PALETTE.mustard, accent: STREET_PALETTE.teal },
     { title: "MADRAS EXPRESS", tag: "HOUSEFULL!", bg: STREET_PALETTE.teal, rays: STREET_PALETTE.cream, accent: STREET_PALETTE.raniPink },
     { title: "MIDNIGHT RELAY", tag: "MEGA PREMIERE", bg: STREET_PALETTE.indigoWall, rays: STREET_PALETTE.raniPink, accent: STREET_PALETTE.mustard },
     { title: "DESI BUILDERS", tag: "SUPERHIT EDITION", bg: STREET_PALETTE.terracotta, rays: STREET_PALETTE.mustard, accent: STREET_PALETTE.vermilion },

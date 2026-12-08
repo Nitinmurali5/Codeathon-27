@@ -22,7 +22,7 @@ export default function TeamSection({ id = "team" }: { id?: string }) {
           title={`The crew\nbehind ${EVENT_META.edition}`}
         />
 
-        <div className="mt-9 grid gap-6 md:grid-cols-3">
+        <div className="mt-9 grid gap-6 md:grid-cols-2">
           {TEAM_GROUPS.map((group, gi) => (
             <RevealBlock
               key={group.role}

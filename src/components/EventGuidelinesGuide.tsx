@@ -67,7 +67,8 @@ export default function EventGuidelinesGuide() {
                 {EVENT_META.thiranPassRule}
               </h3>
               <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[var(--cream)]/95 sm:text-base">
-                Teams consist of <strong>4 to 6 members</strong> (1 Team Leader + 3 to 5 Team Members).
+                <strong>{EVENT_META.eligibilityRule}</strong> Teams consist of{" "}
+                <strong>4 to 6 members</strong> (1 Team Leader + 3 to 5 Team Members).
                 Register your squad on Devpost and ensure every member holds a valid{" "}
                 <strong>Jan 28 One-Day Thiran Pass</strong> along with their college ID.
               </p>
@@ -80,6 +81,14 @@ export default function EventGuidelinesGuide() {
                 className="btn-chunky bg-[var(--mustard)] text-[var(--charcoal)]"
               >
                 {EVENT_META.registerLabel} ↗
+              </a>
+              <a
+                href={EVENT_META.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-chunky bg-[var(--charcoal)] text-[var(--mustard)]"
+              >
+                {EVENT_META.ticketLabel} ↗
               </a>
               <a
                 href={EVENT_META.whatsappUrl}
@@ -191,6 +200,14 @@ export default function EventGuidelinesGuide() {
                       Submit your team entry and PDF pitch deck on Devpost before the Round 01 deadline.
                     </p>
                     <div className="mt-5 flex flex-col gap-2.5">
+                      <a
+                        href={EVENT_META.pitchDeckTemplateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-chunky w-full bg-[var(--teal)] text-[var(--cream)] hover:bg-[var(--mustard)] hover:text-[var(--charcoal)]"
+                      >
+                        ↓ {EVENT_META.pitchDeckTemplateLabel} ↗
+                      </a>
                       <a
                         href={EVENT_META.registerUrl}
                         target="_blank"

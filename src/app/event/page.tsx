@@ -27,7 +27,7 @@ export default function EventPage() {
         motif="ticket"
         label={`The Event · ${EVENT_META.name}`}
         title={"The rules\nof the run"}
-        sub={`Four domains, fresh-build guidelines, eligibility, and ₹35,000 in prizes for teams of ${EVENT_META.teamSizeDetail} at ${EVENT_META.venue}.`}
+        sub={`Four domains, official guidelines, Engineering students only, and ₹35,000 in prizes for teams of ${EVENT_META.teamSizeDetail} at ${EVENT_META.venue}.`}
         actions={
           <>
             <a
@@ -39,10 +39,12 @@ export default function EventPage() {
               {EVENT_META.registerLabel} ↗
             </a>
             <a
-              href="#thiran-pass"
+              href={EVENT_META.ticketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
             >
-              {EVENT_META.ticketLabel}
+              {EVENT_META.ticketLabel} ↗
             </a>
             <a href="#guidelines" className="btn-ghost border-[var(--charcoal)] text-[var(--charcoal)]">
               {EVENT_META.guidelinesLabel} ↓

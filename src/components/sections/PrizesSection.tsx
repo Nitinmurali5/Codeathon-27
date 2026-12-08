@@ -5,9 +5,9 @@ import { RevealBlock } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { EVENT_META, PRIZE_COINS, TRACK_TOP_PERFORMER_AWARD } from "@/lib/eventData";
 
-const COIN_BG = ["#FFF8E7", "#D93828", "#087E83"];
-const COIN_TEXT = ["#24201E", "#FFF1D0", "#FFF1D0"];
-const COIN_RIM = ["#9C6A10", "#7D1912", "#04494C"];
+const COIN_BG = ["#E83E8C", "#D93828", "#087E83"];
+const COIN_TEXT = ["#FFF1D0", "#FFF1D0", "#FFF1D0"];
+const COIN_RIM = ["#8C164D", "#7D1912", "#04494C"];
 
 export default function PrizesSection({ id = "prizes" }: { id?: string }) {
   const [flipped, setFlipped] = useState<number | null>(null);

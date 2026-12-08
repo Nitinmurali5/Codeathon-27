@@ -52,6 +52,7 @@ export interface RunnerRigHandle {
     greet?: number;
     hop?: number;
     reach?: number;
+    hasBaton?: boolean;
     style?: number;
     snap?: boolean;
   };
@@ -99,6 +100,15 @@ export interface CharDebugReport {
   debugCharFilter: string | null;
   entries: CharDebugEntry[];
   anomalies: CharAnomalyRecord[];
+  batonDebug?: {
+    fromIdx: number;
+    toIdx: number;
+    passT: number;
+    batonPos: [number, number, number];
+    fromRootPos: [number, number, number];
+    fromHandPos: [number, number, number];
+    handParentName: string;
+  };
 }
 
 const EYE_POS = new THREE.Vector3(-0.31, -0.03, 0.95).normalize().multiplyScalar(0.415);
@@ -516,6 +526,7 @@ function ProceduralRunner({
             <group ref={foreRRef} position-y={-0.36}>
               <CelMesh geo={geos.fore} mat={suitMat} />
               <CelMesh geo={geos.hand} mat={suitMat} position-y={-0.34} />
+              <object3D ref={handRef} position={[0, -0.36, 0.04]} />
             </group>
           </group>
 
@@ -524,7 +535,6 @@ function ProceduralRunner({
             <group ref={foreLRef} position-y={-0.36}>
               <CelMesh geo={geos.fore} mat={suitMat} />
               <CelMesh geo={geos.hand} mat={suitMat} position-y={-0.34} />
-              <object3D ref={handRef} position={[0, -0.36, 0.04]} />
             </group>
           </group>
 
@@ -644,6 +654,8 @@ export default function RelayRunners({
     lastP: 0,
     init: false,
     dt: 1 / 60,
+    batonFromIdx: 0,
+    batonToIdx: 0,
     batonPassT: 0,
     batonGlow: 0,
     shouldSnapRigs: true,
@@ -694,10 +706,16 @@ export default function RelayRunners({
     trackShaderUniforms.uLit.value = h;
 
     const now = performance.now() / 1000;
-    const { batonPassT, batonGlow } = computeSquadSnapshot(p, h, runnerTargets);
+    const { batonFromIdx, batonToIdx, batonPassT, batonGlow } = computeSquadSnapshot(
+      p,
+      h,
+      runnerTargets
+    );
     const shouldSnapRigs = !runnerState.current.init || snapped || storyState.reduced;
     runnerState.current.init = true;
     runnerState.current.dt = dt;
+    runnerState.current.batonFromIdx = batonFromIdx;
+    runnerState.current.batonToIdx = batonToIdx;
     runnerState.current.batonPassT = batonPassT;
     runnerState.current.batonGlow = batonGlow;
     runnerState.current.shouldSnapRigs = shouldSnapRigs;
@@ -779,6 +797,7 @@ export default function RelayRunners({
       rig.pose.greet = tgt.greet;
       rig.pose.hop = tgt.hop;
       rig.pose.reach = tgt.reach;
+      rig.pose.hasBaton = batonPassT > 0.45 ? i === batonToIdx : i === batonFromIdx;
       rig.pose.style = SQUAD_MEMBERS[i].styleIndex;
       rig.pose.snap = shouldSnapRigs;
     }
@@ -794,6 +813,8 @@ export default function RelayRunners({
     }
     const h = sampleCurve(PROGRESS_CURVE, p);
     const now = performance.now() / 1000;
+    const batonFromIdx = runnerState.current.batonFromIdx;
+    const batonToIdx = runnerState.current.batonToIdx;
     const batonPassT = runnerState.current.batonPassT;
     const batonGlow = runnerState.current.batonGlow;
     const effectiveVel =
@@ -858,6 +879,12 @@ export default function RelayRunners({
       runnerState.current.debugAcc += dt;
       if (runnerState.current.debugAcc >= 0.12) {
         runnerState.current.debugAcc = 0;
+        const rdbgFrom = rigRefs[batonFromIdx]?.current ?? rigRefs[0].current;
+        const dbgHandPos = new THREE.Vector3();
+        if (rdbgFrom) {
+          rdbgFrom.root.updateMatrixWorld(true);
+          rdbgFrom.hand.getWorldPosition(dbgHandPos);
+        }
         const report: CharDebugReport = {
           p,
           chapter: activeChapter,
@@ -876,6 +903,31 @@ export default function RelayRunners({
             };
           }),
           anomalies: [...ringRef.current.anomalies],
+          batonDebug: {
+            fromIdx: batonFromIdx,
+            toIdx: batonToIdx,
+            passT: Math.round(batonPassT * 1000) / 1000,
+            batonPos: batonRef.current
+              ? ([
+                  Math.round(batonRef.current.position.x * 1000) / 1000,
+                  Math.round(batonRef.current.position.y * 1000) / 1000,
+                  Math.round(batonRef.current.position.z * 1000) / 1000,
+                ] as [number, number, number])
+              : [0, 0, 0],
+            fromRootPos: rdbgFrom
+              ? ([
+                  Math.round(rdbgFrom.root.position.x * 1000) / 1000,
+                  Math.round(rdbgFrom.root.position.y * 1000) / 1000,
+                  Math.round(rdbgFrom.root.position.z * 1000) / 1000,
+                ] as [number, number, number])
+              : [0, 0, 0],
+            fromHandPos: [
+              Math.round(dbgHandPos.x * 1000) / 1000,
+              Math.round(dbgHandPos.y * 1000) / 1000,
+              Math.round(dbgHandPos.z * 1000) / 1000,
+            ],
+            handParentName: rdbgFrom?.hand.parent?.name ?? "none",
+          },
         };
         onCharDebug(report);
         if (typeof window !== "undefined") {
@@ -884,18 +936,18 @@ export default function RelayRunners({
       }
     }
 
-    const r0 = rigRefs[0].current;
-    const r1 = rigRefs[1].current;
-    if (r0 && r1 && batonRef.current) {
-      r0.root.updateMatrixWorld(true);
-      r1.root.updateMatrixWorld(true);
-      r0.hand.getWorldPosition(vecA);
-      r1.hand.getWorldPosition(vecB);
-      r0.hand.getWorldQuaternion(quatA);
-      r1.hand.getWorldQuaternion(quatB);
+    const rFrom = rigRefs[batonFromIdx]?.current ?? rigRefs[0].current;
+    const rTo = rigRefs[batonToIdx]?.current ?? rFrom;
+    if (rFrom && rTo && batonRef.current) {
+      rFrom.root.updateMatrixWorld(true);
+      rTo.root.updateMatrixWorld(true);
+      rFrom.hand.getWorldPosition(vecA);
+      rTo.hand.getWorldPosition(vecB);
+      rFrom.hand.getWorldQuaternion(quatA);
+      rTo.hand.getWorldQuaternion(quatB);
 
       batonRef.current.position.lerpVectors(vecA, vecB, batonPassT);
-      batonRef.current.position.y += 0.24 * Math.sin(batonPassT * Math.PI);
+      batonRef.current.position.y += 0.28 * Math.sin(batonPassT * Math.PI);
       batonRef.current.quaternion.slerpQuaternions(quatA, quatB, batonPassT);
       storyState.baton.copy(batonRef.current.position);
 
@@ -992,21 +1044,21 @@ export default function RelayRunners({
 
       <group ref={batonRef}>
         <Trail
-          width={0.9}
-          length={4.5}
-          decay={1.5}
+          width={0.32}
+          length={2.6}
+          decay={2.0}
           color={trailColor}
           attenuation={(w) => w * w}
         >
           <mesh material={batonBodyMat}>
-            <cylinderGeometry args={[0.07, 0.07, 0.6, 12]} />
+            <cylinderGeometry args={[0.044, 0.044, 0.42, 12]} />
           </mesh>
         </Trail>
-        <mesh material={batonCapMat} position-y={0.31}>
-          <sphereGeometry args={[0.075, 10, 8]} />
+        <mesh material={batonCapMat} position-y={0.215}>
+          <sphereGeometry args={[0.048, 10, 8]} />
         </mesh>
-        <mesh material={batonCapMat} position-y={-0.31}>
-          <sphereGeometry args={[0.075, 10, 8]} />
+        <mesh material={batonCapMat} position-y={-0.215}>
+          <sphereGeometry args={[0.048, 10, 8]} />
         </mesh>
         <pointLight
           ref={batonLightRef}

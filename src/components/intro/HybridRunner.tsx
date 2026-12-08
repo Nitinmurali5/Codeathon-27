@@ -61,6 +61,7 @@ export interface HybridRunnerRigHandle {
     greet?: number;
     hop?: number;
     reach?: number;
+    hasBaton?: boolean;
     style?: number;
     snap?: boolean;
   };
@@ -103,8 +104,9 @@ const scratchWorldUp = new THREE.Vector3();
 const cheerPosL = new THREE.Vector3(-0.0046, 0.0048, 0.0008);
 const cheerPosR = new THREE.Vector3(0.0046, 0.0048, 0.0008);
 const wavePosL = new THREE.Vector3(-0.0048, 0.0038, 0.0012);
-const reachPosL = new THREE.Vector3(-0.0034, 0.0016, 0.0036);
-const greetPosR = new THREE.Vector3(0.0045, 0.0034, 0.0016);
+const greetPosL = new THREE.Vector3(-0.0045, 0.0034, 0.0016);
+const carryPosR = new THREE.Vector3(0.0055, 0.0014, 0.0018);
+const reachPosR = new THREE.Vector3(0.0042, 0.0018, 0.0042);
 
 const RAD_TO_DEG = 180 / Math.PI;
 
@@ -465,8 +467,12 @@ export function HybridRunner({
 
     const handAnchor = new THREE.Object3D();
     handAnchor.name = "BatonHandAnchor";
-    handAnchor.position.set(0, 0.0012, 0.0005);
-    if (handLBone) {
+    // Centered inside the skinned right palm/grip (HandR) and oriented forward-upward through the fist
+    handAnchor.position.set(0.00029, 0.00172, 0.00016);
+    handAnchor.rotation.set(Math.PI / 2, 0, 0);
+    if (handRBone) {
+      handRBone.add(handAnchor);
+    } else if (handLBone) {
       handLBone.add(handAnchor);
     } else {
       cloned.add(handAnchor);
@@ -607,6 +613,7 @@ export function HybridRunner({
     greet: 0,
     hop: 0,
     reach: 0,
+    hold: 0,
     look: 0,
     headYaw: 0,
     headTilt: 0,
@@ -707,6 +714,7 @@ export function HybridRunner({
       st.greet = pose.greet ?? 0;
       st.hop = pose.hop ?? 0;
       st.reach = pose.reach ?? 0;
+      st.hold = pose.hasBaton ? 1 : 0;
       st.look = pose.look;
       st.headYaw = pose.headYaw ?? 0;
       st.headTilt = pose.headTilt ?? 0;
@@ -725,6 +733,7 @@ export function HybridRunner({
       st.greet += ((pose.greet ?? 0) - st.greet) * poseDamp;
       st.hop += ((pose.hop ?? 0) - st.hop) * poseDamp;
       st.reach += ((pose.reach ?? 0) - st.reach) * poseDamp;
+      st.hold += ((pose.hasBaton ? 1 : 0) - st.hold) * poseDamp;
       st.look += (pose.look - st.look) * poseDamp;
       st.headYaw += ((pose.headYaw ?? 0) - st.headYaw) * poseDamp;
       st.headTilt += ((pose.headTilt ?? 0) - st.headTilt) * poseDamp;
@@ -735,6 +744,7 @@ export function HybridRunner({
     if (st.greet < 0.004 && (pose.greet ?? 0) < 0.004) st.greet = 0;
     if (st.hop < 0.004 && (pose.hop ?? 0) < 0.004) st.hop = 0;
     if (st.reach < 0.004 && (pose.reach ?? 0) < 0.004) st.reach = 0;
+    if (st.hold < 0.004 && !pose.hasBaton) st.hold = 0;
     if (st.cheer < 0.004 && pose.cheer < 0.004) st.cheer = 0;
 
     st.phase += 3.3 * pose.stride + 0.4 * dt * st.cheer * 8;
@@ -842,18 +852,19 @@ export function HybridRunner({
         bones.head.quaternion.multiply(scratchQuat).normalize();
       }
 
-      const leftSum = st.wave + st.reach + st.cheer;
+      // Left arm (HandL) stays completely free for wave, greet, and victory cheer
+      const leftSum = st.wave + st.greet + st.cheer;
       const armOverrideL = Math.min(leftSum, 1);
       if (bones.handL && armOverrideL > 0.002) {
         const nw = st.wave / leftSum;
-        const nr = st.reach / leftSum;
+        const ng = st.greet / leftSum;
         const nc = st.cheer / leftSum;
 
         const waveZ = Math.PI - 0.35 + 0.42 * Math.sin(9 * t + stylePhase);
         scratchEuler.set(-0.35, 0, waveZ);
         scratchQWave.copy(restPose.handLQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
 
-        scratchEuler.set(1.15, 0, -0.25);
+        scratchEuler.set(-0.3, 0, Math.PI - 0.45 + 0.32 * Math.sin(7.5 * t + stylePhase));
         scratchQReach.copy(restPose.handLQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
 
         const pump = 0.2 * Math.sin(5.8 * t + stylePhase);
@@ -861,8 +872,8 @@ export function HybridRunner({
         scratchQCheer.copy(restPose.handLQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
 
         scratchQTargetL.copy(scratchQWave);
-        if (nr > 0.001) {
-          scratchQTargetL.slerp(scratchQReach, nr / Math.max(nw + nr, 0.001));
+        if (ng > 0.001) {
+          scratchQTargetL.slerp(scratchQReach, ng / Math.max(nw + ng, 0.001));
         }
         if (nc > 0.001) {
           scratchQTargetL.slerp(scratchQCheer, nc);
@@ -872,23 +883,32 @@ export function HybridRunner({
         const liftL = styleIdx === 1 ? 0.0018 : 0.0012;
         const cheerExtraY = pump * liftL + (styleIdx === 1 ? 0.0008 : 0);
         scratchPosTarget.set(
-          wavePosL.x * nw + reachPosL.x * nr + cheerPosL.x * nc,
-          wavePosL.y * nw + reachPosL.y * nr + (cheerPosL.y + cheerExtraY) * nc,
-          wavePosL.z * nw + reachPosL.z * nr + cheerPosL.z * nc
+          wavePosL.x * nw + greetPosL.x * ng + cheerPosL.x * nc,
+          wavePosL.y * nw + greetPosL.y * ng + (cheerPosL.y + cheerExtraY) * nc,
+          wavePosL.z * nw + greetPosL.z * ng + cheerPosL.z * nc
         );
 
         bones.handL.quaternion.slerp(scratchQTargetL, armOverrideL).normalize();
         bones.handL.position.lerp(scratchPosTarget, armOverrideL);
       }
 
-      const rightSum = st.greet + st.cheer;
+      // Right arm (HandR) cradles the relay baton forward in view, extends during handoff reach, and raises on finale cheer
+      const holdEff = st.hold * (1 - Math.min(st.reach + st.cheer, 1) * 0.85);
+      const rightSum = holdEff + st.reach + st.cheer;
       const armOverrideR = Math.min(rightSum, 1);
       if (bones.handR && armOverrideR > 0.002) {
-        const ng = st.greet / rightSum;
+        const nh = holdEff / rightSum;
+        const nr = st.reach / rightSum;
         const nc = st.cheer / rightSum;
 
-        scratchEuler.set(-0.3, 0, -Math.PI + 0.45 - 0.32 * Math.sin(7.5 * t + stylePhase));
+        // Forward-diagonal carry pose with gentle sprint pump so the baton is clearly held & visible from all angles
+        const carrySwing = Math.sin(st.phase) * activeMove * 0.16;
+        scratchEuler.set(0.55 + carrySwing, -0.45, -0.3);
         scratchQWave.copy(restPose.handRQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
+
+        // Handoff reach: extend right palm forward toward partner
+        scratchEuler.set(0.88, -0.22, -0.15);
+        scratchQReach.copy(restPose.handRQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
 
         const pump = 0.2 * Math.sin(5.8 * t + stylePhase);
         const altR = styleIdx === 4 ? -0.45 : 1.0;
@@ -900,15 +920,20 @@ export function HybridRunner({
         scratchQCheer.copy(restPose.handRQuat).multiply(scratchQuat.setFromEuler(scratchEuler));
 
         scratchQTargetR.copy(scratchQWave);
+        if (nr > 0.001) {
+          scratchQTargetR.slerp(scratchQReach, nr / Math.max(nh + nr, 0.001));
+        }
         if (nc > 0.001) {
           scratchQTargetR.slerp(scratchQCheer, nc);
         }
         scratchQTargetR.normalize();
 
+        const carryLift = activeMove * 0.0003 * Math.abs(Math.sin(st.phase));
+        const carryFwd = Math.sin(st.phase) * activeMove * 0.0007;
         scratchPosTarget.set(
-          greetPosR.x * ng + cheerPosR.x * nc,
-          greetPosR.y * ng + (cheerPosR.y + pump * 0.0012 * altR) * nc,
-          greetPosR.z * ng + cheerPosR.z * nc
+          carryPosR.x * nh + reachPosR.x * nr + cheerPosR.x * nc,
+          (carryPosR.y + carryLift) * nh + reachPosR.y * nr + (cheerPosR.y + pump * 0.0012 * altR) * nc,
+          (carryPosR.z + carryFwd) * nh + reachPosR.z * nr + cheerPosR.z * nc
         );
 
         bones.handR.quaternion.slerp(scratchQTargetR, armOverrideR).normalize();

@@ -527,12 +527,14 @@ export default function StoryIntro() {
                 >
                   {EVENT_META.registerLabel} ↗
                 </a>
-                <TransitionLink
+                <a
                   href={EVENT_META.ticketUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-chunky bg-[#D93828] text-[#FFF1D0] hover:bg-[#F4B942] hover:text-[#24201E]"
                 >
-                  {EVENT_META.ticketLabel}
-                </TransitionLink>
+                  {EVENT_META.ticketLabel} ↗
+                </a>
                 <TransitionLink
                   href={EVENT_META.guidelinesUrl}
                   className="btn-ghost border-[#F4B942] text-[#F4B942] hover:bg-[#F4B942] hover:text-[#24201E]"
@@ -697,8 +699,8 @@ export default function StoryIntro() {
                 The final sprint at {EVENT_META.venue}.
               </h2>
               <p className="mt-2 text-xs font-medium leading-relaxed text-[#FFF1D0]/85 sm:text-sm">
-                Build fresh with zero pre-existing code and demo a working
-                prototype across the {EVENT_META.hours}-hour sprint.
+                Build and demo a working prototype across the {EVENT_META.hours}-hour
+                on-site sprint.
               </p>
             </div>
           </StoryChapter>
@@ -720,7 +722,7 @@ export default function StoryIntro() {
                 Round 01 runs {EVENT_META.date}, followed by the{" "}
                 {EVENT_META.finaleDate} sprint at {EVENT_META.venue}.{" "}
                 <span className="font-extrabold text-[#D93828]">
-                  {EVENT_META.thiranPassRule}
+                  {EVENT_META.eligibilityRule} {EVENT_META.thiranPassRule}
                 </span>
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -732,12 +734,14 @@ export default function StoryIntro() {
                 >
                   {EVENT_META.registerLabel} ↗
                 </a>
-                <TransitionLink
+                <a
                   href={EVENT_META.ticketUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-chunky bg-[#D93828] text-[#FFF1D0]"
                 >
-                  {EVENT_META.ticketLabel}
-                </TransitionLink>
+                  {EVENT_META.ticketLabel} ↗
+                </a>
                 <TransitionLink
                   href={EVENT_META.guidelinesUrl}
                   className="btn-ghost border-[#24201E] bg-[#087E83] text-[#FFF1D0] hover:bg-[#24201E]"

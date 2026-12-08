@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
@@ -20,6 +20,7 @@ import {
 import { getCachedStreetGeometry } from "./streetGeometry";
 import { STREET_PALETTE } from "./streetPalette";
 import { FestivalArch } from "./FestivalArch";
+import { SriEshwarGatewayArch } from "./SriEshwarGatewayArch";
 import { ChaiStall } from "./ChaiStall";
 import { CinemaTheatre } from "./CinemaTheatre";
 import { StreetBuilding } from "./StreetBuilding";
@@ -68,7 +69,7 @@ function LandmarkStartEntrance() {
         rotationY={yaw + Math.PI}
         span={8.2}
         height={6.2}
-        title="CODEATHON 2.7"
+        title="CODEATHON 27"
         subtitle="BAZAAR BUILD RELAY"
         primaryColor={STREET_PALETTE.vermilion}
         secondaryColor={STREET_PALETTE.mustard}
@@ -123,7 +124,7 @@ function LandmarkStartEntrance() {
       <group position={rightSign.pos} rotation-y={rightSign.rotY + 0.35}>
         <HandPaintedStreetSign
           title="RELAY MARG"
-          tamil="வரவேற்பு"
+          tamil="வணக்கம் டா மாப்ள"
           subtitle="START LINE"
           bg={STREET_PALETTE.cream}
           border={STREET_PALETTE.teal}
@@ -175,7 +176,8 @@ function LandmarkChaiCorner() {
         accentColor={STREET_PALETTE.raniPink}
         hasExternalStairs
         shopCategory="bakery"
-        shopTitle="BOMBAY BAKERY"
+        shopTitle="PREETHI BAKES"
+        shopTamil="பிரீத்தி பேக்ஸ்"
         shopSubtitle="BUN MASKA & PUFFS"
       />
 
@@ -275,7 +277,7 @@ function LandmarkMarketplace() {
         shutterColor={STREET_PALETTE.mustard}
         accentColor={STREET_PALETTE.teal}
         shopCategory="textiles"
-        shopTitle="KALA TEXTILES"
+        shopTitle="MEGALA TEXTILES"
         shopTamil="பட்டு சேலைகள்"
         shopSubtitle="HANDLOOM & SILK"
       />
@@ -292,7 +294,7 @@ function LandmarkMarketplace() {
         useBrick
         hasWaterTank
         shopCategory="records"
-        shopTitle="SANGEET CASSETTES"
+        shopTitle="PAAPPA SOUND SERVICE"
         shopSubtitle="RETRO VINYL & BEATS"
       />
       <StreetBuilding
@@ -306,7 +308,7 @@ function LandmarkMarketplace() {
         shutterColor={STREET_PALETTE.teal}
         accentColor={STREET_PALETTE.mustard}
         shopCategory="juice"
-        shopTitle="FRESH JUICE"
+        shopTitle="MOORTHY ANNA PALA KADAI"
         shopSubtitle="MANGO & SUGARCANE"
       />
 
@@ -558,7 +560,7 @@ function LandmarkCinemaSquare() {
         rotationY={sign.rotY + 0.45}
         title="TALKIES CHOWK"
         tamil="சினிமா சதுக்கம்"
-        subtitle="30-HOUR SPRINT"
+        subtitle="8-HOUR SPRINT"
         bg={STREET_PALETTE.vermilion}
         border={STREET_PALETTE.mustard}
       />
@@ -746,7 +748,7 @@ function LandmarkFinaleStage() {
         const tex = getHandPaintedSignTexture({
           title: "UTSAV FINALE STAGE",
           tamil: "விழா மேடை · வெற்றி",
-          subtitle: "SHIP THE FUTURE · 2.7",
+          subtitle: "SHIP THE FUTURE · 27",
           bg: STREET_PALETTE.raniPink,
           fg: STREET_PALETTE.cream,
           border: STREET_PALETTE.mustard,
@@ -770,19 +772,29 @@ function LandmarkFinaleStage() {
   const tealMat = getToonMaterial(STREET_PALETTE.teal, { rim: false });
   const creamMat = getToonMaterial(STREET_PALETTE.cream, { rim: false });
 
+  const finishFallbackArch = (
+    <FestivalArch
+      position={[gatePos.x, gatePos.y, gatePos.z]}
+      rotationY={gateYaw + Math.PI}
+      span={8.2}
+      height={6.2}
+      title="FINISH LINE · 27"
+      subtitle="PASS THE BATON"
+      primaryColor={STREET_PALETTE.raniPink}
+      secondaryColor={STREET_PALETTE.mustard}
+      accentColor={STREET_PALETTE.vermilion}
+    />
+  );
+
   return (
     <group>
-      <FestivalArch
-        position={[gatePos.x, gatePos.y, gatePos.z]}
-        rotationY={gateYaw + Math.PI}
-        span={8.2}
-        height={6.2}
-        title="FINISH LINE · 2.7"
-        subtitle="PASS THE BATON"
-        primaryColor={STREET_PALETTE.raniPink}
-        secondaryColor={STREET_PALETTE.mustard}
-        accentColor={STREET_PALETTE.vermilion}
-      />
+      <Suspense fallback={finishFallbackArch}>
+        <SriEshwarGatewayArch
+          position={[gatePos.x, gatePos.y, gatePos.z]}
+          rotationY={gateYaw + Math.PI}
+          scale={9.4}
+        />
+      </Suspense>
 
       {/* Grand Festival Stage Pavilion facing back down the street toward the runners */}
       <group position={[stagePos.x, stagePos.y, stagePos.z]} rotation-y={stageYaw}>

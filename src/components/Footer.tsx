@@ -264,12 +264,14 @@ export default function Footer() {
               >
                 {EVENT_META.registerLabel} ↗
               </a>
-              <TransitionLink
+              <a
                 href={EVENT_META.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky bg-[var(--charcoal)] text-[var(--mustard)]"
               >
-                {EVENT_META.ticketLabel}
-              </TransitionLink>
+                {EVENT_META.ticketLabel} ↗
+              </a>
               <TransitionLink
                 href={EVENT_META.guidelinesUrl}
                 className="btn-ghost border-[var(--cream)] text-[var(--cream)] hover:bg-[var(--charcoal)]/35"

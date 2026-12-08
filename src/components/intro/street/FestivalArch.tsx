@@ -21,7 +21,7 @@ export function FestivalArch({
   rotationY = 0,
   span = 6.2,
   height = 5.6,
-  title = "WELCOME TO CODEATHON 2.7",
+  title = "WELCOME TO CODEATHON 27",
   subtitle = "DESI BUILD RELAY",
   primaryColor = STREET_PALETTE.vermilion,
   secondaryColor = STREET_PALETTE.mustard,

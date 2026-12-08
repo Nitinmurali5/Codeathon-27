@@ -12,11 +12,15 @@ export const EVENT_META = {
   hours: 8,
   registerLabel: "Register Team",
   registerUrl:
-    "https://codeathon-2-7.devpost.com/?preview_token=733tWzpeS415E4cyarwwj3Rk370K71OtvTJReSbUQrs%3D",
+    "https://codeathon-27.devpost.com/?_gl=1*1uehawf*_gcl_au*MTU4MTc5NjcyNi4xNzkxNTM4NjYy*_ga*ODg5NTcwOTIxLjE3OTE1Mzg2NjM.*_ga_0YHJK3Y10M*czE3OTY2MzQ3OTIkbzYkZzEkdDE3OTY2MzU0NDMkajEkbDAkaDA.",
   ticketLabel: "Get Ticket",
-  ticketUrl: "/event#thiran-pass",
+  ticketUrl: "https://www.theticket9.com/event/thiran-2027",
   guidelinesLabel: "Get Guidelines",
   guidelinesUrl: "/event#guidelines",
+  pitchDeckTemplateLabel: "Download Pitch Deck Template",
+  pitchDeckTemplateUrl:
+    "https://docs.google.com/presentation/d/1bZwk4tjVuc3YsjVp_nVC2FN1s7A1Dm0H/edit?usp=sharing&ouid=106581371626682492323&rtpof=true&sd=true",
+  eligibilityRule: "Only Engineering students are allowed for this contest.",
   thiranPassRule:
     "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
   totalPrizePool: "₹35,000",
@@ -26,13 +30,13 @@ export const EVENT_META = {
 
 export const ABOUT_COPY = {
   headline:
-    "CODEATHON'27 is a collegiate build relay at Sri Eshwar College Of Engineering, open to student builders ready to ideate, team up and launch real working software.",
+    "CODEATHON'27 is a collegiate build relay at Sri Eshwar College Of Engineering, open exclusively to Engineering students ready to ideate, team up and launch real working software.",
   organizerTitle: "Department of Computer and Communication Engineering",
   organizerBio:
-    "Hosted by the Department of Computer and Communication Engineering at Sri Eshwar College Of Engineering, bringing student builders together to ideate, team up, and build working software.",
+    "Hosted by the Department of Computer and Communication Engineering at Sri Eshwar College Of Engineering, bringing Engineering students together to ideate, team up, and build working software.",
   highlightWords: new Set([
     "CODEATHON'27",
-    "builders",
+    "Engineering",
     "launch",
     "working",
     "software.",
@@ -362,7 +366,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Who is eligible to participate in CODEATHON'27?",
-    a: "All college students irrespective of year of study are eligible. Inter-college teams of 4 to 6 members (1 team leader + 3 to 5 team members) are accepted.",
+    a: "Only Engineering students are allowed to participate (irrespective of year of study, with a valid college ID). Inter-college Engineering teams of 4 to 6 members (1 team leader + 3 to 5 team members) are accepted.",
   },
   {
     q: "Is there any registration or entry fee?",
@@ -377,8 +381,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     a: "CODEATHON'27 features four domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation (plus Partner Bounties). Pick one primary domain when submitting.",
   },
   {
-    q: "What are the rules regarding pre-existing code and submissions?",
-    a: "No pre-existing code is allowed. For submission, a PDF pitch deck is compulsory and a code repository is optional.",
+    q: "What are the submission requirements?",
+    a: "For submission, a PDF pitch deck using the official Pitch Deck Template is compulsory, and linking a code repository is optional.",
   },
   {
     q: "Where can we explore the event domains?",
@@ -395,22 +399,15 @@ export const TEAM_GROUPS: TeamGroup[] = [
   {
     role: "Developers",
     people: [
-      { name: "[DEVELOPER 01]", title: "[ROLE / HANDLE]" },
-      { name: "[DEVELOPER 02]", title: "[ROLE / HANDLE]" },
+      { name: "Nitin M", title: "Developer" },
+      { name: "Sudhir D", title: "Developer" },
     ],
   },
   {
-    role: "Convenors",
+    role: "Media & Design",
     people: [
-      { name: "[CONVENOR 01]", title: "[ROLE / HANDLE]" },
-      { name: "[CONVENOR 02]", title: "[ROLE / HANDLE]" },
-    ],
-  },
-  {
-    role: "Design & Media",
-    people: [
-      { name: "[MEDIA LEAD 01]", title: "[ROLE / HANDLE]" },
-      { name: "[MEDIA LEAD 02]", title: "[ROLE / HANDLE]" },
+      { name: "Darshan AR", title: "Media & Design" },
+      { name: "Tanyasri GR", title: "Media & Design" },
     ],
   },
 ];
@@ -422,7 +419,7 @@ export const GUIDELINES_DATA = {
     {
       num: "01",
       title: "PDF Pitch Deck",
-      body: "A clear PDF pitch deck explaining the problem statement, proposed solution, architecture, and track alignment is compulsory for submission.",
+      body: "A clear PDF pitch deck using the official Pitch Deck Template explaining the problem statement, proposed solution, architecture, and track alignment is compulsory for submission.",
       tag: "COMPULSORY",
     },
     {
@@ -433,14 +430,8 @@ export const GUIDELINES_DATA = {
     },
     {
       num: "03",
-      title: "No Pre-Existing Code",
-      body: "All project implementation for the final sprint must be built fresh during the 8-hour sprint window—pre-built project code is not permitted.",
-      tag: "COMPULSORY",
-    },
-    {
-      num: "04",
-      title: "Thiran One-Day Pass & Eligibility",
-      body: "Open to all college students across any year (teams of 4 to 6 members: 1 leader + 3 to 5 members; inter-college teams allowed). Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate.",
+      title: "Engineering Students Only & Thiran Pass",
+      body: "Only Engineering students are allowed for this contest (teams of 4 to 6 members: 1 leader + 3 to 5 members; inter-college teams allowed). Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate.",
       tag: "COMPULSORY",
     },
   ],
@@ -451,7 +442,7 @@ export const GUIDELINES_DATA = {
     },
     {
       tier: "Round 02 · Final Sprint (Jan 28 · 8 Hours)",
-      body: "Build your prototype fresh on site at Sri Eshwar College Of Engineering with zero pre-existing code. Present your updated PDF pitch deck and live demo.",
+      body: "Build and refine your working prototype on site at Sri Eshwar College Of Engineering. Present your updated PDF pitch deck and live demo.",
     },
   ],
 };
@@ -480,7 +471,7 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     points: [
       "Hosted by the Department of Computer and Communication Engineering at Sri Eshwar College Of Engineering.",
       "Two-stage format: Round 01 Online Idea Submission (Jan 2 – Jan 6), Finale Lineup Shortlist (Jan 19), and Round 02 8-Hour On-Site Final Sprint (Jan 28).",
-      "Designed for student builders to take bold ideas from structured pitch decks to live working software prototypes.",
+      "Designed exclusively for Engineering students to take bold ideas from structured pitch decks to live working software prototypes.",
     ],
   },
   {
@@ -488,11 +479,11 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     code: "02",
     eyebrow: "SECTION 02",
     title: "Eligibility and Team Formation",
-    subtitle: "Squad size: 4 to 6 members (1 leader + 3 to 5 team members)",
+    subtitle: "Engineering students only · 4 to 6 members (1 leader + 3 to 5 team members)",
     points: [
-      "Open to all college students irrespective of year of study, with a valid college ID card.",
+      "Only Engineering students are allowed to participate in this contest (irrespective of year of study, with a valid college ID card).",
       "Team composition must be 4 to 6 members in total: 1 Team Leader and 3 to 5 Team Members.",
-      "Inter-college and cross-department squads are welcome to team up and compete.",
+      "Inter-college and cross-department Engineering squads are welcome to team up and compete.",
     ],
     callout: {
       title: "Mandatory Thiran Pass Requirement",
@@ -531,11 +522,11 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     code: "05",
     eyebrow: "SECTION 05",
     title: "Technical Guidelines",
-    subtitle: "Fresh-build standard & development tooling",
+    subtitle: "Development tooling & live prototype setup",
     points: [
-      "Zero pre-existing code is allowed: all project source code for the Round 02 finale must be written fresh during the 8-hour sprint.",
-      "Standard open-source packages, frameworks, and public APIs/SDKs may be used, provided core application logic is built on site.",
-      "Teams must bring their own laptops, power adapters, and local development environments.",
+      "Standard open-source libraries, frameworks, and public APIs/SDKs are permitted to build and polish your solution.",
+      "Prototypes must be demonstrable live before the judging panel during the Round 02 finale on Jan 28.",
+      "Teams must bring their own laptops, power adapters, and required local development environments.",
     ],
   },
   {
@@ -545,7 +536,7 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     title: "Submission Requirements",
     subtitle: "What every team must submit in Round 01 & Round 02",
     points: [
-      "Round 01 (Jan 2 – Jan 6 · Online): Compulsory PDF Pitch Deck outlining problem statement, solution, architecture, and chosen track. Code repository is optional.",
+      "Round 01 (Jan 2 – Jan 6 · Online): Compulsory PDF Pitch Deck prepared using the official Pitch Deck Template outlining problem statement, solution, architecture, and chosen track. Code repository is optional.",
       "Round 02 (Jan 28 · 8-Hour On-Site Sprint): Updated PDF Pitch Deck and a live working prototype demonstration before the jury.",
       "Verify that your PDF pitch deck is accessible and clearly states your team name, leader, members (4–6), and domain.",
     ],
@@ -555,11 +546,11 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     code: "07",
     eyebrow: "SECTION 07",
     title: "Event Rules and Regulations",
-    subtitle: "Fair play, team integrity, and judging authority",
+    subtitle: "Eligibility compliance, team integrity, and judging authority",
     points: [
+      "Only Engineering students with valid college ID cards and Jan 28 one-day Thiran passes are permitted to compete.",
       "Each participant may belong to only one team across CODEATHON'27.",
       "Roster changes after shortlisting are not permitted without prior coordinator approval.",
-      "Plagiarism, pre-built codebases, or falsified credentials will result in immediate disqualification.",
       "Decisions of the judging panel and organizing committee are final and binding.",
     ],
   },
@@ -617,7 +608,7 @@ export const RUN_SHEET_DAYS = [
       {
         step: "STEP 02",
         title: "Opening Briefing & Kickoff",
-        desc: "Welcome at Sri Eshwar College Of Engineering, recap of the 4 domains, zero pre-existing code rule, and start of the 8-hour build clock.",
+        desc: "Welcome at Sri Eshwar College Of Engineering, recap of the 4 domains, sprint guidelines, and start of the 8-hour build clock.",
       },
       {
         step: "STEP 03",
@@ -645,9 +636,9 @@ export const ELIGIBILITY_RULES = [
     body: "Collaborate in squads of 4 to 6 members (1 team leader + 3 to 5 team members). Inter-college and mixed-year teams are welcome.",
   },
   {
-    tag: "Eligibility",
-    title: "All College Students",
-    body: "Open to all college students irrespective of year of study, with valid college ID.",
+    tag: "Eligibility · Important",
+    title: "Engineering Students Only",
+    body: "Only Engineering students are allowed for this contest (irrespective of year of study, with valid college ID).",
   },
   {
     tag: "Entry Pass · Mandatory",
@@ -656,8 +647,8 @@ export const ELIGIBILITY_RULES = [
   },
   {
     tag: "Build Rules",
-    title: "No Pre-Existing Code · 8-Hour Sprint",
-    body: "Round 01 runs online Jan 2 – Jan 6 (PDF pitch deck, repo optional). Finalists build fresh on Jan 28 at Sri Eshwar College Of Engineering.",
+    title: "8-Hour On-Site Sprint",
+    body: "Round 01 runs online Jan 2 – Jan 6 (PDF pitch deck, repo optional). Finalists build and demo live on Jan 28 at Sri Eshwar College Of Engineering.",
   },
 ];
 
@@ -831,11 +822,11 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     date: "Jan 28",
     mode: "On Site · Sri Eshwar College Of Engineering",
     title: "Round 02 · 8-Hour Final Sprint",
-    desc: "Check in on Jan 28, build fresh with zero pre-existing code over 8 hours, and present your live prototype and PDF pitch deck to the jury.",
+    desc: "Check in on Jan 28, build and finalize your working prototype over the 8-hour on-site sprint, and present your live demo and PDF pitch deck to the jury.",
     accent: "var(--sun)",
     backTitle: "Phase 03 · Final Sprint Rules",
     checklist: [
-      "8 hours of fresh building — zero pre-existing code",
+      "8-hour on-site sprint at Sri Eshwar College Of Engineering",
       "Mid-sprint mentor review & architecture checkpoint",
       "Final evaluation with updated PDF deck & live demo",
     ],

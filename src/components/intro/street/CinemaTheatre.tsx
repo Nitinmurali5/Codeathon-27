@@ -57,7 +57,7 @@ export function CinemaTheatre({
         const tex = getHandPaintedSignTexture({
           title: "CODEATHON TALKIES",
           tamil: "கொண்டாட்டம் தியேட்டர்",
-          subtitle: "30-HOUR MARATHON · HOUSEFULL",
+          subtitle: "8-HOUR MARATHON · HOUSEFULL",
           bg: STREET_PALETTE.vermilion,
           fg: STREET_PALETTE.cream,
           border: STREET_PALETTE.mustard,

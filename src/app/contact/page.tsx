@@ -213,12 +213,14 @@ export default function ContactPage() {
               >
                 {EVENT_META.registerLabel} ↗
               </a>
-              <TransitionLink
+              <a
                 href={EVENT_META.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
               >
-                {EVENT_META.ticketLabel}
-              </TransitionLink>
+                {EVENT_META.ticketLabel} ↗
+              </a>
             </div>
           </div>
         </div>

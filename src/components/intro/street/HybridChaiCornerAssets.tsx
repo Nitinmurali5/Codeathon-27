@@ -572,8 +572,8 @@ function ChaiCornerHybridPlazaContent({
         position={bakery.pos}
         rotationY={bakery.rotY}
         scale={0.62}
-        signTitle="BOMBAY BAKERY"
-        signTamil="பம்பாய் பேக்கரி"
+        signTitle="PREETHI BAKES"
+        signTamil="பிரீத்தி பேக்ஸ்"
         signSubtitle="BUN MASKA & PUFFS"
         signBg={STREET_PALETTE.cream}
         signBorder={STREET_PALETTE.raniPink}
@@ -586,8 +586,8 @@ function ChaiCornerHybridPlazaContent({
         position={backHouse.pos}
         rotationY={backHouse.rotY}
         scale={0.56}
-        signTitle="SHARMA TEA EMPORIUM"
-        signTamil="சர்மா தேநீர் கடை"
+        signTitle="RAJINIMURUGAN TEA STALL"
+        signTamil="ரஜினிமுருகன் டீ ஸ்டால்"
         signSubtitle="CHAI · SNACKS · IDEATION"
         signBg={STREET_PALETTE.mustard}
         signBorder={STREET_PALETTE.vermilion}

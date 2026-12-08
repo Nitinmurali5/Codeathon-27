@@ -10,7 +10,6 @@ import {
 } from "@/components/MotionPrimitives";
 import { TransitionLink } from "@/components/PageTransition";
 import { ABOUT_COPY, EVENT_META } from "@/lib/eventData";
-import { DESI_SQUAD_CARDS } from "@/components/intro/StoryIntro";
 import {
   SignboardPanel,
   StickerBadge,
@@ -208,10 +207,10 @@ export default function AboutSection() {
 
             <div className="mt-6 rounded-xl border-2 border-[var(--charcoal)] bg-[var(--vermilion)] p-4 text-[var(--cream)] shadow-[4px_4px_0_0_var(--charcoal)]">
               <span className="label text-[10px] text-[var(--mustard)]">
-                ◆ Important Entry Requirement
+                ◆ Important Eligibility &amp; Entry Requirement
               </span>
               <p className="mt-1 text-sm font-extrabold leading-snug sm:text-base">
-                {EVENT_META.thiranPassRule}
+                {EVENT_META.eligibilityRule} {EVENT_META.thiranPassRule}
               </p>
             </div>
 
@@ -224,12 +223,14 @@ export default function AboutSection() {
               >
                 {EVENT_META.registerLabel} ↗
               </a>
-              <TransitionLink
+              <a
                 href={EVENT_META.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
               >
-                {EVENT_META.ticketLabel}
-              </TransitionLink>
+                {EVENT_META.ticketLabel} ↗
+              </a>
               <TransitionLink
                 href={EVENT_META.guidelinesUrl}
                 className="btn-ghost border-[var(--charcoal)] bg-[var(--paper)] text-[var(--charcoal)]"
@@ -278,65 +279,6 @@ export default function AboutSection() {
               </RevealBlock>
             </SignboardPanel>
           </div>
-        </div>
-
-        {/* Collectible Five-Character Festival Crew Strip */}
-        <div className="mt-12 border-t-2 border-[var(--charcoal)]/20 pt-9">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div>
-              <StickerBadge bg="var(--teal)" fg="var(--cream)">
-                Meet the Relay Squad
-              </StickerBadge>
-              <h3 className="mt-2.5 font-display text-[clamp(30px,4vw,52px)] leading-[0.88] text-[var(--charcoal)]">
-                Five builders. One street relay.
-              </h3>
-            </div>
-            <p className="max-w-md text-sm font-medium text-[var(--ink-muted)]">
-              Scroll the opening 3D bazaar to watch Arjun pick up Meera, Karthik, Rahul, and Nandini on the way to Finale Stage.
-            </p>
-          </div>
-
-          <RevealBlock
-            group
-            stagger={0.07}
-            className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
-          >
-            {DESI_SQUAD_CARDS.map((card, idx) => (
-              <article
-                key={card.name}
-                className="flex flex-col justify-between overflow-hidden rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--paper)] transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <div>
-                  <div
-                    className="desi-halftone flex items-center justify-between border-b-2 border-[var(--charcoal)] px-4 py-2.5"
-                    style={{ background: card.color, color: card.ink }}
-                  >
-                    <span className="font-display text-3xl leading-none">
-                      {card.name}
-                    </span>
-                    <span className="rounded-[3px] border border-[var(--charcoal)] bg-[var(--paper)] px-2 py-0.5 text-[10px] font-black text-[var(--charcoal)]">
-                      0{idx + 1}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <div className="label text-[10px] text-[var(--vermilion)]">
-                      {card.role}
-                    </div>
-                    <p className="mt-1.5 text-sm font-semibold leading-snug text-[var(--charcoal)]">
-                      {card.trait}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between border-t border-dashed border-[var(--charcoal)]/25 px-4 py-2 text-[10px] font-extrabold tracking-widest text-[var(--ink-muted)] uppercase">
-                  <span>{EVENT_META.edition} SQUAD</span>
-                  <span
-                    className="h-2.5 w-2.5 rotate-45 border border-[var(--charcoal)]"
-                    style={{ background: card.color }}
-                  />
-                </div>
-              </article>
-            ))}
-          </RevealBlock>
         </div>
       </div>
     </section>

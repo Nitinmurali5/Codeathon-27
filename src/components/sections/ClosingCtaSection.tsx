@@ -79,7 +79,7 @@ export default function ClosingCtaSection({
         </p>
 
         <p className="mt-3 max-w-2xl rounded-lg border border-[var(--vermilion)]/35 bg-[var(--vermilion)]/10 px-4 py-2 text-xs font-extrabold text-[var(--vermilion-deep)] sm:text-sm">
-          Important: {EVENT_META.thiranPassRule}
+          Important: {EVENT_META.eligibilityRule} {EVENT_META.thiranPassRule}
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -91,12 +91,14 @@ export default function ClosingCtaSection({
           >
             {EVENT_META.registerLabel} ↗
           </a>
-          <TransitionLink
+          <a
             href={EVENT_META.ticketUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-chunky bg-[var(--vermilion)] text-[var(--cream)]"
           >
-            {EVENT_META.ticketLabel}
-          </TransitionLink>
+            {EVENT_META.ticketLabel} ↗
+          </a>
           <TransitionLink
             href={EVENT_META.guidelinesUrl}
             className="btn-ghost border-[var(--charcoal)] bg-[var(--paper)] text-[var(--charcoal)]"

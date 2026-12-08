@@ -262,19 +262,61 @@ const gaitCurve: ReadonlyArray<readonly [number, number]> = [
 
 const scratchForm: [number, number] = [0, 0];
 
+const BATON_HANDOFFS: ReadonlyArray<{
+  from: number;
+  to: number;
+  startP: number;
+  endP: number;
+}> = [
+  { from: 0, to: 1, startP: 0.262, endP: 0.284 }, // Ch2: Arjun -> Meera once she steps onto the road
+  { from: 1, to: 2, startP: 0.418, endP: 0.440 }, // Ch3: Meera -> Karthik once he reaches the squad
+  { from: 2, to: 3, startP: 0.636, endP: 0.656 }, // Ch4: Karthik -> Rahul once he joins the lineup
+  { from: 3, to: 4, startP: 0.792, endP: 0.812 }, // Ch5: Rahul -> Nandini as she takes lead of the V
+];
+
 /** Computes deterministic position, lane, ground elevation, yaw, and overlay poses from scroll progress */
 export function computeSquadSnapshot(
   p: number,
   h: number,
   outTargets: RunnerChordTarget[]
-): { batonPassT: number; batonGlow: number } {
+): { batonFromIdx: number; batonToIdx: number; batonPassT: number; batonGlow: number } {
   const globalGait = sampleCurve(gaitCurve, p);
   const cheer = smooth01(rangeProgress(p, 0.94, 0.96));
-  const batonPassT = smooth01(rangeProgress(p, 0.576, 0.602));
-  const batonGlow = smooth01(rangeProgress(p, 0.17, 0.32));
 
-  // Courtyard handoff pause offsets for Arjun (#0) and Meera (#1)
+  let batonFromIdx = 0;
+  let batonToIdx = 0;
+  let batonPassT = 0;
+  let passFlash = 0;
+
+  for (const pass of BATON_HANDOFFS) {
+    if (p >= pass.endP) {
+      batonFromIdx = pass.to;
+      batonToIdx = pass.to;
+      batonPassT = 0;
+    } else if (p > pass.startP) {
+      batonFromIdx = pass.from;
+      batonToIdx = pass.to;
+      batonPassT = smooth01(rangeProgress(p, pass.startP, pass.endP));
+      passFlash = Math.sin(batonPassT * Math.PI);
+      break;
+    } else {
+      break;
+    }
+  }
+
+  const batonGlow = clamp(smooth01(rangeProgress(p, 0.14, 0.30)) + 0.35 * passFlash, 0, 1.35);
+
+  const reachByMember = [0, 0, 0, 0, 0];
+  for (const pass of BATON_HANDOFFS) {
+    const r = bell(p, pass.startP - 0.004, pass.endP + 0.002, 0.26);
+    reachByMember[pass.from] = Math.max(reachByMember[pass.from], r);
+    reachByMember[pass.to] = Math.max(reachByMember[pass.to], r);
+  }
+
+  // Ch3 (Meera -> Karthik) & Ch4 (Karthik -> Rahul) & Courtyard handoff spacing so passer & receiver stay clear
+  const ch3Handoff = bell(p, 0.392, 0.438, 0.22);
   const handoffFocus = bell(p, 0.558, 0.616, 0.22);
+  const ch4Handoff = bell(p, 0.610, 0.654, 0.22);
 
   for (let i = 0; i < SQUAD_MEMBERS.length; i++) {
     const spec = SQUAD_MEMBERS[i];
@@ -292,8 +334,8 @@ export function computeSquadSnapshot(
       const trackTurn = bell(p, 0.372, 0.412, 0.22) * 0.48;
       const handoffTurn = -handoffFocus * 0.42;
 
-      tgt.u = h + formDu;
-      tgt.lane = formLane + handoffFocus * 0.42;
+      tgt.u = h + formDu - ch3Handoff * 0.0028 - ch4Handoff * 0.0018;
+      tgt.lane = formLane + handoffFocus * 0.42 - ch3Handoff * 0.38 - ch4Handoff * 0.65;
       tgt.groundY = Math.abs(tgt.lane) >= SIDEWALK_CURB_X ? 0.16 : 0;
       tgt.visible = true;
       tgt.joined = 1;
@@ -302,7 +344,7 @@ export function computeSquadSnapshot(
       tgt.greet = chaiGreet;
       tgt.hop = 0;
       tgt.cheer = cheer;
-      tgt.reach = bell(p, 0.568, 0.604, 0.25);
+      tgt.reach = reachByMember[0];
       tgt.headYaw =
         chaiGreet * 0.28 + trackTurn * 0.35 + handoffTurn * 0.35 + finaleTurn * 0.05;
       tgt.headTilt = tgt.wave * 0.1 + chaiGreet * 0.08;
@@ -333,32 +375,36 @@ export function computeSquadSnapshot(
       let wave = 0;
       let greet = 0;
       let hop = 0;
-      let reach = 0;
+      const reach = reachByMember[i];
       let handoffTurn = 0;
 
       if (i === 1) {
-        // Meera: idle at Chai Stall, waves to Arjun, receives baton in Chapter 4
-        wave = bell(p, 0.208, 0.252, 0.22);
-        greet = bell(p, 0.232, 0.264, 0.25);
-        reach = bell(p, 0.57, 0.606, 0.25);
+        // Meera: idle at Chai Stall, waves to Arjun, receives baton in Ch2 & passes to Karthik in Ch3
+        wave = bell(p, 0.208, 0.244, 0.22);
+        greet = bell(p, 0.23, 0.255, 0.25);
         handoffTurn = handoffFocus * 0.45;
       } else if (i === 2) {
-        // Karthik: confident idle & greet in Marketplace
-        greet = bell(p, 0.374, 0.415, 0.22);
+        // Karthik: confident idle & greet in Marketplace, receives baton in Ch3 & passes to Rahul in Ch4
+        greet = bell(p, 0.374, 0.402, 0.22);
       } else if (i === 3) {
-        // Rahul: playful stationary hop & cool wave at Festival Courtyard before joining squad walk
-        wave = bell(p, 0.59, 0.618, 0.24);
-        hop = bell(p, 0.592, 0.616, 0.3) * 0.7;
+        // Rahul: playful stationary hop & cool wave at Festival Courtyard before receiving baton in Ch4
+        wave = bell(p, 0.59, 0.614, 0.24);
+        hop = bell(p, 0.592, 0.614, 0.3) * 0.7;
       } else if (i === 4) {
-        // Nandini: energetic hop & wave outside Talkies Cinema
-        wave = bell(p, 0.752, 0.786, 0.24);
-        hop = bell(p, 0.754, 0.784, 0.28);
+        // Nandini: energetic hop & wave outside Talkies Cinema before receiving baton in Ch5
+        wave = bell(p, 0.752, 0.774, 0.24);
+        hop = bell(p, 0.754, 0.774, 0.28);
       }
 
       const stepGait = Math.max(globalGait * joinT, 0.45 * Math.sin(Math.PI * joinT));
 
-      tgt.u = u;
-      tgt.lane = i === 1 ? lane - handoffFocus * 0.42 : lane;
+      tgt.u = u + (i === 2 ? ch3Handoff * 0.0026 : i === 3 ? ch4Handoff * 0.002 : 0);
+      tgt.lane =
+        i === 1
+          ? lane - handoffFocus * 0.42 - ch4Handoff * 0.85
+          : i === 2
+            ? lane + ch4Handoff * 0.95
+            : lane;
       // Smoothly transition foot height down from sidewalk curb (|lane| >= 3.22 -> y=0.16) onto asphalt (0)
       tgt.groundY = 0.16 * smooth01((Math.abs(lane) - 2.95) / 0.55);
       tgt.visible = p >= spec.appearP;
@@ -377,7 +423,7 @@ export function computeSquadSnapshot(
     }
   }
 
-  return { batonPassT, batonGlow };
+  return { batonFromIdx, batonToIdx, batonPassT, batonGlow };
 }
 
 /**
