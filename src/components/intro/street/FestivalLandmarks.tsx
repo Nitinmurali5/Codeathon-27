@@ -294,7 +294,7 @@ function LandmarkMarketplace() {
         useBrick
         hasWaterTank
         shopCategory="records"
-        shopTitle="PAAPPA SOUND SERVICE"
+        shopTitle="SANGEET CASSETTES"
         shopSubtitle="RETRO VINYL & BEATS"
       />
       <StreetBuilding

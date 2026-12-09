@@ -716,7 +716,7 @@ const STREET_SHOP_PROFILES: ReadonlyArray<{
   { title: "MEGALA TEXTILES", subtitle: "SILK & COTTON", tamil: "ஜவுளி கடை", category: "textiles", style: "heritage" },
   { title: "MASALA CAFÉ", subtitle: "HOT DOSA & CHAAT", tamil: "சுவை உணவகம்", category: "streetfood", style: "market" },
   { title: "ANNA BOOK DEPOT", subtitle: "NOTES & ZINES", category: "books", style: "commercial" },
-  { title: "PAAPPA SOUND SERVICE", subtitle: "CASSETTES & VINYL", category: "records", style: "market" },
+  { title: "SANGEET CASSETTES", subtitle: "CASSETTES & VINYL", category: "records", style: "market" },
   { title: "MOORTHY ANNA PALA KADAI", subtitle: "MANGO & LIME", category: "juice", style: "commercial" },
   { title: "NAVRANG SWEETS", subtitle: "JALEBI & LADDU", category: "bakery", style: "heritage" },
   { title: "DESI GENERAL", subtitle: "OPEN DAILY", category: "shutter", style: "commercial" },

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLenis } from "./SmoothScrollProvider";
 import { TransitionLink } from "./PageTransition";
 import { VelocityMarquee } from "./MotionPrimitives";
@@ -202,7 +203,40 @@ const FOOTER_LINKS = [
 
 export default function Footer() {
   const lenis = useLenis();
+  const pathname = usePathname();
   const [hoveredChar, setHoveredChar] = useState<number | null>(null);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (pathname !== "/contact") return;
+    let active = true;
+
+    if (typeof window.__c27VisitorCount === "number") {
+      setVisitorCount(window.__c27VisitorCount);
+    }
+
+    const onCount = (e: Event) => {
+      const val = (e as CustomEvent<number>).detail;
+      if (active && typeof val === "number") {
+        setVisitorCount(val);
+      }
+    };
+    window.addEventListener("c27:visitor-count", onCount);
+
+    fetch("/api/visitors", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { count?: number } | null) => {
+        if (active && typeof data?.count === "number") {
+          setVisitorCount(data.count);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      window.removeEventListener("c27:visitor-count", onCount);
+    };
+  }, [pathname]);
 
   const scrollTop = () => {
     if (lenis) {
@@ -465,9 +499,20 @@ export default function Footer() {
               © 2027 {EVENT_META.name} ·{" "}
               {EVENT_META.organizer}
             </span>
-            <span className="font-mono font-bold text-[var(--mustard)]">
-              {EVENT_META.hashtag}
-            </span>
+            <div className="flex items-center gap-3">
+              {pathname === "/contact" && visitorCount !== null && (
+                <span
+                  title="Unique website visitors"
+                  aria-label={`Unique visitors: ${visitorCount}`}
+                  className="font-mono text-[11px] font-medium tabular-nums tracking-wider text-[var(--cream)]/55 transition-colors hover:text-[var(--cream)]"
+                >
+                  · {visitorCount}
+                </span>
+              )}
+              <span className="font-mono font-bold text-[var(--mustard)]">
+                {EVENT_META.hashtag}
+              </span>
+            </div>
           </div>
         </div>
       </div>

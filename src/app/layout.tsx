@@ -8,6 +8,8 @@ import SplashIntro from "@/components/SplashIntro";
 import ClickSparks from "@/components/ClickSparks";
 import CustomCursor from "@/components/CustomCursor";
 import { PageTransitionProvider } from "@/components/PageTransition";
+import RegisterGateModal from "@/components/RegisterGateModal";
+import VisitorTracker from "@/components/VisitorTracker";
 
 /* Two freely licensed (SIL OFL) font families: Teko display + Plus Jakarta Sans body */
 const teko = Teko({
@@ -54,6 +56,8 @@ export default function RootLayout({
           <CustomCursor />
           <SmoothScrollProvider>
             <Navbar />
+            <VisitorTracker />
+            <RegisterGateModal />
             <main id="main-content" tabIndex={-1} className="outline-none">
               {children}
             </main>
