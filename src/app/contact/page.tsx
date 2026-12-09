@@ -107,21 +107,6 @@ export default function ContactPage() {
                   <p className="mt-1 text-sm font-semibold text-[var(--ink-muted)] sm:text-base">
                     {EVENT_META.venue}
                   </p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {[
-                      "Official Approvals",
-                      "Inter-College OD / Letters",
-                      "Event Governance",
-                    ].map((scope) => (
-                      <span
-                        key={scope}
-                        className="rounded-lg border border-[var(--charcoal)]/20 bg-[var(--paper)] px-2.5 py-1 text-xs font-bold text-[var(--charcoal)]"
-                      >
-                        ◆ {scope}
-                      </span>
-                    ))}
-                  </div>
                 </div>
 
                 {/* Direct Contact & Quick Actions */}
