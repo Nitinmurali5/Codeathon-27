@@ -207,8 +207,10 @@ export default function Footer() {
   const [hoveredChar, setHoveredChar] = useState<number | null>(null);
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
 
+  const isContactPage = pathname?.replace(/\/+$/, "") === "/contact";
+
   useEffect(() => {
-    if (pathname !== "/contact") return;
+    if (!isContactPage) return;
     let active = true;
 
     if (typeof window.__c27VisitorCount === "number") {
@@ -236,7 +238,7 @@ export default function Footer() {
       active = false;
       window.removeEventListener("c27:visitor-count", onCount);
     };
-  }, [pathname]);
+  }, [isContactPage]);
 
   const scrollTop = () => {
     if (lenis) {
@@ -500,7 +502,7 @@ export default function Footer() {
               {EVENT_META.organizer}
             </span>
             <div className="flex items-center gap-3">
-              {pathname === "/contact" && visitorCount !== null && (
+              {isContactPage && visitorCount !== null && (
                 <span
                   title="Unique website visitors"
                   aria-label={`Unique visitors: ${visitorCount}`}

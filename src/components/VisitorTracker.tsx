@@ -45,9 +45,12 @@ function getOrCreateVisitorId(): string {
   return id;
 }
 
+let inflightVid: string | null = null;
+
 export default function VisitorTracker() {
   useEffect(() => {
     const vid = getOrCreateVisitorId();
+    if (inflightVid === vid) return;
     try {
       if (window.sessionStorage.getItem(SESSION_KEY) === vid) {
         return;
@@ -55,7 +58,7 @@ export default function VisitorTracker() {
       window.sessionStorage.setItem(SESSION_KEY, vid);
     } catch {}
 
-    let active = true;
+    inflightVid = vid;
     fetch("/api/visitors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -64,17 +67,18 @@ export default function VisitorTracker() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { count?: number } | null) => {
-        if (!active || typeof data?.count !== "number") return;
+        if (typeof data?.count !== "number") return;
         window.__c27VisitorCount = data.count;
         window.dispatchEvent(
           new CustomEvent("c27:visitor-count", { detail: data.count })
         );
       })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
+      .catch(() => {
+        try {
+          window.sessionStorage.removeItem(SESSION_KEY);
+        } catch {}
+        inflightVid = null;
+      });
   }, []);
 
   return null;

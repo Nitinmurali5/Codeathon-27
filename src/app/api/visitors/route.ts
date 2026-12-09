@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const REDIS_SET_KEY = "codeathon27:unique_visitors";
 const LOCAL_STORE_PATH = path.join(tmpdir(), "codeathon27-unique-visitors.json");
 const BOT_UA_PATTERN =
-  /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|slackbot|discordbot|linkedinbot|twitterbot/i;
+  /bot|crawl|spider|slurp|facebookexternalhit|WhatsApp\/\d|slackbot|discordbot|linkedinbot|twitterbot/i;
 
 declare global {
   var __c27VisitorSet: Set<string> | undefined;
