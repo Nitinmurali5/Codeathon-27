@@ -197,7 +197,6 @@ const FOOTER_LINKS = [
   { href: "/", label: "Home" },
   { href: "/event", label: "The Event" },
   { href: "/timeline", label: "Timeline" },
-  { href: "/sponsors", label: "Sponsors" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -277,12 +276,6 @@ export default function Footer() {
                 className="btn-ghost border-[var(--cream)] text-[var(--cream)] hover:bg-[var(--charcoal)]/35"
               >
                 {EVENT_META.guidelinesLabel} →
-              </TransitionLink>
-              <TransitionLink
-                href="/sponsors"
-                className="btn-ghost border-[var(--cream)] text-[var(--cream)] hover:bg-[var(--charcoal)]/35"
-              >
-                Partner with us →
               </TransitionLink>
             </div>
           </div>
@@ -469,12 +462,8 @@ export default function Footer() {
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pb-3 text-xs text-[var(--cream)]/75">
             <span>
-              © {new Date().getFullYear()} {EVENT_META.name} ·{" "}
+              © 2027 {EVENT_META.name} ·{" "}
               {EVENT_META.organizer}
-            </span>
-            <span className="text-[11px] text-[var(--cream)]/65">
-              Fonts: Teko &amp; Plus Jakarta Sans (SIL OFL) · 3D: treasureimpact
-              (CC BY 4.0) &amp; J-Toastie (CC BY)
             </span>
             <span className="font-mono font-bold text-[var(--mustard)]">
               {EVENT_META.hashtag}

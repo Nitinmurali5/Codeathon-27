@@ -746,7 +746,7 @@ function LandmarkFinaleStage() {
     () =>
       getCachedStandardMaterial("finale:stageSign", () => {
         const tex = getHandPaintedSignTexture({
-          title: "UTSAV FINALE STAGE",
+          title: "THIRAN 2027",
           tamil: "விழா மேடை · வெற்றி",
           subtitle: "SHIP THE FUTURE · 27",
           bg: STREET_PALETTE.raniPink,

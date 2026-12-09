@@ -5,48 +5,18 @@ import gsap from "gsap";
 import { prefersReducedMotion } from "@/components/MotionPrimitives";
 import SectionHeading from "@/components/SectionHeading";
 import { useLenis } from "@/components/SmoothScrollProvider";
-import { EVENT_META, GALLERY_ITEMS, type GalleryItem } from "@/lib/eventData";
+import { GALLERY_ITEMS, type GalleryItem } from "@/lib/eventData";
 
 function GalleryTileArtwork({ item }: { item: GalleryItem }) {
   return (
-    <div
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden p-4 text-[var(--cream)]"
-      style={{ background: item.gradient }}
-    >
-      <svg
-        viewBox="0 0 120 120"
-        className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 opacity-20"
-        aria-hidden="true"
-      >
-        <circle
-          cx="60"
-          cy="60"
-          r="46"
-          fill="none"
-          stroke={item.accent}
-          strokeWidth="4"
-          strokeDasharray="8 6"
-        />
-        <circle cx="60" cy="60" r="22" fill={item.accent} />
-      </svg>
-
-      <div className="flex items-center justify-between">
-        <span
-          className="label rounded-full px-2.5 py-0.5 text-[9px]"
-          style={{ background: item.accent, color: "#15060B" }}
-        >
-          {item.tag}
-        </span>
-        <span className="font-mono text-[10px] opacity-60">
-          {EVENT_META.name}
-        </span>
-      </div>
-
-      <div className="mt-auto pt-4">
-        <span className="block font-display text-xs leading-snug tracking-tight sm:text-sm">
-          {item.caption}
-        </span>
-      </div>
+    <div className="relative h-full w-full overflow-hidden bg-[var(--charcoal)]">
+      <img
+        src={encodeURI(item.image)}
+        alt={item.caption}
+        loading="lazy"
+        draggable={false}
+        className="pointer-events-none h-full w-full object-cover object-[center_25%] transition-transform duration-300 group-hover:scale-105"
+      />
     </div>
   );
 }
@@ -74,18 +44,24 @@ export default function GalleryDomeSection({
   const tiles = useMemo(() => {
     const out: { item: GalleryItem; ry: number; rx: number; key: string }[] =
       [];
-    let idx = 0;
+    const count = GALLERY_ITEMS.length;
     for (let row = 0; row < 3; row++) {
       const rx = (row - 1) * rowAngle;
       for (let col = 0; col < 12; col++) {
         const stagger = row % 2 ? 15 : 0;
+        let itemIdx = (col + row * 4) % Math.min(12, count);
+        if (count > 12 && ((row === 0 && col === 0) || (row === 2 && col === 6))) {
+          itemIdx = 12;
+        }
+        if (count > 13 && ((row === 1 && col === 3) || (row === 0 && col === 9))) {
+          itemIdx = 13;
+        }
         out.push({
-          item: GALLERY_ITEMS[idx % GALLERY_ITEMS.length],
+          item: GALLERY_ITEMS[itemIdx],
           ry: (360 * col) / 12 + stagger,
           rx,
           key: `${row}-${col}`,
         });
-        idx++;
       }
     }
     return out;
@@ -319,16 +295,14 @@ export default function GalleryDomeSection({
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-xl overflow-hidden rounded-[24px] border-[3px] border-[var(--mustard)] bg-[var(--charcoal)] p-4 shadow-[8px_8px_0_0_#000]"
           >
-            <div
-              className="aspect-[4/3] w-full overflow-hidden rounded-2xl"
-              style={{ background: selected.gradient }}
-            >
-              <GalleryTileArtwork item={selected} />
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[var(--charcoal)]">
+              <img
+                src={encodeURI(selected.image)}
+                alt={selected.caption}
+                className="h-full w-full object-contain"
+              />
             </div>
-            <div className="mt-4 flex items-center justify-between gap-4 px-2 pb-1">
-              <p className="text-sm text-[var(--cream)]/85">
-                {selected.caption} — replace with your event photo
-              </p>
+            <div className="mt-4 flex items-center justify-end px-2 pb-1">
               <button
                 ref={closeBtnRef}
                 type="button"

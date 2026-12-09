@@ -9,8 +9,7 @@ const NAV_ITEMS = [
   { href: "/", num: "01", label: "Home" },
   { href: "/event", num: "02", label: "The Event" },
   { href: "/timeline", num: "03", label: "Timeline" },
-  { href: "/sponsors", num: "04", label: "Sponsors" },
-  { href: "/contact", num: "05", label: "Contact" },
+  { href: "/contact", num: "04", label: "Contact" },
 ];
 
 export default function Navbar() {

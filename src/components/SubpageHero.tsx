@@ -27,7 +27,7 @@ export default function SubpageHero({
   surface = "cream",
   motif = "sunburst",
 }: {
-  label: string;
+  label?: string;
   title: string;
   sub: string;
   actions?: ReactNode;
@@ -51,20 +51,22 @@ export default function SubpageHero({
 
       <div className="mx-auto grid w-full max-w-[1500px] items-end gap-8 px-5 pb-10 sm:px-10 sm:pb-14 lg:grid-cols-[1.5fr_0.5fr] lg:px-16">
         <div>
-          <RevealBlock variant="pop">
-            <StickerBadge
-              bg={isDark ? "var(--mustard)" : "var(--charcoal)"}
-              fg={isDark ? "var(--charcoal)" : "var(--cream)"}
-            >
-              {label}
-            </StickerBadge>
-          </RevealBlock>
+          {label && (
+            <RevealBlock variant="pop">
+              <StickerBadge
+                bg={isDark ? "var(--mustard)" : "var(--charcoal)"}
+                fg={isDark ? "var(--charcoal)" : "var(--cream)"}
+              >
+                {label}
+              </StickerBadge>
+            </RevealBlock>
+          )}
 
           <SplitHeading
             as="h1"
             text={title}
             delay={0.05}
-            className={`mt-3 font-display text-[clamp(50px,7.5vw,116px)] leading-[0.84] tracking-[0.01em] ${
+            className={`${label ? "mt-3 " : ""}font-display text-[clamp(50px,7.5vw,116px)] leading-[0.84] tracking-[0.01em] ${
               isDark ? "text-[var(--cream)]" : "text-[var(--charcoal)]"
             }`}
           />

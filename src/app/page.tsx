@@ -3,8 +3,9 @@ import AboutSection from "@/components/sections/AboutSection";
 import TracksSection from "@/components/sections/TracksSection";
 import PrizesSection from "@/components/sections/PrizesSection";
 import GalleryDomeSection from "@/components/sections/GalleryDomeSection";
-import PartnersSection from "@/components/sections/PartnersSection";
-import SponsorCtaSection from "@/components/sections/SponsorCtaSection";
+// Sponsorship sections held until partner details are ready to publish:
+// import PartnersSection from "@/components/sections/PartnersSection";
+// import SponsorCtaSection from "@/components/sections/SponsorCtaSection";
 import FaqSection from "@/components/sections/FaqSection";
 import TeamSection from "@/components/sections/TeamSection";
 import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
@@ -17,8 +18,7 @@ export default function HomePage() {
       <TracksSection />
       <PrizesSection />
       <GalleryDomeSection />
-      <PartnersSection />
-      <SponsorCtaSection />
+      {/* Sponsorship sections on hold */}
       <FaqSection />
       <TeamSection />
       <ClosingCtaSection />

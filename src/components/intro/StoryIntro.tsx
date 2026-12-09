@@ -581,7 +581,7 @@ export default function StoryIntro() {
           {/* Ch 3 — Tracks: Peacock Teal & Mustard Marketplace Signage */}
           <StoryChapter
             n={2}
-            label="Four domains · CODEATHON'27"
+            label="Build Tracks · CODEATHON'27"
             badgeBg="#087E83"
             badgeText="#FFF1D0"
             maxWidthClass="max-w-[560px]"

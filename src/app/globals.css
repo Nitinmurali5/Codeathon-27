@@ -222,6 +222,28 @@ button:focus-visible,
   background-color: var(--paper);
 }
 
+@keyframes packetRevealDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.animate-packet-reveal {
+  transform-origin: top center;
+  animation: packetRevealDown 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-packet-reveal {
+    animation: none;
+  }
+}
+
 /* Reusable Editorial Spacing & Surface Bands */
 .band-pad {
   padding-top: 3.5rem;

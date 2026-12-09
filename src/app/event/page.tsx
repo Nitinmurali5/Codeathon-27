@@ -25,9 +25,8 @@ export default function EventPage() {
       <SubpageHero
         surface="mustard"
         motif="ticket"
-        label={`The Event · ${EVENT_META.name}`}
         title={"The rules\nof the run"}
-        sub={`Four domains, official guidelines, Engineering students only, and ₹35,000 in prizes for teams of ${EVENT_META.teamSizeDetail} at ${EVENT_META.venue}.`}
+        sub={`Specialized innovation domains, official guidelines, Engineering students only, and ₹35,000 in prizes for teams of ${EVENT_META.teamSizeDetail} at ${EVENT_META.venue}.`}
         actions={
           <>
             <a

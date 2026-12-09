@@ -57,7 +57,6 @@ export default function TimelinePage() {
       <SubpageHero
         surface="teal"
         motif="truck"
-        label={`Timeline · ${EVENT_META.name}`}
         title={"Every stage\nof the run"}
         badgeText="'27"
         sub={`Key dates from Round 01 (${EVENT_META.date}) and Finale Lineup (${EVENT_META.shortlistDate}) through the ${EVENT_META.hours}-hour final sprint on ${EVENT_META.finaleDate} at ${EVENT_META.venue}.`}

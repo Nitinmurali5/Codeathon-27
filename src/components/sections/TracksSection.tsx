@@ -28,8 +28,8 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
           variant="poster"
           align="center"
           label="Choose your lane"
-          title={"Four domains.\nBuilt to launch."}
-          sub="Pick a domain below to explore its challenge for CODEATHON'27."
+          title={"Where bold ideas\nturn into builds."}
+          sub="Select an innovation track below to shape your challenge for CODEATHON'27."
         />
 
         <div
@@ -130,37 +130,39 @@ export default function TracksSection({ id = "tracks" }: { id?: string }) {
           </SignboardPanel>
         </div>
 
-        <RevealBlock
-          group
-          variant="pop"
-          stagger={0.1}
-          className="mt-9 flex flex-wrap justify-center gap-5"
-        >
-          {BONUS_TRACKS.map((bonus) => (
-            <div
-              key={bonus.title}
-              className="group flex max-w-md items-center gap-4 rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--cream)] p-4"
-            >
-              <span
-                className="grid h-14 w-14 shrink-0 place-items-center rounded-[4px] border-2 border-[var(--charcoal)] font-display text-3xl text-[var(--charcoal)] transition-transform duration-300 group-hover:rotate-6"
-                style={{ background: bonus.bg }}
+        {BONUS_TRACKS.length > 0 && (
+          <RevealBlock
+            group
+            variant="pop"
+            stagger={0.1}
+            className="mt-9 flex flex-wrap justify-center gap-5"
+          >
+            {BONUS_TRACKS.map((bonus) => (
+              <div
+                key={bonus.title}
+                className="group flex max-w-md items-center gap-4 rounded-[6px] border-2 border-[var(--charcoal)] bg-[var(--cream)] p-4"
               >
-                {bonus.symbol}
-              </span>
-              <div>
-                <span className="label text-[10px] text-[var(--vermilion)]">
-                  {bonus.badge}
+                <span
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-[4px] border-2 border-[var(--charcoal)] font-display text-3xl text-[var(--charcoal)] transition-transform duration-300 group-hover:rotate-6"
+                  style={{ background: bonus.bg }}
+                >
+                  {bonus.symbol}
                 </span>
-                <h4 className="mt-0.5 font-display text-2xl leading-none text-[var(--charcoal)]">
-                  {bonus.title}
-                </h4>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--ink-muted)]">
-                  {bonus.body}
-                </p>
+                <div>
+                  <span className="label text-[10px] text-[var(--vermilion)]">
+                    {bonus.badge}
+                  </span>
+                  <h4 className="mt-0.5 font-display text-2xl leading-none text-[var(--charcoal)]">
+                    {bonus.title}
+                  </h4>
+                  <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--ink-muted)]">
+                    {bonus.body}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </RevealBlock>
+            ))}
+          </RevealBlock>
+        )}
       </div>
     </section>
   );

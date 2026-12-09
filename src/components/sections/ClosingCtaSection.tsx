@@ -48,7 +48,7 @@ export default function ClosingCtaSection({
       />
       <div className="relative mx-auto flex max-w-[1300px] flex-col items-center px-5 text-center">
         <span className="desi-sticker bg-[var(--mustard)] text-[var(--charcoal)]">
-          ◆ {EVENT_META.name} · {EVENT_META.hashtag}
+          ◆ {EVENT_META.name}
         </span>
 
         <h2

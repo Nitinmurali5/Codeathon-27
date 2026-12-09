@@ -22,7 +22,7 @@ export const EVENT_META = {
     "https://docs.google.com/presentation/d/1bZwk4tjVuc3YsjVp_nVC2FN1s7A1Dm0H/edit?usp=sharing&ouid=106581371626682492323&rtpof=true&sd=true",
   eligibilityRule: "Only Engineering students are allowed for this contest.",
   thiranPassRule:
-    "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+    "All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
   totalPrizePool: "₹35,000",
   whatsappLabel: "Join WhatsApp Group",
   whatsappUrl: "https://chat.whatsapp.com/Fh9v5mUNMXAJvUOOxJkKgk",
@@ -135,15 +135,16 @@ export const TRACKS: TrackItem[] = [
   },
 ];
 
-export const BONUS_TRACKS = [
-  {
-    badge: "+ For every domain",
-    symbol: "✸",
-    bg: "var(--teal)",
-    title: "Partner Bounties",
-    body: "[PARTNER BOUNTIES PLACEHOLDER — Special side challenges from [SPONSOR] open to teams across all four domains.]",
-  },
-];
+export interface BonusTrackItem {
+  badge: string;
+  symbol: string;
+  bg: string;
+  title: string;
+  body: string;
+}
+
+// Held until official sponsor bounties are finalized
+export const BONUS_TRACKS: BonusTrackItem[] = [];
 
 export interface PrizeCoin {
   id: string;
@@ -206,6 +207,7 @@ export interface GalleryItem {
   id: string;
   caption: string;
   tag: string;
+  image: string;
   gradient: string;
   accent: string;
   aspect: string;
@@ -214,82 +216,128 @@ export interface GalleryItem {
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "g1",
-    caption: "[PHOTO 01 — Opening Keynote & Kickoff]",
+    caption: "Opening Keynote & Crowd",
     tag: "Kickoff",
+    image: "/images/pastyearpics/Screenshot 2026-12-08 155233.png",
     gradient: "linear-gradient(135deg, #991B3D 0%, #15060B 100%)",
     accent: "#F5B000",
     aspect: "4 / 3",
   },
   {
     id: "g2",
-    caption: "[PHOTO 02 — Sprint Build Tables]",
-    tag: "Sprint",
+    caption: "Stage Winners & Trophies",
+    tag: "Podium",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.43.57 PM.jpeg",
     gradient: "linear-gradient(135deg, #24398A 0%, #0B1B4D 100%)",
     accent: "#5AA7A7",
-    aspect: "3 / 4",
+    aspect: "4 / 3",
   },
   {
     id: "g3",
-    caption: "[PHOTO 03 — Mentor Architecture Review]",
-    tag: "Mentors",
+    caption: "Deep Build Focus",
+    tag: "Sprint",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.34.26 AM.jpeg",
     gradient: "linear-gradient(135deg, #620821 0%, #C2264F 100%)",
     accent: "#F6F0E8",
     aspect: "4 / 3",
   },
   {
     id: "g4",
-    caption: "[PHOTO 04 — Hardware & Demo Booth]",
-    tag: "Demo",
+    caption: "Participation Certificates",
+    tag: "Honors",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.39.30 AM.jpeg",
     gradient: "linear-gradient(135deg, #15060B 0%, #24398A 100%)",
     accent: "#F5B000",
-    aspect: "4 / 5",
+    aspect: "4 / 3",
   },
   {
     id: "g5",
-    caption: "[PHOTO 05 — Team Collaboration Corner]",
-    tag: "Squads",
+    caption: "Faculty & Organising Team",
+    tag: "Hosts",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.49.45 PM.jpeg",
     gradient: "linear-gradient(135deg, #5AA7A7 0%, #0B1B4D 100%)",
     accent: "#FFFBF5",
     aspect: "4 / 3",
   },
   {
     id: "g6",
-    caption: "[PHOTO 06 — Pitch Rehearsal]",
-    tag: "Pitch",
+    caption: "Late-Hour Problem Solving",
+    tag: "Squads",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.34.45 AM.jpeg",
     gradient: "linear-gradient(135deg, #C2264F 0%, #F5B000 100%)",
     accent: "#15060B",
-    aspect: "3 / 4",
+    aspect: "4 / 3",
   },
   {
     id: "g7",
-    caption: "[PHOTO 07 — Judging Panel Q&A]",
-    tag: "Finals",
+    caption: "Keynote Address",
+    tag: "Stage",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.52.05 PM.jpeg",
     gradient: "linear-gradient(135deg, #0B1B4D 0%, #620821 100%)",
     accent: "#F2B8C6",
     aspect: "4 / 3",
   },
   {
     id: "g8",
-    caption: "[PHOTO 08 — Live Prototype Showcase]",
-    tag: "Showcase",
+    caption: "Full Floor in Action",
+    tag: "Floor",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.39.56 AM.jpeg",
     gradient: "linear-gradient(135deg, #991B3D 0%, #24398A 100%)",
     accent: "#5AA7A7",
     aspect: "4 / 3",
   },
   {
     id: "g9",
-    caption: "[PHOTO 09 — Winners on Stage]",
-    tag: "Podium",
+    caption: "Mentor Architecture Review",
+    tag: "Mentors",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.48.44 PM.jpeg",
     gradient: "linear-gradient(135deg, #F5B000 0%, #991B3D 100%)",
     accent: "#FFFBF5",
-    aspect: "3 / 4",
+    aspect: "4 / 3",
   },
   {
     id: "g10",
-    caption: "[PHOTO 10 — Organising Crew]",
-    tag: "Crew",
+    caption: "Jury & Participant Briefing",
+    tag: "Finals",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.55.21 PM.jpeg",
     gradient: "linear-gradient(135deg, #1C1E1F 0%, #620821 100%)",
     accent: "#F5B000",
+    aspect: "4 / 3",
+  },
+  {
+    id: "g11",
+    caption: "Prototype Collaboration Table",
+    tag: "Demo",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.41.06 AM.jpeg",
+    gradient: "linear-gradient(135deg, #24398A 0%, #5AA7A7 100%)",
+    accent: "#F5B000",
+    aspect: "4 / 3",
+  },
+  {
+    id: "g12",
+    caption: "Live Build Row",
+    tag: "Builders",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.55.52 PM.jpeg",
+    gradient: "linear-gradient(135deg, #620821 0%, #F5B000 100%)",
+    accent: "#FFFBF5",
+    aspect: "4 / 3",
+  },
+  {
+    id: "g13",
+    caption: "Organising Crew Huddle",
+    tag: "Crew",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-08 at 3.56.14 PM.jpeg",
+    gradient: "linear-gradient(135deg, #1C1E1F 0%, #24398A 100%)",
+    accent: "#F5B000",
+    aspect: "4 / 3",
+  },
+  {
+    id: "g14",
+    caption: "Grand Finale Winners",
+    tag: "Winners",
+    image: "/images/pastyearpics/WhatsApp Image 2026-12-09 at 10.52.03 AM.jpeg",
+    gradient: "linear-gradient(135deg, #991B3D 0%, #F5B000 100%)",
+    accent: "#FFFBF5",
     aspect: "4 / 3",
   },
 ];
@@ -370,7 +418,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Is there any registration or entry fee?",
-    a: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+    a: "All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
   },
   {
     q: "What is the event format, schedule, and venue?",
@@ -378,7 +426,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "How are the domains organized, and can we pick more than one?",
-    a: "CODEATHON'27 features four domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation (plus Partner Bounties). Pick one primary domain when submitting.",
+    a: "CODEATHON'27 features specialized innovation domains: AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation. Pick one primary domain when submitting.",
   },
   {
     q: "What are the submission requirements?",
@@ -386,28 +434,44 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Where can we explore the event domains?",
-    a: "Browse the four domains above — AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation — or check The Event page for full rules.",
+    a: "Browse our innovation domains above — AI & Intelligent Automation, Blockchain, Cybersecurity & FinTech, Smart Solutions & Sustainable Technology, and Open Innovation — or check The Event page for full rules.",
   },
 ];
 
 export interface TeamGroup {
   role: string;
-  people: { name: string; title: string }[];
+  people: { name: string; title: string; linkedin?: string }[];
 }
 
 export const TEAM_GROUPS: TeamGroup[] = [
   {
     role: "Developers",
     people: [
-      { name: "Nitin M", title: "Developer" },
-      { name: "Sudhir D", title: "Developer" },
+      {
+        name: "Nitin M",
+        title: "Developer",
+        linkedin: "https://www.linkedin.com/in/nitin-m-272894342/",
+      },
+      {
+        name: "Sudhir D",
+        title: "Developer",
+        linkedin: "https://www.linkedin.com/in/sudhir-d-44ab69329/",
+      },
     ],
   },
   {
     role: "Media & Design",
     people: [
-      { name: "Darshan AR", title: "Media & Design" },
-      { name: "Tanyasri GR", title: "Media & Design" },
+      {
+        name: "Darshan AR",
+        title: "Media & Design",
+        linkedin: "https://www.linkedin.com/in/darshan-ar-84a070327/",
+      },
+      {
+        name: "Tanyasri GR",
+        title: "Media & Design",
+        linkedin: "https://www.linkedin.com/in/tanyasri-gr-568082321",
+      },
     ],
   },
 ];
@@ -431,7 +495,7 @@ export const GUIDELINES_DATA = {
     {
       num: "03",
       title: "Engineering Students Only & Thiran Pass",
-      body: "Only Engineering students are allowed for this contest (teams of 4 to 6 members: 1 leader + 3 to 5 members; inter-college teams allowed). Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate.",
+      body: "Only Engineering students are allowed for this contest (teams of 4 to 6 members: 1 leader + 3 to 5 members; inter-college teams allowed). All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
       tag: "COMPULSORY",
     },
   ],
@@ -487,7 +551,7 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     ],
     callout: {
       title: "Mandatory Thiran Pass Requirement",
-      body: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+      body: "All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
       tone: "vermilion",
     },
   },
@@ -587,7 +651,7 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     title: "Important Instructions",
     subtitle: "Checklist before reporting on Jan 28",
     points: [
-      "Every member of the team must buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+      "All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
       "Keep college ID cards and Jan 28 Thiran one-day pass receipts ready at the Sri Eshwar College Of Engineering check-in desk.",
       "Stay active in the official WhatsApp group and reach out to Student or Faculty Coordinators for any clarifications.",
     ],
@@ -608,7 +672,7 @@ export const RUN_SHEET_DAYS = [
       {
         step: "STEP 02",
         title: "Opening Briefing & Kickoff",
-        desc: "Welcome at Sri Eshwar College Of Engineering, recap of the 4 domains, sprint guidelines, and start of the 8-hour build clock.",
+        desc: "Welcome at Sri Eshwar College Of Engineering, recap of the innovation domains, sprint guidelines, and start of the 8-hour build clock.",
       },
       {
         step: "STEP 03",
@@ -623,7 +687,7 @@ export const RUN_SHEET_DAYS = [
       {
         step: "STEP 05",
         title: "Live Demos, Judging & Awards",
-        desc: "Finalists present live working prototypes to the jury, followed by track & partner bounty winner announcements.",
+        desc: "Finalists present live working prototypes to the jury, followed by track & podium winner announcements.",
       },
     ],
   },
@@ -643,7 +707,7 @@ export const ELIGIBILITY_RULES = [
   {
     tag: "Entry Pass · Mandatory",
     title: "Jan 28 One-Day Thiran Pass",
-    body: "Every member of the team should buy a one-day Thiran pass of Jan 28 in order to participate in CODEATHON'27.",
+    body: "All team members must purchase a one-day Thiran Pass for January 28 to participate in CODEATHON'27.",
   },
   {
     tag: "Build Rules",
