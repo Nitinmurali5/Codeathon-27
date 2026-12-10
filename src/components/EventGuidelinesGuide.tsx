@@ -272,7 +272,7 @@ export default function EventGuidelinesGuide() {
               <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[var(--cream)]/95 sm:text-base">
                 <strong>{EVENT_META.eligibilityRule}</strong> Teams consist of{" "}
                 <strong>4 to 6 members</strong> (1 Team Leader + 3 to 5 Team Members).
-                Register your squad on Devpost and ensure every member holds a valid{" "}
+                Register your squad on Unstop and ensure every member holds a valid{" "}
                 <strong>Jan 28 One-Day Thiran Pass</strong> along with their college ID.
               </p>
             </div>
@@ -396,11 +396,11 @@ export default function EventGuidelinesGuide() {
 
                   <div className="flex flex-col justify-between rounded-2xl border-2 border-[var(--charcoal)] bg-[var(--charcoal)] p-5 text-[var(--cream)]">
                     <div className="flex items-center justify-between text-[10px] font-extrabold tracking-widest text-[var(--mustard)] uppercase">
-                      <span>Devpost Portal</span>
+                      <span>Unstop Portal</span>
                       <span>{EVENT_META.date}</span>
                     </div>
                     <p className="mt-3 text-sm font-medium text-[var(--cream)]/90">
-                      Submit your team entry and PDF pitch deck on Devpost before the Round 01 deadline.
+                      Submit your team entry and PDF pitch deck on Unstop before the Round 01 deadline.
                     </p>
                     <div className="mt-5 flex flex-col gap-2.5">
                       <a

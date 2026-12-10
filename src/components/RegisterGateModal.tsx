@@ -33,7 +33,7 @@ export default function RegisterGateModal() {
     };
   }, []);
 
-  // Intercept clicks on any Devpost registration link unless already unlocked via modal
+  // Intercept clicks on any Unstop registration link unless already unlocked via modal
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (e.defaultPrevented) return;
@@ -46,11 +46,11 @@ export default function RegisterGateModal() {
       if (anchor.dataset.bypassWaGate === "true") return;
 
       const rawHref = anchor.getAttribute("href") ?? "";
-      const isDevpostRegister =
+      const isRegisterLink =
         rawHref === EVENT_META.registerUrl ||
-        anchor.href.startsWith("https://codeathon-27.devpost.com");
+        anchor.href.startsWith("https://unstop.com");
 
-      if (!isDevpostRegister) return;
+      if (!isRegisterLink) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -123,7 +123,7 @@ export default function RegisterGateModal() {
           Round 01 updates, Finale Lineup results ({EVENT_META.shortlistDate}),
           and Jan 28 check-in instructions are posted exclusively in our
           official WhatsApp group. Scan the QR or open the invite below, then
-          proceed to Devpost.
+          proceed to Unstop.
         </p>
 
         {/* Step 01: QR Code + Join Action */}
@@ -183,7 +183,7 @@ export default function RegisterGateModal() {
           </div>
         </div>
 
-        {/* Step 02: Proceed to Devpost */}
+        {/* Step 02: Proceed to Unstop */}
         <div className="mt-5 rounded-xl border-2 border-dashed border-[var(--charcoal)]/35 bg-[var(--paper)] p-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
@@ -192,8 +192,8 @@ export default function RegisterGateModal() {
               </span>
               <p className="mt-0.5 text-xs font-semibold text-[var(--ink-muted)] sm:text-sm">
                 {joinedChecked
-                  ? "WhatsApp check-in confirmed. You are ready for Devpost."
-                  : "Confirm WhatsApp join above to unlock Devpost registration."}
+                  ? "WhatsApp check-in confirmed. You are ready for Unstop."
+                  : "Confirm WhatsApp join above to unlock Unstop registration."}
               </p>
             </div>
 
@@ -206,7 +206,7 @@ export default function RegisterGateModal() {
                 onClick={() => setOpen(false)}
                 className="btn-chunky shrink-0 bg-[var(--mustard)] text-[var(--charcoal)]"
               >
-                Proceed to Devpost ↗
+                Proceed to Unstop ↗
               </a>
             ) : (
               <button
@@ -215,7 +215,7 @@ export default function RegisterGateModal() {
                 aria-disabled="true"
                 className="inline-flex shrink-0 cursor-not-allowed items-center justify-center rounded-xl border-2 border-[var(--charcoal)]/30 bg-[var(--charcoal)]/10 px-4 py-2.5 text-xs font-extrabold tracking-wider text-[var(--charcoal)]/45 uppercase"
               >
-                🔒 Proceed to Devpost
+                🔒 Proceed to Unstop
               </button>
             )}
           </div>

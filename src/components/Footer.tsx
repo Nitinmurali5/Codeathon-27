@@ -425,7 +425,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="label inline-flex items-center gap-2 rounded-[5px] border border-[var(--cream)]/35 px-3.5 py-2 text-[11px] text-[var(--cream)] transition-colors hover:border-[var(--mustard)] hover:text-[var(--mustard)]"
                 >
-                  <span>Devpost Registration</span>
+                  <span>Unstop Registration</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>

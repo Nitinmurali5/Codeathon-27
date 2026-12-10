@@ -12,7 +12,7 @@ export const EVENT_META = {
   hours: 8,
   registerLabel: "Register Team",
   registerUrl:
-    "https://codeathon-27.devpost.com/?_gl=1*1uehawf*_gcl_au*MTU4MTc5NjcyNi4xNzkxNTM4NjYy*_ga*ODg5NTcwOTIxLjE3OTE1Mzg2NjM.*_ga_0YHJK3Y10M*czE3OTY2MzQ3OTIkbzYkZzEkdDE3OTY2MzU0NDMkajEkbDAkaDA.",
+    "https://unstop.com/o/OveEfWc?lb=CeqwSnRS&utm_medium=Share&utm_source=darshr3370&utm_campaign=Online_coding_challenge",
   ticketLabel: "Get Ticket",
   ticketUrl: "https://www.theticket9.com/event/thiran-2027",
   guidelinesLabel: "Get Guidelines",
@@ -575,7 +575,7 @@ export const GUIDELINE_SECTIONS: GuidelineSectionItem[] = [
     title: "General Participation Guidelines",
     subtitle: "Registration, passes, and official communication",
     points: [
-      "Register your team via the official Devpost portal (Register Team) and ensure all 4 to 6 member details are accurate.",
+      "Register your team via the official Unstop portal (Register Team) and ensure all 4 to 6 member details are accurate.",
       "Purchase a Jan 28 one-day Thiran pass (Get Ticket) for every single member of the team.",
       "Join the official WhatsApp group right after registration for Round 01 updates, Jan 19 shortlist results, and Jan 28 reporting schedules.",
       "Carry valid college IDs and Jan 28 Thiran pass confirmations for on-site verification.",
